@@ -23,7 +23,7 @@ function calculate(db, goals){
  return {credits,resources:resources.sort(sort),crafts:crafts.sort(sort),blueprints:blueprints.sort(sort),unavailable};
 }
 if(typeof module==='object'&&module.exports){module.exports={calculate};return;}
-const canonical='https://codexdutenno.vercel.app',db=window.OBJECTIFS_RECETTES,all=window.PROFILE_EQUIPMENT||[];
+const db=window.OBJECTIFS_RECETTES,all=window.PROFILE_EQUIPMENT||[];
 const byKey=new Map(all.map(row=>[row.key,row])),normalize=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const index=new Map(all.map(x=>[x.key,normalize(x.name+' '+x.en+' '+x.type)]));
 const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('fr-FR');
@@ -33,7 +33,7 @@ let goals={},busy=false,logged=false;
 function api(body){return fetch('/api/profile',{credentials:'same-origin',cache:'no-store',method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined}).then(async res=>{let result;try{result=await res.json()}catch{throw Error('Service Profil indisponible.')}if(!res.ok||!result.ok)throw Error(res.status===401?'Session expirée. Reconnecte-toi depuis ton profil.':result.message||'La sauvegarde a échoué.');return result;});}
 function note(text,error=false){status.textContent=text;status.dataset.error=String(error)}
 function link(name,id){const a=el('a',name);a.href=id?'fiche.html?'+new URLSearchParams({id}):'index.html?'+new URLSearchParams({q:name})+'#recherche';return a}
-function showSignIn(text,url=canonical+'/profil.html'){$('goal-login-note').textContent=text;$('goal-login-link').href=url;$('goal-login-link').hidden=false;}
+function showSignIn(text,url='/profil.html'){$('goal-login-note').textContent=text;$('goal-login-link').href=url;$('goal-login-link').hidden=false;}
 function putChoices(desired){
  const base=normalize(search.value),list=all.filter(x=>base.split(' ').filter(Boolean).every(w=>index.get(x.key).includes(w)));
  const sorted=list.sort((a,b)=>Number(!normalize(a.name).startsWith(base))-Number(!normalize(b.name).startsWith(base))||a.name.localeCompare(b.name,'fr'));
@@ -102,10 +102,8 @@ search.addEventListener('input',()=>{putChoices(select.value);updateButtons();})
 select.addEventListener('change',()=>{qty.value=goals[select.value]||1;updateButtons();});
 form.addEventListener('submit',e=>{e.preventDefault();persist(select.value,qty.valueAsNumber);});
 if(db?.source){const src=el('a','export officiel Warframe');src.href=db.source;src.target='_blank';src.rel='noopener noreferrer';$('goal-source').append(document.createTextNode('Recettes issues de l’'),src,document.createTextNode(' du '+db.date+'.'));}
-const preset=new URLSearchParams(location.search).get('key'),canonicalUrl=new URL('/objectifs.html',canonical);
-if(byKey.has(preset))canonicalUrl.searchParams.set('key',preset);
-if(location.origin!==canonical){$('goal-login-link').textContent='Ouvrir mes objectifs';showSignIn('Ouvre cette page depuis l’adresse principale du Codex pour retrouver tes objectifs privés.',canonicalUrl.href);}
-else if(!db?.rows){showSignIn('Les recettes sont momentanément indisponibles.');}
+const preset=new URLSearchParams(location.search).get('key');
+if(!db?.rows){showSignIn('Les recettes sont momentanément indisponibles.');}
 else api().then(data=>{
  if(!data.authenticated){showSignIn('Connecte-toi avec Discord pour enregistrer tes objectifs.');return;}
  if(!data.goals||typeof data.goals!=='object'){showSignIn('La sauvegarde des objectifs sera disponible après la mise à jour du service Profil.');return;}
