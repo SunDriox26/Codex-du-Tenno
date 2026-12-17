@@ -1,0 +1,41 @@
+/* Tableau comparatif, limité à la page des amplificateurs. */
+body[data-page="amplificateurs"] .amp-box { margin: 1.4rem 0; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--kuva-6c5735,#6c5735); border-radius: 1rem; background: var(--kuva-171913,#171913); color: var(--kuva-ece5d1,#ece5d1); }
+.amp-box h2 { margin: 0 0 .65rem; color: var(--kuva-f0d496,#f0d496); }
+.amp-box h3 { margin: .25rem 0 .6rem; color: var(--kuva-fae2a8,#fae2a8); font: 700 1.2rem/1.35 Georgia,serif; }
+.amp-box p,.amp-box li,.amp-box th,.amp-box td { font-size: 1rem; line-height: 1.5; }
+.amp-box a { color: var(--kuva-f7db9a,#f7db9a); text-decoration: underline; text-underline-offset: .15em; }
+.amp-box a:focus-visible,.amp-scroll:focus-visible { outline: 2px solid var(--kuva-f7db9a,#f7db9a); outline-offset: 3px; }
+.amp-code,.amp-recs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; }
+.amp-code { list-style: none; padding: 0; }
+.amp-code li,.amp-recs article { padding: .8rem 1rem; border: 1px solid var(--kuva-75633f,#75633f); border-radius: .65rem; background: var(--kuva-212217,#212217); min-width: 0; }
+.amp-code li { display: flex; align-items: center; gap: .75rem; }
+.amp-code strong { font: 700 2rem/1 Georgia,serif; color: var(--kuva-f7d58d,#f7d58d); }
+.amp-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: var(--kuva-b4995d,#b4995d) var(--kuva-1b1b16,#1b1b16); border: 1px solid var(--kuva-675735,#675735); border-radius: .6rem; }
+.amp-scroll table { width: 100%; min-width: 1060px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.amp-scroll th,.amp-scroll td { border-bottom: 1px solid var(--kuva-5b5038,#5b5038); border-inline-end: 1px solid var(--kuva-5b5038,#5b5038); padding: .65rem .6rem; text-align: left; vertical-align: top; }
+.amp-scroll th:first-child:not(.amp-tier) { width: 8.8rem; }
+.amp-scroll th,.amp-scroll thead { background: var(--kuva-292619,#292619); color: var(--kuva-f5da9f,#f5da9f); }
+.amp-scroll .amp-merchant { text-align: center; background: var(--kuva-39301e,#39301e); }
+.amp-scroll .amp-vox { background: var(--kuva-282d25,#282d25); color: var(--kuva-e4e6cf,#e4e6cf); }
+.amp-scroll .amp-tier { text-align: center; }
+.amp-tier strong,.amp-tier span,.amp-tier small,.amp-scroll tbody th small { display: block; }
+.amp-tier strong { font: 700 1.6rem/1.15 Georgia,serif; }
+.amp-tier small,.amp-scroll tbody th small { color: var(--kuva-e4d7b6,#e4d7b6); font-size: .9rem; }
+.amp-scroll thead th[rowspan],.amp-scroll tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--kuva-2c281d,#2c281d); overflow-wrap: anywhere; }
+.amp-scroll td { background: var(--kuva-1c1e18,#1c1e18); }
+.amp-scroll td img { width: 100%; max-width: 120px; height: auto; aspect-ratio: 1; object-fit: contain; display: block; margin-inline: auto; }
+.amp-box .amp-part-name { display: block; font-weight: 700; min-height: 2.8rem; font-size: 1rem; }
+.amp-scroll td p { margin: .4rem 0; font-size: 1rem; }
+.amp-stats strong { color: var(--kuva-ffdf97,#ffdf97); }
+.amp-stats span { display: block; margin-top: .2rem; }
+.amp-source-note { color: var(--kuva-ddcfb3,#ddcfb3); }
+.amp-steps { padding-inline-start: 1.5rem; }
+.amp-steps li + li { margin-top: .65rem; }
+.amp-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+@media (max-width: 760px) {
+  .amp-code,.amp-recs { grid-template-columns: minmax(0,1fr); }
+  .amp-scroll table { min-width: 1020px; }
+  .amp-scroll th:first-child:not(.amp-tier) { width: 6rem; }
+}
+
+.amp-box .amp-schematic-link{display:block;font-size:.81rem;color:var(--kuva-ddd0ad,#ddd0ad);margin:.2rem 0 .45rem}

@@ -1,0 +1,7 @@
+
+.reset-filters{background:transparent;color:var(--gold,var(--kuva-d8bb79,#d8bb79));border:1px solid var(--kuva-6b5b3e,#6b5b3e);font:inherit;font-size:.88rem;padding:.45rem .7rem;min-height:44px;cursor:pointer}
+.reset-filters:focus-visible,.reset-filters:hover{border-color:var(--kuva-e4c985,#e4c985);background:var(--kuva-d8bb7912,#d8bb7912)}
+.reset-filters::before{content:none!important}
+
+.family-control[hidden],.search-select-dropdown[hidden]{display:none!important}
+@media(max-width:720px){.filters-extra{margin-top:.65rem;gap:.45rem}.filters-extra .reset-filters{margin-top:0;align-self:start}}

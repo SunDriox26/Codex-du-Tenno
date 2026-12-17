@@ -1,0 +1,10 @@
+.relic-state{display:inline-flex;max-inline-size:100%;margin:.22rem .2rem .22rem 0;padding:.23rem .55rem;border:1px solid currentColor;border-radius:.32rem;color:#ddd5c7;background:#272721;font-size:.81rem;line-height:1.28;font-family:inherit;font-weight:650;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.relic-state--farm{color:#c3e3a9;background:#25321f}
+.relic-state--legends{color:#f6d897;background:#373126}
+.relic-state--resurgence{color:#e6d3ff;background:#342843}
+.relic-state--vault{color:#ddd2c1;background:#322d2b}
+.relic-state--unknown{color:#d8dfe5;background:#2c3436}
+.relic-status-legend{min-width:0;margin:1.2rem 0;padding:.68rem .85rem;border-inline-start:2px solid #d5b77e;background:rgba(213,183,126,.055);font-size:.875rem;overflow-wrap:anywhere}
+.relic-status-legend p{margin:.35rem 0}
+.relic-status-legend a{color:var(--gold,#efce8c);text-decoration:underline;text-underline-offset:.2em}
+@media (max-width:400px){.relic-state{font-size:.75rem;padding:.2rem .4rem}.relic-status-legend{padding:.55rem .65rem}}

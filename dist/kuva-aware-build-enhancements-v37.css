@@ -1,0 +1,10 @@
+.build-example-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.75rem;margin:.75rem 0}
+.build-example{padding:.8rem;border:1px solid var(--kuva-736140,#736140);background:var(--kuva-171814,#171814);border-radius:.25rem}
+.build-example button{max-width:100%;text-align:left}
+.build-example p{margin:.65rem 0 0}
+#build-crit-mode-label{margin-bottom:1rem}
+#build-crit-mode-label[hidden],#build-crit-open[hidden]{display:none}
+#build-crit-mode{max-width:100%;margin-left:.5rem}
+#build-analysis .build-stat small{display:block;color:var(--kuva-b9b09b,#b9b09b);margin:.25rem 0}
+#build-crit-open{display:inline-block;margin:.2rem 0 .75rem}
+@media(max-width:520px){#build-crit-mode{display:block;margin:.4rem 0 0;width:100%}}

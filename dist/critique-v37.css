@@ -1,0 +1,27 @@
+.crit-page .page-head{margin-bottom:1.2rem}
+.crit-work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1rem}
+.crit-work>.section-data{margin-top:0}
+.crit-input,.crit-results{min-width:0}
+.crit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.crit-page label{display:flex;flex-direction:column;gap:.28rem;font-size:.94rem;color:#ede0c5;min-width:0}
+.crit-page label[hidden]{display:none}
+.crit-page input,.crit-page select{font:inherit;width:100%;min-width:0;min-height:44px;background:#171916;color:#f5ebd6;padding:.55rem;border:1px solid #82704a;border-radius:.2rem}
+.crit-page input[aria-invalid=true]{border-color:#f69086}
+.crit-page fieldset{margin-top:.95rem;min-width:0;border:1px solid #615337;border-radius:.25rem;padding:.75rem}
+.crit-page fieldset .small{margin:.25rem 0 .7rem}
+.crit-page legend{padding:0 .4rem;color:#e5ca86;font-weight:600}
+.crit-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.crit-toolbar button,#crit-add-arc,.crit-arc button{font:inherit;min-height:44px;margin:0}
+.crit-arc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;border-top:1px solid #534a35;padding:.85rem 0}
+.crit-arc button{align-self:end}
+.crit-results table{width:100%;font-size:.92rem;border-collapse:collapse;line-height:1.35;table-layout:fixed;margin:.5rem 0 1.15rem}
+.crit-results caption{text-align:start;color:#e5ca86;font-weight:bold;padding:.3rem 0}
+.crit-results :is(td,th){border-bottom:1px solid #564c35;padding:.45rem .3rem;overflow-wrap:anywhere;vertical-align:top}
+.crit-results :is(th,td):first-child{text-align:start;width:46%}
+.crit-results :is(th,td):nth-child(2),.crit-results :is(th,td):nth-child(3){text-align:end}
+.crit-results .crit-white{color:#f4ead3}.crit-results .crit-yellow{color:#f4d45d}.crit-results .crit-orange{color:#ffad66}.crit-results .crit-red{color:#ff9391}
+.crit-results #crit-errors{color:#fcb7a7}
+.crit-formulas li+li{margin-top:.4rem}
+@media(min-width:1050px){.crit-results{position:sticky;top:.75rem}}
+@media(max-width:850px){.crit-work{grid-template-columns:1fr}}
+@media(max-width:390px){.crit-fields,.crit-arc{gap:.65rem}.crit-work>.section-data{padding:.75rem}.crit-page fieldset{padding:.55rem}}

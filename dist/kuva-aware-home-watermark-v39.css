@@ -1,0 +1,14 @@
+/* One decorative Orokin emblem, centered on the viewport throughout the home page.
+   The background element does not capture taps, and card/text contrast is maintained. */
+body[data-page="home"]{isolation:isolate;position:relative;background:var(--bg,#101211)}
+body[data-page="home"]::before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(ellipse at center,var(--kuva-7a61283b,#7a61283b) 0%,transparent 65%),url("orokin-emblem.svg") center 48% / min(78vw,740px) auto no-repeat;
+ opacity:.25;
+}
+body[data-page="home"] main,body[data-page="home"] footer{position:relative;z-index:1}
+[data-page="home"] .hero{background:transparent}
+[data-page="home"] .discovery-tile,[data-page="home"] .news-tile{background:linear-gradient(120deg,var(--kuva-rgb-29-30-25-p90,rgba(29,30,25,.90)),rgba(23,25,24,.87))}
+[data-page="home"] .discovery-tile:hover,[data-page="home"] .news-tile:hover,[data-page="home"] .discovery-tile:focus-visible,[data-page="home"] .news-tile:focus-visible{background:var(--kuva-rgb-37-34-24-p96,rgba(37,34,24,.96))}
+@media(min-width:1200px){[data-page="home"] .discovery-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){body[data-page="home"]::before{background-size:auto,min(94vw,440px) auto;background-position:center,center 45%;opacity:.27}[data-page="home"] .discovery-tile:last-child{grid-column:1/-1}}

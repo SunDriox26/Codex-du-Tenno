@@ -1,0 +1,10 @@
+/* Unified home navigation; private tools remain hidden until the existing session check succeeds. */
+#archives .page-nav{gap:8px;margin:16px 0 0}
+#archives .page-nav a{min-height:44px;display:inline-flex;align-items:center;padding:8px 13px;line-height:1.2}
+#archives .personal-nav[hidden]{display:none!important}
+#archives .personal-nav{border-top:1px solid #66522f;padding-top:14px;margin-top:18px;margin-bottom:0}
+#archives .personal-nav-label{flex-basis:100%;margin-bottom:4px}
+#archives .page-nav a:focus-visible{outline:2px solid #efd49a;outline-offset:3px}
+@media(max-width:760px){#archives .page-nav{gap:6px;margin-top:12px}#archives .page-nav a{min-height:44px;padding:8px 10px;font-size:13px}#archives .personal-nav{margin-top:16px;padding-top:12px}}
+
+#recherche #count[hidden],#recherche #results[hidden],#recherche .pagination[hidden]{display:none!important}

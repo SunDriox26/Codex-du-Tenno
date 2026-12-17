@@ -1,0 +1,25 @@
+/* This tiny touch target is still a normal link; only a two-second hold unlocks the secret. */
+.codex-header-actions .profile-nav-link{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html[data-codex-theme="kuva"]{color-scheme:dark;--bg:#100b10;--paper:#1c1219;--line:#63313b;--gold:#ff9997;--ivory:#fff0ee;--muted:#c7afaf}
+html[data-codex-theme="kuva"] body{background:radial-gradient(ellipse at 75% 4%,#301017 0%,transparent 46%),#100b10}
+html[data-codex-theme="kuva"] header{box-shadow:0 2px 28px #7f102325;border-bottom-color:#823440}
+html[data-codex-theme="kuva"] :is(.brand .mark img,.footer-mark img){filter:grayscale(1) sepia(1) saturate(4) hue-rotate(320deg) drop-shadow(0 0 7px #fa353966)}
+html[data-codex-theme="kuva"] body[data-page="home"]::before{background:radial-gradient(ellipse at center,#a619313b 0%,transparent 68%),url("kuva-skull-v40.svg") center 48% / min(78vw,740px) auto no-repeat;opacity:.40}
+html[data-codex-theme="kuva"] .hero{background:transparent}
+html[data-codex-theme="kuva"] :is(.primary,.profile-primary,.tenno-connected .profile-nav-link){background:linear-gradient(125deg,#e56f78,#fda8a0 48%,#d9626e);color:#17090f!important;border-color:#ff8c90;box-shadow:0 0 18px #b51c3a50}
+html[data-codex-theme="kuva"] :is(.discovery-tile,.entry,.news-tile){border-color:#5a2934;box-shadow:inset 0 1px 0 #c3293a13}
+html[data-codex-theme="kuva"] :is(.discovery-tile,.entry,.news-tile):hover{border-color:#ee777a;background:linear-gradient(130deg,#30121e,#1b1018)}
+html[data-codex-theme="kuva"] .codex-menu-panel{background:linear-gradient(140deg,#171019 44%,#32121e);border-color:#b33449;box-shadow:0 14px 36px #060305dc,0 0 18px #95283928}
+html[data-codex-theme="kuva"] .codex-menu-panel .personal-nav-label{color:#ffaaa1}
+html[data-codex-theme="kuva"] .codex-menu-toggle{background:#28131e;border-color:#9c3447;color:#ffa5a1}
+html[data-codex-theme="kuva"] .codex-menu-bars i{box-shadow:0 0 8px #fc485855}
+@media(max-width:760px){html[data-codex-theme="kuva"] body[data-page="home"]::before{background-size:auto,min(94vw,440px) auto;background-position:center,center 45%;opacity:.39}}
+/* A crossfade is used when View Transitions is available; game art itself is never recolored. */
+html.kuva-transforming::view-transition-old(root){animation:kuva-old 1.65s both cubic-bezier(.36,.03,.35,1)}
+html.kuva-transforming::view-transition-new(root){animation:kuva-new 1.65s both cubic-bezier(.36,.03,.35,1)}
+@keyframes kuva-old{0%{opacity:1}100%{opacity:0}}
+@keyframes kuva-new{0%{opacity:0}100%{opacity:1}}
+html.kuva-transforming:not(.kuva-view-transition) :is(body,header,main,footer,section,article,button,a,input,select,div,span,h1,h2,h3,h4,p){transition:background-color 1.25s ease,color 1.25s ease,border-color 1.25s ease,box-shadow 1.25s ease}
+.kuva-transition-veil{position:fixed;inset:0;pointer-events:none;z-index:2000;opacity:0;background:radial-gradient(ellipse at center,#b72e40cc 0%,#260915e8 65%,#140710ed 100%);transition:opacity .67s ease;}
+.kuva-transition-veil.show{opacity:.83}
+@media(prefers-reduced-motion:reduce){html.kuva-transforming::view-transition-old(root),html.kuva-transforming::view-transition-new(root){animation-duration:.01ms}html.kuva-transforming:not(.kuva-view-transition) :is(body,header,main,footer,section,article,button,a,input,select,div,span,h1,h2,h3,h4,p),.kuva-transition-veil{transition:none}}

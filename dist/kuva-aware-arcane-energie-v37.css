@@ -1,0 +1,36 @@
+[data-page="arcane-energie"] [hidden]{display:none!important}
+.ae-page{overflow-wrap:anywhere}
+.ae-page :focus-visible{outline:2px solid var(--kuva-f1ce91,#f1ce91);outline-offset:3px}
+.ae-head h1{max-width:19ch;font-size:clamp(2rem,7vw,4.4rem)}
+.ae-head .sub{max-width:57ch}
+.ae-effect{border-inline-start:3px solid var(--gold)}
+.ae-effect a,.ae-page .source-list a{color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
+.ae-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.9rem}
+.ae-fields label{min-width:0;display:grid;align-content:start;gap:.45rem}
+.ae-fields input,.ae-fields select{width:100%;min-width:0;min-height:44px;background:var(--paper);color:var(--ink,var(--kuva-faf2dd,#faf2dd));border:1px solid var(--line);border-radius:4px;padding:.62rem;font:inherit;font-size:1rem}
+.ae-fields input[aria-invalid=true]{border-color:#ff967f}
+.ae-status:not(:empty){min-height:1.55em;color:var(--gold)}
+.ae-optional summary{cursor:pointer;min-height:44px;display:list-item;padding-block:.65rem;color:var(--gold)}
+.ae-optional .ae-fields{margin-block:.45rem}
+.ae-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.6rem;margin-block:1rem}
+.ae-stats > div,.ae-verdict{min-width:0;border:1px solid var(--line);background:var(--kuva-rgb-232-196-129-p045,rgba(232,196,129,.045));padding:1rem}
+.ae-stats span,.ae-stats small{display:block;font-size:.875rem}
+.ae-stats strong{display:block;font-size:clamp(1.25rem,4vw,1.8rem);color:var(--gold);margin-block:.25rem}
+.ae-figure{margin:1rem 0;padding:.65rem;background:#111412;border:1px solid var(--line)}
+.ae-figure figcaption{font-weight:650;margin:.3rem;color:var(--gold)}
+.ae-figure svg{width:100%;display:block}
+.ae-figure text{fill:var(--kuva-fff6e2,#fff6e2);font:20px sans-serif}
+.ae-figure path,.ae-figure circle{vector-effect:non-scaling-stroke}
+.ae-axis,.ae-jump{stroke:var(--kuva-76766b,#76766b);stroke-width:1}
+.ae-jump{stroke-dasharray:3 4}
+.ae-ref{stroke:#91cdda;stroke-width:2;stroke-dasharray:7 4}
+.ae-marker{stroke:var(--kuva-fff6e2,#fff6e2);stroke-width:1;stroke-dasharray:2 4}
+.ae-curve{stroke:var(--kuva-e6be7c,#e6be7c);stroke-width:2.5}
+.ae-open{fill:#111412;stroke:var(--kuva-e6be7c,#e6be7c);stroke-width:1.5}
+.ae-dot{fill:var(--kuva-e6be7c,#e6be7c)}
+.ae-point{fill:var(--kuva-fff6e2,#fff6e2);stroke:#111412;stroke-width:1}
+.ae-legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;list-style:none;padding:.25rem;margin:0;font-size:.875rem}
+.ae-legend span{display:inline-block;width:1em;margin-inline-end:.4rem;border-top:2px solid}
+.ae-legend .ae-gold{color:var(--kuva-e6be7c,#e6be7c)}.ae-legend .ae-blue{color:#91cdda;border-top-style:dashed}.ae-legend .ae-white{color:var(--kuva-fff6e2,#fff6e2);border-top-style:dotted}
+.ae-verdict h3{margin:0;color:var(--gold);font-size:clamp(1.15rem,4vw,1.55rem)}
+@media(max-width:440px){.ae-fields{grid-template-columns:minmax(0,1fr)}.ae-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ae-stats>div{padding:.75rem}.ae-stats>div:last-child{grid-column:1/-1}.ae-figure{padding:.3rem}.ae-figure text{font-size:24px}}

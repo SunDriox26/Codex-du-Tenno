@@ -1,0 +1,8 @@
+.codex-cat-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.15em;color:#e3c47c;flex:none;margin-right:.45em}
+.detail-title h1 .codex-cat-icon{width:.65em;height:.65em;vertical-align:.07em;margin-right:.35em}
+.entry .meta{display:flex;align-items:flex-start;line-height:1.5}
+.entry .meta .codex-cat-icon{margin-top:.1em}
+.entry{transition:border-color .15s,background .15s,box-shadow .15s}
+.entry:hover,.entry:focus-visible{border-color:#e4c47d;background:#23231e;box-shadow:0 0 0 1px #e4c47d33}
+.entry:focus-visible{outline:2px solid #e4c47d;outline-offset:3px}
+.entry p.entry-summary{color:#d0cbc0;font-size:1rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
