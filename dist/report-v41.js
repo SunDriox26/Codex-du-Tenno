@@ -34,7 +34,19 @@ form.addEventListener('submit',async e=>{
  const next=JSON.stringify(payload);if(next!==signature||!requestId){signature=next;requestId=crypto.randomUUID();}payload.requestId=requestId;
  busy=true;send.disabled=true;msg('Transmission à Sebastian…');
  try{
-  const response=await fetch('https://sebastian-codex.vercel.app/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit'});
+  const configResponse=await fetch('/api/report-config',{cache:'no-store',credentials:'omit'});
+  if(!configResponse.ok)throw Error('Le service de signalement est indisponible sur ce domaine.');
+  const config=await configResponse.json();
+  if(!config.endpoint){
+   if(!config.form)throw Error('Le service de signalement n’est pas configuré sur ce domaine.');
+   const fallback=new URL(config.form);
+   if(fallback.origin===location.origin)throw Error('Le service de signalement n’est pas configuré sur ce domaine.');
+   fallback.searchParams.set('id',chosen[0]);
+   msg('Aucun signalement n’a été envoyé depuis ce domaine. ');
+   const link=document.createElement('a');link.href=fallback.href;link.textContent='Ouvrir le formulaire officiel';
+   status.append(link);return;
+  }
+  const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit'});
   const data=await response.json();if(!response.ok||data.ok!==true)throw Error(data.message||'La transmission a échoué.');
   msg('Signalement transmis aux administrateurs. Merci pour ton aide ! Référence : '+data.reference,'success');
   $('report-details').value='';$('report-count').textContent='0 / 1 000 caractères';$('report-source').value='';$('report-reason').value='';$('report-consent').checked=false;requestId=null;signature='';

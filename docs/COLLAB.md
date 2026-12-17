@@ -24,3 +24,36 @@ Lire avant de commencer, compléter à la fin de chaque session (format : voir `
 - Vérifié : structure du dépôt ; `dist/index.html` existe. Pas de build nécessaire (site statique).
 - À relire par l'autre IA : les routes `/api/profile` et `/api/discord-login` ne sont pas dans le dépôt. Le code active le profil seulement si l'hôte est `codexdutenno.vercel.app` et renvoie vers cette adresse ; le signalement poste sur `sebastian-codex.vercel.app/api/report`. Sur un autre projet Vercel, le site public marche mais Discord/profil restent sur la production actuelle.
 - Questions pour le propriétaire : faut-il importer le code de l'API profil/Discord dans `api/` pour que tout tourne sur un seul projet ?
+
+## 2026-12-17 — ChatGPT — API du Codex sur Vercel
+- Fait : ajout des fonctions Discord et profil au dépôt. Le navigateur utilise les routes du domaine courant ; aucun CSS, visuel ni contenu Warframe n'est retouché. L'accès aux outils Tenno reste derrière la vérification de session.
+- Fichiers touchés : `api/`, `lib/`, manifestes npm, `.env.example`, règles d'exclusion des fichiers locaux, liens et garde-fous de connexion dans `dist/`, tests et ce journal. Le `vercel.json` de Claude reste inchangé.
+- Vérifié : 115 tests locaux, dont cinq nouveaux (démarrage OAuth, callback annulé/invalide, profil simulé et configuration du formulaire). Aucun test réel Discord/Blob ni signalement de production.
+- À relire par l'autre IA : la configuration du domaine OAuth, la connexion au Blob privé et le fonctionnement du formulaire en production. Rien n'est fusionné ni basculé par cette PR.
+
+### 1. Configurer Vercel et Discord
+
+1. Dans le projet Vercel de SunDriox26, garder la racine du dépôt comme **Root Directory**, `dist` comme sortie et le Node indiqué dans `package.json`. Les fichiers de `api/` à la racine sont des fonctions Vercel, et les pages continuent d'être servies depuis `dist/`. L'installation npm des dépendances doit rester active.
+2. Dans **Settings → Environment Variables**, remplir les noms de [`.env.example`](../.env.example). Pour le domaine actuellement prévu :
+   - `CODEX_ORIGIN` : `https://codex-du-tenno-jzqh.vercel.app` (sans chemin ni barre finale).
+   - `DISCORD_REDIRECT_URI` : `https://codex-du-tenno-jzqh.vercel.app/api/discord-callback`. Si omise, l'API la calcule à partir de `CODEX_ORIGIN`. Elle doit toujours correspondre à ce même domaine.
+   - Dans le [portail développeur Discord](https://discord.com/developers/applications), ouvrir l'application, puis **OAuth2 → Redirects → Add Redirect** et enregistrer **exactement** cette URI. Ne pas supprimer l'ancienne URI tant que l'ancien site tourne. Le client Discord utilise seulement la portée `identify`, pas le jeton du bot.
+   - `DISCORD_CLIENT_ID` et `DISCORD_CLIENT_SECRET` : copier depuis le portail Discord vers Vercel. Ne pas réinitialiser le secret de l'application en service sans plan de rotation.
+   - `PROFILE_SESSION_SECRET` : 32 octets aléatoires encodés en 64 caractères hexadécimaux. Une nouvelle clé ne transfère aucune session ; sur un autre domaine, les joueurs doivent de toute façon se reconnecter.
+   - `BLOB_READ_WRITE_TOKEN` : jeton d'un stockage **Vercel Blob privé**, distinct en prévisualisation. `PROFILE_STORAGE_KEY` : 32 octets aléatoires encodés en 64 caractères hexadécimaux. Cette clé détermine les chemins des profils : ne pas la changer si le nouveau déploiement doit retrouver les profils existants dans le même Blob.
+3. Pour une prévisualisation, utiliser une adresse HTTPS stable, l'URI correspondante enregistrée dans une application Discord de test, un Blob privé de test et des clés distinctes. Ne jamais donner à une branche de test un jeton d'écriture sur les profils de production. Redéployer après avoir enregistré les variables.
+4. Si l'objectif est de retrouver les profils existants, choisir explicitement une reprise contrôlée du même Blob privé avec la même `PROFILE_STORAGE_KEY`, ou une migration privée des objets, après sauvegarde. Un Blob neuf ou une autre clé affichera des profils neufs et ne migrera rien. Ne pas exporter de profils dans GitHub et ne publier aucun secret dans la PR, le journal ni le chat.
+
+### 2. Signalements : Sebastian reste séparé
+
+Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet les signalements à son canal de modération privé. Son jeton Discord et les paramètres internes du serveur n'ont rien à faire dans ce dépôt. Aucun changement n'est apporté à ce service par la PR.
+
+- Le site lit les destinations publiques optionnelles via `/api/report-config`. Pour activer l'envoi direct, renseigner `REPORT_SERVICE_URL` avec `https://sebastian-codex.vercel.app/api/report` **seulement après** que l'administrateur de Sebastian a ajouté l'origine exacte du site dans sa liste autorisée. Un changement de domaine requiert la même opération. Ne pas ouvrir les origines avec un joker ni simuler une origine autorisée.
+- En attendant, laisser `REPORT_SERVICE_URL` vide et renseigner `REPORT_FORM_URL` avec `https://codexdutenno.vercel.app/signalement`. Le formulaire affiche un lien vers ce site avec l'identifiant de la fiche. Il n'envoie ni le texte saisi ni le lien source. Sans aucune destination configurée, l'interface indique que le service n'est pas configuré.
+- Garder les signalements réels désactivés dans les aperçus ; pour vérifier l'envoi, utiliser une instance de test de Sebastian et un canal de test, ou convenir d'un essai avec l'équipe.
+
+### 3. Vérifier avant fusion
+
+- Vérifier sur l'aperçu : recherche publique sans compte ; profil déconnecté ; connexion puis retour depuis Discord ; sauvegarde, relecture et déconnexion d'un profil de test. Vérifier que les outils restent fermés sans session et que l'ancien site répond encore.
+- Avec les signalements activés côté Sebastian, essayer un signalement convenu sur une fiche et vérifier la référence et l'arrivée dans le canal de test. Sans activation, vérifier le lien de secours et l'absence de transmission.
+- Ne pas fusionner si OAuth ou la sauvegarde en aperçu ne sont pas validés. Ce dépôt ne contient que le code et la donnée publique, jamais les profils ni les secrets.

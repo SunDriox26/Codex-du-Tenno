@@ -17,13 +17,6 @@
   filterNotes();
   filterPanel.hidden = false;
 
-  if (location.origin !== 'https://codexdutenno.vercel.app') {
-    const link = document.getElementById('codex-journal-connect');
-    link.href = 'https://codexdutenno.vercel.app/actualites.html#journal';
-    link.textContent = 'Ouvrir le journal sur codexdutenno.vercel.app';
-    return;
-  }
-
   const records = [
     { title: 'Espace Tenno : nouveaux outils', version: 'V19', text: 'Objectifs de farm, favoris, estimation de maîtrise, comparateur d’armes et cette page d’actualités.', href: 'profil.html', action: 'Voir les outils du profil' },
     { title: 'Visuels des équipements modulaires', version: 'V18', text: 'Ajout de 31 visuels de jeu : prismes, amplificateur Mote, Kitguns, Zaws, K-Drives et Plexus, sans modification de la progression.', href: 'profil.html', action: 'Voir le profil' },

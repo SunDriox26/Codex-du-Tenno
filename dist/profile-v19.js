@@ -1,7 +1,6 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),items=window.PROFILE_EQUIPMENT||[],byKey=new Map(items.map(x=>[x.key,x]));
-const canonical='https://codexdutenno.vercel.app';
 const login=$('profile-login'),dash=$('profile-dashboard'),saveBtn=$('profile-save'),saveStatus=$('profile-save-status'),query=$('profile-query'),type=$('profile-filter-type'),state=$('profile-filter-status'),page=$('profile-page');
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const rows=items.map(x=>({...x,search:norm(x.name+' '+x.en+' '+x.type)}));
@@ -46,5 +45,5 @@ $('profile-delete').addEventListener('click',()=>{$('profile-delete-box').hidden
 $('profile-delete-submit').addEventListener('click',async()=>{if(saving)return;clearTimeout(timer);$('profile-delete-submit').disabled=true;try{await request({action:'delete',confirm:'SUPPRIMER'});auth=false;pending.clear();mastered.clear();location.href='/profil.html?connexion=supprimee'}catch(e){$('profile-delete-submit').disabled=false;setStatus(e.message,'error')}});
 $('profile-login-link').addEventListener('click',e=>{if(e.currentTarget.getAttribute('aria-disabled')==='true')e.preventDefault()});
 const reason=new URLSearchParams(location.search).get('connexion');const notes={configuration:'La connexion Discord est en cours de configuration.',indisponible:'La connexion n’a pas abouti. Réessaie dans quelques instants.',annulee:'Connexion annulée. Tu peux réessayer.',supprimee:'Profil supprimé. Tu peux créer une nouvelle progression en te reconnectant.'};
-if(location.origin!==canonical){if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){request().then(d=>d.authenticated?start(d):showLogin(d.loginAvailable,notes[reason])).catch(()=>showLogin(false,'Aperçu local : connexion non disponible.'));}else{showLogin(true,'Ouvre la connexion depuis l’adresse principale du Codex.');}}else{request().then(d=>d.authenticated?start(d):showLogin(d.loginAvailable,notes[reason])).catch(()=>showLogin(false,'Le service Profil est momentanément indisponible.'));}
+request().then(d=>d.authenticated?start(d):showLogin(d.loginAvailable,notes[reason])).catch(()=>showLogin(false,'Le service Profil est momentanément indisponible.'));
 })();

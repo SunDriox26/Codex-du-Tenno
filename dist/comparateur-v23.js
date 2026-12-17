@@ -16,7 +16,6 @@
   const status = byId('compare-status');
   const reset = byId('compare-reset');
   const data = window.CODEX_WEAPON_STATS;
-  const site = 'https://codexdutenno.vercel.app';
 
   const element = (tag, text, attrs = {}) => {
     const node = document.createElement(tag);
@@ -28,10 +27,6 @@
     authNote.textContent = text;
     authLink.hidden = false;
   };
-  if (location.origin !== site) {
-    requireProfile('Ouvre le profil sur l’adresse du Codex pour te connecter et utiliser le comparateur.');
-    return;
-  }
   try {
     const response = await fetch('/api/profile?mode=session', {credentials:'same-origin', cache:'no-store'});
     if (response.status === 401) {

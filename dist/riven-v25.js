@@ -3,7 +3,6 @@
 const m=window.CODEX_RIVEN,$=id=>document.getElementById(id);
 const el=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
 const requireProfile=message=>{$('riven-auth-note').textContent=message;$('riven-login').hidden=false};
-if(location.origin!=='https://codexdutenno.vercel.app'){requireProfile('Ouvre le Codex à son adresse principale et connecte-toi via Discord.');return}
 try{const r=await fetch('/api/profile?mode=session',{credentials:'same-origin',cache:'no-store'});if(!r.ok||!(await r.json()).authenticated){requireProfile('Connecte-toi avec Discord pour ouvrir le comparateur de Rivens.');return}}catch{requireProfile('Impossible de vérifier la connexion. Réessaie depuis ton profil.');return}
 if(!m){requireProfile('Les données ne sont pas disponibles. Recharge la page.');return}
 $('riven-auth').hidden=true;$('riven-tool').hidden=false;
