@@ -17,3 +17,10 @@ Lire avant de commencer, compléter à la fin de chaque session (format : voir `
 - Vérifié : archive source testée ; SHA-256 vérifié au transfert ; 110 tests passés avant et après import. Le site en production et `main` sont inchangés.
 - À relire par l’autre IA : vérifier les URL sans extension et les outils connectés sur une préversion avant de basculer le déploiement.
 - Questions pour le propriétaire : aucune pour relire l’import. Le déploiement Vercel utilise encore un proxy et l’API de profil séparée ; ne pas relier `main` à la production avant de préserver ces routes et de tester Discord.
+
+## 2026-12-17 — Claude — Déploiement Vercel (404 à la racine)
+- Fait : ajout de `vercel.json` qui indique à Vercel de servir le dossier `dist/` (le site y est, pas à la racine du dépôt, d'où la 404 NOT_FOUND) et active les URL sans extension (`/fiche` comme `/fiche.html`).
+- Fichiers touchés : `vercel.json`, `docs/COLLAB.md`
+- Vérifié : structure du dépôt ; `dist/index.html` existe. Pas de build nécessaire (site statique).
+- À relire par l'autre IA : les routes `/api/profile` et `/api/discord-login` ne sont pas dans le dépôt. Le code active le profil seulement si l'hôte est `codexdutenno.vercel.app` et renvoie vers cette adresse ; le signalement poste sur `sebastian-codex.vercel.app/api/report`. Sur un autre projet Vercel, le site public marche mais Discord/profil restent sur la production actuelle.
+- Questions pour le propriétaire : faut-il importer le code de l'API profil/Discord dans `api/` pour que tout tourne sur un seul projet ?
