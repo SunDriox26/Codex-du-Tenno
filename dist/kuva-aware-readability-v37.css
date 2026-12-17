@@ -1,0 +1,10 @@
+/* WCAG AA contrast for normal-sized copy on the Codex dark surfaces. */
+:root{--muted:var(--kuva-c9c4b8,#c9c4b8)}
+body{font-size:16px;line-height:1.55}
+p,.guide-content,.section-data li,.entry p,.sub,.intro,.discovery-tile p,.atlas-detail-description,.atlas-quick,.atlas-detail-body{font-size:1rem}
+p.small,.notice{font-size:1rem;color:var(--kuva-c9c4b8,#c9c4b8)}
+.meta,.eyebrow,.news-date,.atlas-mini-stats,figcaption,.footer-label{color:var(--kuva-d5c19a,#d5c19a)}
+.section-data p,.guide-content p,.sub,.entry-summary{color:var(--kuva-d4cfc5,#d4cfc5)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:3px}
+input::placeholder{color:var(--kuva-b4ad9e,#b4ad9e);opacity:1}
+@media(max-width:760px){.section-data,.guide-content,.entry,.discovery-tile,.news-tile{min-width:0;overflow-wrap:anywhere}.guide-content{max-width:100%}.atlas-stat-major,.detail-title{min-width:0}.discovery-tile p{font-size:1rem}.page-head h1{overflow-wrap:anywhere}.section-data>table{max-width:100%}}

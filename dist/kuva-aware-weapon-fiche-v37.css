@@ -1,0 +1,30 @@
+/* Weapon fiches: compact reading order, independent of the comparator. */
+.weapon-dossier,.weapon-build-section{--w-gold:var(--kuva-e5c785,#e5c785);--w-muted:var(--kuva-c6beb0,#c6beb0);--w-line:var(--kuva-594a33,#594a33);min-width:0}
+.weapon-stat-grid,.weapon-mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.75rem),1fr));gap:.5rem;margin:.75rem 0}
+.weapon-stat-grid>div,.weapon-mode-grid>div{background:#121311;border:1px solid var(--w-line);padding:.55rem .65rem;min-width:0}
+.weapon-stat-grid dt,.weapon-mode-grid dt{color:var(--w-muted);font-size:.875rem;line-height:1.35}
+.weapon-stat-grid dd,.weapon-mode-grid dd{margin:.16rem 0 0;color:var(--w-gold);font-size:1.05rem;font-weight:650;overflow-wrap:anywhere;line-height:1.3}
+.weapon-damage-summary,.weapon-acquisition{border-left:2px solid var(--kuva-80693f,#80693f);padding-left:.8rem;margin:.8rem 0}
+.weapon-mode-detail,.weapon-editorial-notes{border:1px solid var(--w-line);padding:.65rem .8rem;margin:.8rem 0}
+.weapon-mode-detail summary,.weapon-editorial-notes summary{cursor:pointer;color:var(--w-gold);min-height:44px;align-content:center;font-weight:600}
+.weapon-modes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem;margin:.65rem 0}
+.weapon-mode{background:var(--kuva-1b1b16,#1b1b16);border:1px solid var(--w-line);padding:.8rem;min-width:0;overflow-wrap:anywhere}
+.weapon-mode h4{font-size:1.06rem;margin:0 0 .4rem;color:var(--w-gold)}
+.weapon-mode p{margin:.35rem 0}
+.weapon-mode-grid{grid-template-columns:1fr}
+.weapon-mode-grid>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem .65rem}
+.weapon-dossier :is(.small,.weapon-sources){color:var(--w-muted)}
+.weapon-build-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.weapon-build-card{color:var(--ivory,var(--kuva-f6f1e7,#f6f1e7));display:flex;flex-direction:column;justify-content:center;min-height:8.25rem;padding:1rem;text-decoration:none;background:linear-gradient(140deg,var(--kuva-252115,#252115),var(--kuva-171915,#171915));border:1px solid var(--kuva-8b744f,#8b744f);gap:.34rem}
+.weapon-build-card:hover,.weapon-build-card:focus-visible{color:var(--kuva-fff3d4,#fff3d4);border-color:var(--kuva-e5c785,#e5c785);background:var(--kuva-2c281e,#2c281e)}
+.weapon-build-card strong{font:600 clamp(1.32rem,3vw,1.8rem)/1.08 Georgia,serif;color:var(--kuva-f2d89d,#f2d89d);overflow-wrap:anywhere}
+.weapon-build-card .weapon-build-tag{color:var(--kuva-d9bd82,#d9bd82);font-size:.875rem}
+.weapon-build-card span:last-child{font-size:.9rem;color:var(--kuva-d5c9b5,#d5c9b5)}
+@media(max-width:640px){
+ .weapon-build-grid{grid-template-columns:1fr}
+ .weapon-build-card{min-height:5.1rem;padding:.7rem .8rem}
+ .weapon-mode-detail,.weapon-editorial-notes{padding:.35rem .65rem}
+ .weapon-modes-grid{grid-template-columns:1fr}
+}
+/* Keep builds and weapon identity visible together on narrow screens. */
+@media(max-width:640px){#detail:has(>.weapon-build-section)>.detail-header .detail-image{max-width:180px;margin:12px auto}#detail:has(>.weapon-build-section)>.detail-header .detail-image img{max-height:130px;object-fit:contain}}

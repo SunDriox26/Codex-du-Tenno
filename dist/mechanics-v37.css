@@ -1,0 +1,16 @@
+/* Parcours du Codex et répertoire Mécanique, uniquement sur cette page. */
+.mechanics-pathways { margin-block: 1.5rem 2rem; }
+.mechanics-pathways-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.mechanics-pathway { min-width:0; border:1px solid #6f5c34; border-radius:.8rem; padding:1rem; background:#191a16; color:#e4dcc7; }
+.mechanics-pathway h3 { margin:.25rem 0 .5rem; color:#e8c473; font-family:Georgia,serif; }
+.mechanics-pathway p,.mechanics-pathway li { font-size:1rem; line-height:1.55; }
+.mechanics-pathway ol { margin:0; padding-inline-start:1.4rem; }
+.mechanics-pathway li::marker { color:#e8c473; }
+.mechanics-pathway a { display:inline-flex; min-height:2rem; align-items:center; color:#f1d89c; text-decoration:underline; text-underline-offset:.18em; }
+.mechanics-pathway a:focus-visible { outline:2px solid #e8c473; outline-offset:.2rem; }
+#results.mechanics-directory { display:block; }
+.mechanics-family { margin-block: 1.5rem 2rem; }
+.mechanics-family > h2 { margin:0 0 .7rem; color:#ead3a0; font-family:Georgia,serif; }
+@media (max-width:780px) { .mechanics-pathways-grid { grid-template-columns:minmax(0,1fr); } }
+
+#mechanics-pathways{scroll-margin-top:100px}

@@ -1,0 +1,14 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {numeric,calculate}=require('../dist/arcane-energie-v37.js');
+const {arcane,alternatives}=JSON.parse(fs.readFileSync(require.resolve('../dist/arcane-energie-data-v37.js'),'utf8').match(/= (.*);/)[1]);
+const defaults={max:500,mean:450,rank:5,reference:90};
+const run=(overrides={})=>calculate({...defaults,...overrides},arcane);
+test('latest site values for Surcharge and comparators',()=>{assert.equal(arcane.id,'item-5509');assert.deepEqual(arcane.caps,[100,150,200,250,300,350]);assert.deepEqual(alternatives.map(r=>r.bonus),[90,72,180]);});
+test('0 below 90%, max-energy coefficient at 90%; no ramp',()=>{assert.equal(run({mean:449.9}).pointBonus,0);assert.equal(run().pointBonus,175);assert.equal(run({mean:500}).pointBonus,175);});
+test('rank cap and fully uncapped near maximum',()=>{assert.equal(run({max:1000,mean:900,rank:0}).pointBonus,100);assert.equal(run({max:1200,mean:1080}).pointBonus,350);assert.equal(run({max:999,mean:999}).pointBonus,349.65);});
+test('shortfall, equality, superiority and impossible target',()=>{assert.equal(run({reference:180}).trend,'below');assert.equal(run({reference:175}).trend,'equal');assert.equal(run().trend,'above');assert.equal(run({reference:400}).requiredEnergy,null);assert(Math.abs(run({reference:180}).requiredEnergy-514.285714)<.00001);});
+test('no effect at zero energy, rejects invalid mean, rank and uptime',()=>{assert.equal(run({max:0,mean:0}).pointBonus,0);assert.equal(run({max:0,mean:0,uptime:10}),null);assert.equal(run({mean:999}),null);assert.equal(run({rank:8}),null);assert.equal(run({uptime:110}),null);assert.equal(run({mean:null}),null);});
+test('weighted average uses observed uptime, never mean energy as proxy',()=>{assert.equal(run({mean:440}).weighted,null);const stats=run({mean:440,uptime:60,classicUptime:50});assert.equal(stats.pointBonus,0);assert.equal(stats.weighted,105);assert.equal(stats.classicWeighted,45);assert(Math.abs(stats.uptimeNeeded-25.7142857)<.00001);});
+test('French decimal and separators validated',()=>{assert.equal(numeric('1 250,5'),1250.5);assert.equal(numeric('0'),0);for(const n of ['', 'NaN','50 %','-1','1e9','1,2.3','<svg>'])assert.equal(numeric(n),null);});

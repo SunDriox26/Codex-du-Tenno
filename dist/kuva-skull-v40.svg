@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+ <defs><radialGradient id="halo"><stop stop-color="#a51725" stop-opacity=".35"/><stop offset="1" stop-color="#5e0710" stop-opacity="0"/></radialGradient><linearGradient id="bone" x1="145" y1="70" x2="480" y2="580" gradientUnits="userSpaceOnUse"><stop stop-color="#d76764"/><stop offset=".40" stop-color="#762026"/><stop offset=".74" stop-color="#bf4548"/><stop offset="1" stop-color="#3f1219"/></linearGradient><linearGradient id="metal" x1="320" y1="110" x2="320" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#40151c"/><stop offset=".5" stop-color="#a6353b"/><stop offset="1" stop-color="#250b11"/></linearGradient></defs>
+ <circle cx="320" cy="320" r="310" fill="url(#halo)"/>
+ <g stroke="#9b2835" stroke-width="2"><circle cx="320" cy="320" r="286" stroke-dasharray="46 10 5 10" opacity=".55"/><circle cx="320" cy="320" r="266" stroke-dasharray="3 11" opacity=".4"/><path d="M320 16v44M320 580v44M16 320h44m520 0h44M111 111l31 31m356 356 31 31M529 111l-31 31M142 498l-31 31" opacity=".65"/></g>
+ <path d="M320 82 231 97l-57 43-42 70-12 98 27 65 54 34 9 72 46 58 64 29 64-29 46-58 9-72 54-34 27-65-12-98-42-70-57-43z" fill="#10080e" stroke="#ec6a6d" stroke-width="5"/>
+ <path d="M320 94 236 114l-53 40-38 64-10 89 21 56 60 40 14 67 34 49 56 28 56-28 34-49 14-67 60-40 21-56-10-89-38-64-53-40z" fill="url(#bone)" stroke="#541a21" stroke-width="6"/>
+ <path d="m320 110-44 56 44 31 44-31-44-56Z" fill="#240b12" stroke="#df6565" stroke-width="3"/>
+ <path d="M145 260 195 215l71 16 28 52-25 43-62 13-38-24Z" fill="#18080d" stroke="#f06b68" stroke-width="5"/>
+ <path d="m495 260-50-45-71 16-28 52 25 43 62 13 38-24Z" fill="#18080d" stroke="#f06b68" stroke-width="5"/>
+ <path d="m168 273 48-39 49 14-55 13-24 34Z M472 273l-48-39-49 14 55 13 24 34Z" fill="#ab202d" opacity=".85"/>
+ <path d="m320 295-29 54 29 20 29-20-29-54Z" fill="#16080d" stroke="#e55a5e" stroke-width="3"/>
+ <path d="M212 384 259 367l61 20 61-20 47 17-11 38-34 32H257l-34-32Z" fill="url(#metal)" stroke="#df6766" stroke-width="3"/>
+ <path d="M258 417h124v59l-31 33h-62l-31-33Z" fill="#16090f" stroke="#da555b" stroke-width="4"/>
+ <g fill="#aa393e" stroke="#35101b" stroke-width="3"><path d="M263 419h25v46h-25zm29 0h26v46h-26zm30 0h26v46h-26zm30 0h25v46h-25z"/><path d="M275 469h25v24l-13-8-12-15zm29 0h32v29h-32zm36 0h25l-12 15-13 9Z"/></g>
+ <path d="m153 205 45-52 57-28-24 52-51 26m307 2-45-52-57-28 24 52 51 26M142 335l53 34 25 51m278-85-53 34-25 51M242 516l78 42 78-42" stroke="#f08177" stroke-opacity=".68" stroke-width="3"/>
+ <g fill="#df6664"><path d="M79 285h13v70H79zm469 0h13v70h-13zM298 65h44v8h-44zm0 502h44v8h-44z"/></g>
+</svg>

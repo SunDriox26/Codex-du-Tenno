@@ -1,0 +1,47 @@
+/* Orokin visual atlas: readable, responsive two-input fusion diagrams. */
+.atlas-intro h3{margin:1.55rem 0 .65rem;color:#dfc180;font-size:clamp(1.05rem,3.8vw,1.55rem)}
+.atlas-simple-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.atlas-ips-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.atlas-summary-card{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;padding:.65rem;background:#1a1c18;border:1px solid #494438;color:#f5eee0;text-decoration:none}
+.atlas-summary-card:hover,.atlas-result:hover .atlas-token{border-color:#e8c783;background:#282719}
+.atlas-summary-card p{font-size:.87rem;line-height:1.4;margin:.55rem 0}
+.atlas-summary-card>span:last-child{font-size:.78rem;color:#d4be92;line-height:1.35}
+.atlas-token{--element:#d9bd80;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.45rem .35rem;border:1px solid var(--element);border-left:3px solid var(--element);background:linear-gradient(125deg,#252720,#141714);color:#f4efe6;min-width:0;font-size:.95rem;font-weight:650;overflow-wrap:anywhere;line-height:1.2}
+.atlas-icon{flex:0 0 auto;font-size:1.15rem;color:var(--element);line-height:1}
+.atlas-fusion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.atlas-fusion{padding:.75rem;min-width:0;border:1px solid #4f4635;background:radial-gradient(ellipse at 75% 30%,#27271c,#141714);box-sizing:border-box}
+.atlas-formula{display:grid;grid-template-columns:minmax(0,1fr) clamp(28px,6vw,56px) minmax(0,1fr);align-items:center;gap:0;min-width:0}
+.atlas-inputs{display:grid;grid-template-rows:auto 18px auto;min-width:0}
+.atlas-plus{font-size:1rem;text-align:center;color:#ddc27f;line-height:18px}
+.atlas-join{width:100%;height:100px;display:block}
+.atlas-result{min-width:0;text-decoration:none;display:block}
+.atlas-output{min-height:70px;flex-direction:column;text-align:center;border-width:2px;box-shadow:0 0 16px #b89a4522;color:#fff4d5}
+.atlas-output .atlas-icon{font-size:1.45rem}
+.atlas-quick{font-size:.9rem;line-height:1.4;margin:.6rem 0 .35rem}
+.atlas-maximum{font-size:.83rem;color:#dbbf80;margin:0;line-height:1.35}
+.atlas-example{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,1fr);gap:.5rem;align-items:center;margin:.7rem 0}
+.atlas-example-extra{color:#d2c19a;font-size:.9rem}
+.atlas-element-detail{border:1px solid #484238;background:#171916;margin:.6rem 0;scroll-margin-top:7rem}
+.atlas-element-detail>summary{list-style:none;padding:.55rem;display:grid;grid-template-columns:minmax(100px,.55fr) minmax(0,1.3fr) 12px;gap:.5rem;align-items:center;cursor:pointer}
+.atlas-element-detail>summary::-webkit-details-marker{display:none}
+.atlas-detail-description{font-size:.88rem;color:#eee6d4;line-height:1.4}
+.atlas-detail-chevron{text-align:center;color:#d6bb80;font-weight:bold}
+.atlas-element-detail[open] .atlas-detail-chevron{font-size:0}.atlas-element-detail[open] .atlas-detail-chevron:after{font-size:1rem;content:'−'}
+.atlas-element-detail:target{border-color:#e6c980}
+.atlas-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;padding:.5rem}
+.atlas-stats>div{background:#24251e;border:1px solid #554b34;padding:.55rem;display:flex;flex-direction:column;gap:.2rem}
+.atlas-stats>div span{color:#b9b19e;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.atlas-stats>div strong{color:#efd597;font-size:.93rem;overflow-wrap:anywhere}
+.atlas-stat-major{grid-column:span 2}
+.atlas-detail-body{padding:.6rem;line-height:1.5}
+.atlas-source-detail{margin:0 0 .8rem}
+.atlas-source-detail h4{color:#d5b97b}
+.atlas-overview>summary{color:#e0c58a;cursor:pointer}
+.atlas-intro [id]{scroll-margin-top:7rem}
+@media(max-width:720px){.atlas-simple-grid,.atlas-ips-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.atlas-fusion-grid{grid-template-columns:minmax(0,1fr)}.atlas-example{grid-template-columns:minmax(0,1fr)}.atlas-fusion{padding:.6rem}.atlas-token{font-size:.88rem;gap:.25rem}.atlas-formula{grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr)}.atlas-element-detail>summary{grid-template-columns:minmax(105px,.7fr) minmax(0,1fr) 12px;gap:.35rem;padding:.4rem}.atlas-detail-description{font-size:.81rem}}
+.atlas-mini-stats{color:#bcb39e;font-size:.74rem;line-height:1.35;margin:.45rem 0 0}
+.atlas-tau-base{margin:.5rem 0 .75rem;max-width:400px}
+/* Cross-reference links between the two public damage guides. */
+.atlas-intro p.small>a{color:#e8c77d;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.18em;font-weight:650}
+.atlas-intro p.small>a:hover,.atlas-intro p.small>a:focus-visible{color:#fff0c1}
+.atlas-intro p.small>a:focus-visible{outline:2px solid #e8c77d;outline-offset:3px;border-radius:2px}

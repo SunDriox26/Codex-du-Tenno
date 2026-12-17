@@ -1,0 +1,23 @@
+/* The Warframe augmentation catalogue is integrated on each family fiche. */
+.wf-augment-section #mods-augmentation{scroll-margin-top:8rem}
+.wf-augment-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:.65rem 0 1rem}
+.wf-augment-table th,.wf-augment-table td{border:1px solid var(--kuva-494438,#494438);vertical-align:top;padding:.65rem;overflow-wrap:anywhere}
+.wf-augment-table thead th{color:var(--kuva-e1c287,#e1c287);text-align:left;background:var(--kuva-27241b,#27241b);font-size:.95rem}
+.wf-augment-table th:first-child{width:38%}
+.wf-augment-table tbody th{font-weight:normal;text-align:left;background:#191b18}
+.wf-augment-table tbody td{background:#151715}
+.wf-augment-table tr:target th,.wf-augment-table tr:target td{border-color:var(--kuva-e6c984,#e6c984);background:var(--kuva-2c281d,#2c281d)}
+.wf-augment-table tr{scroll-margin-top:8rem}
+.wf-augment-name{display:flex;align-items:flex-start;gap:.45rem;min-width:0}
+.wf-augment-name>div{flex:1;min-width:0}
+.wf-augment-name strong{display:block;color:var(--kuva-f6eee0,#f6eee0);font-size:.95rem;line-height:1.35}
+.wf-augment-name small{display:block;color:var(--kuva-d0b77d,#d0b77d);font-size:.75rem;margin:.25rem 0}
+.wf-augment-icon.game-image{margin:0;width:47px;max-width:47px;height:68px;min-width:0;flex:0 0 47px;display:flex;align-items:center;justify-content:center}
+.wf-augment-icon img{width:100%;height:100%;object-fit:contain}
+.wf-augment-effect p{font-size:.92rem;line-height:1.45;margin:0 0 .45rem}
+.wf-augment-obtain,.wf-augment-notes{font-size:.82rem;margin-top:.35rem;color:var(--kuva-c5baa4,#c5baa4)}
+.wf-augment-obtain summary,.wf-augment-notes summary{color:var(--kuva-e0c181,#e0c181);cursor:pointer;font-size:.88rem}
+.wf-augment-obtain .data-list li{font-size:.82rem;display:block;padding:.45rem 0}
+.wf-augment-obtain .data-list li strong{display:block;color:var(--kuva-d8b977,#d8b977)}
+.wf-augment-notes{border:1px solid var(--kuva-4d4738,#4d4738);padding:.65rem}
+@media(max-width:720px){.wf-augment-table th:first-child{width:39%}.wf-augment-table th,.wf-augment-table td{padding:.42rem .38rem}.wf-augment-name{flex-direction:column;gap:.35rem}.wf-augment-icon.game-image{height:61px;width:42px;max-width:42px;flex:auto}.wf-augment-name strong{font-size:.87rem}.wf-augment-effect p{font-size:.87rem}.wf-augment-table tr{scroll-margin-top:6rem}}

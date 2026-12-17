@@ -1,0 +1,11 @@
+/* Orokin defaults and Kuva palette are shared with the existing theme. */
+.search-language-help{font-size:.875rem;color:var(--kuva-b9b4a9,#b9b4a9);margin:.35rem 0 .85rem;line-height:1.45}
+.search-suggestions{margin:.35rem 0 .65rem;border:1px solid var(--kuva-6b5b3e,#6b5b3e);background:var(--kuva-191b18,#191b18);max-width:100%;min-width:0}
+.search-suggestions[hidden]{display:none!important}
+.suggestion-heading{margin:0;padding:.6rem .8rem;font-size:.875rem;color:var(--gold,#d8bb79);border-bottom:1px solid var(--kuva-6b5b3e,#6b5b3e)}
+.search-suggestion{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:.55rem .8rem;gap:.12rem;text-decoration:none;color:var(--kuva-f3efe4,#f3efe4);overflow-wrap:anywhere;border-bottom:1px solid var(--kuva-6b5b3e,#6b5b3e)}
+.search-suggestion:last-child{border-bottom:0}.search-suggestion span{font-size:.875rem;color:var(--kuva-b9b4a9,#b9b4a9)}
+.search-suggestion:hover,.search-suggestion:focus-visible{background:var(--kuva-d8bb7912,#d8bb7912);outline:2px solid var(--gold,#d8bb79);outline-offset:-2px}
+html[data-codex-theme=kuva] .search-suggestions{background:#1b1113}html[data-codex-theme=kuva] .search-suggestion span,html[data-codex-theme=kuva] .search-language-help{color:#d1bcb9}
+.search-suggestions{max-height:22rem;overflow:auto;overscroll-behavior:contain}
+@media(max-width:720px){.search-suggestions{max-height:15rem}}
