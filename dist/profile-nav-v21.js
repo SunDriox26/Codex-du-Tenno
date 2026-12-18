@@ -1,2 +1,0 @@
-'use strict';
-(()=>{const links=document.querySelectorAll('[data-profile-nav]'),menus=document.querySelectorAll('[data-personal-nav]');if((!links.length&&!menus.length))return;fetch('/api/profile?mode=session',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(s?.authenticated){links.forEach(l=>{l.textContent='Profil';l.href='/profil.html'});menus.forEach(m=>{m.hidden=false})}}).catch(()=>{});})();
