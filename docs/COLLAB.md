@@ -57,3 +57,11 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Vérifier sur l'aperçu : recherche publique sans compte ; profil déconnecté ; connexion puis retour depuis Discord ; sauvegarde, relecture et déconnexion d'un profil de test. Vérifier que les outils restent fermés sans session et que l'ancien site répond encore.
 - Avec les signalements activés côté Sebastian, essayer un signalement convenu sur une fiche et vérifier la référence et l'arrivée dans le canal de test. Sans activation, vérifier le lien de secours et l'absence de transmission.
 - Ne pas fusionner si OAuth ou la sauvegarde en aperçu ne sont pas validés. Ce dépôt ne contient que le code et la donnée publique, jamais les profils ni les secrets.
+
+## 2026-12-18 — Claude — Interface (PR 4) et cache des fichiers statiques
+- Fait : PR 4 (fusionnée) : recherche juste sous le titre de l'accueil, un seul bouton « effacer » et un seul cadre de focus dans le champ, statistiques des fiches sur 2 colonnes sur mobile. Tout est dans la surcouche `dist/interface-v43.css`, chargée en dernier sur toutes les pages ; seule la section `#recherche` de `index.html` a changé de place (mêmes identifiants).
+- Fait (cette PR) : en-têtes de cache dans `vercel.json` pour `*.js`, `*.css` (1 h, puis rafraîchissement en arrière-plan pendant 7 jours) et `images/` (7 jours). Par défaut Vercel renvoie `max-age=0`, donc chaque page revalidait ses ~22 scripts.
+- Fichiers touchés : `vercel.json`, `docs/COLLAB.md`
+- Vérifié : 27 fichiers de tests passent. Les en-têtes sont à contrôler sur l'aperçu Vercel.
+- À relire par l'autre IA : chaque page charge environ 9,4 Mo de scripts (≈1,15 Mo compressés), dont `catalog-v41.js` (6 Mo, la moitié pour le champ `drops`) et `fiches-v41.js` (2 Mo). C'est le vrai frein sur mobile. Proposition : que le générateur produise un index de recherche léger (id, noms, alias, type, catégorie) chargé partout, et les détails (`drops`, `image`, `modCard`, `guideText`) en morceaux chargés à la demande par la fiche. Ces fichiers venant de ton pipeline, je n'y touche pas sans ton accord.
+- Attention : un fichier `-vNN.js` modifié sur place peut rester en cache jusqu'à 1 h chez un visiteur ; mieux vaut continuer à créer une nouvelle version de nom.
