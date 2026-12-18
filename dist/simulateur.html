@@ -1,0 +1,64 @@
+<!doctype html><html lang="fr"><head><script src="kuva-theme-v40.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101211"><meta name="description" content="Calcule les critiques, les dégâts moyens et la cadence de tes armes Warframe."><title>Simulateur de build | Le Codex du Tenno</title><link rel="stylesheet" href="kuva-aware-style-v22.css"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=11"><link rel="icon" href="favicon.ico?v=11" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=11"><link rel="stylesheet" href="kuva-aware-codex-menu-v37.css"><link rel="stylesheet" href="kuva-aware-readability-v37.css"><link rel="stylesheet" href="kuva-aware-critique-v37.css"><link rel="stylesheet" href="kuva-colors-v40.css"><link rel="stylesheet" href="kuva-theme-v40.css"><link rel="stylesheet" href="interface-v46.css"><link rel="stylesheet" href="simulateur-v47.css"></head><body data-page="simulateur"><a class="skip-link" href="#contenu">Aller au contenu</a><header><div class="top"><a href="index.html" class="brand"><div class="mark" aria-hidden="true"><img src="orokin-emblem.svg" width="56" height="56" alt=""></div><div>Le Codex du Tenno<b>Les archives Orokin</b></div></a><nav class="codex-desktop-nav" aria-label="Catégories principales"><a href="arsenal.html">Arsenal</a><a href="mecanique.html">Mécanique</a><a href="ressources.html">Ressources</a><a href="farm.html">Farm</a><a href="outils.html">Outils &amp; Guides</a></nav><nav class="nav codex-header-actions" aria-label="Accès rapide"><a class="profile-nav-link" data-profile-nav href="/profil.html">Connexion</a><button type="button" class="codex-menu-toggle" id="codex-menu-toggle" aria-label="Ouvrir le menu des catégories" aria-expanded="false" aria-controls="codex-menu-panel"><span class="codex-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span></button></nav></div><div class="codex-menu-anchor"><div class="codex-menu-panel" id="codex-menu-panel" hidden><p class="codex-menu-heading">Navigation</p><nav class="page-nav codex-menu-public" aria-label="Catégories"><div class="codex-menu-group" role="group" aria-labelledby="codex-menu-g0"><p class="codex-menu-group-title" id="codex-menu-g0">Explorer</p><a href="index.html">Accueil</a><a href="index.html#recherche">Recherche</a><a href="arsenal.html">Arsenal</a><a href="modifications.html">Modifications</a><a href="ressources.html">Ressources</a><a href="farm.html">Farm</a><a href="collections.html">Collections</a><a href="univers.html">Univers Warframe</a></div><div class="codex-menu-group" role="group" aria-labelledby="codex-menu-g1"><p class="codex-menu-group-title" id="codex-menu-g1">Guides et outils</p><a href="mecanique.html">Mécanique du jeu</a><a href="maitrise.html">Paliers de maîtrise</a><a href="amplificateurs.html">Amplificateurs</a><a href="armes-a-conserver.html">Armes à conserver</a><a href="outils.html">Outils &amp; Guides avancés</a></div><div class="codex-menu-group" role="group" aria-labelledby="codex-menu-g2"><p class="codex-menu-group-title" id="codex-menu-g2">Communauté</p><a href="actualites.html">Actualités</a><a href="signalement.html">Signalement</a></div></nav><nav class="page-nav personal-nav codex-menu-personal" data-personal-nav hidden aria-label="Espace Tenno"><span class="personal-nav-label">Espace Tenno</span><a href="objectifs.html">Objectifs de farm</a><a href="comparateur.html">Comparateur</a><a href="rivens.html">Rivens</a><a href="build.html">Atelier de builds</a><a href="favoris.html">Favoris</a><a href="profil.html#estimation-maitrise">Progression</a><a href="actualites.html#journal">Journal du Codex</a></nav></div></div></header><script src="codex-menu-v37.js"></script><main id="contenu" tabindex="-1"><div class="wrap profile-page crit-page sim-page">
+<div class="breadcrumb"><a href="index.html">Accueil du Codex</a> / <a href="outils.html">Outils &amp; Guides</a> / Simulateur de build</div>
+<section class="page-head"><h1>Simulateur de build <span class="sim-badge">Version test</span></h1><p class="sub">Choisis une arme de mêlée, ses mods, tes fragments d’Archonte et un ennemi : le Codex estime le dégât moyen, le dégât max et le temps pour l’abattre.</p></section>
+<div class="crit-work sim-work">
+<section class="section-data crit-input sim-input" aria-labelledby="sim-h-arme">
+<h2 id="sim-h-arme">Arme et attaque</h2>
+<div class="crit-fields">
+<label>Filtrer les armes<input id="sim-search" type="search" placeholder="Nom français ou anglais" autocomplete="off"></label>
+<label>Arme de mêlée<select id="sim-weapon"></select></label>
+</div>
+<fieldset class="sim-attacks"><legend>Type d’attaque</legend><div id="sim-attacks" class="sim-chips" role="radiogroup" aria-label="Type d’attaque"></div><p class="small" id="sim-attack-note"></p></fieldset>
+<fieldset><legend>Mods de l’arme <span class="sim-count" id="sim-mod-count">0/8</span></legend>
+<p class="small">Rang max. Coche les éléments dans l’ordre de tes emplacements : l’ordre décide des combinaisons.</p>
+<p class="small sim-elements" id="sim-elements" aria-live="polite"></p>
+<div id="sim-mods" class="sim-mod-groups"></div></fieldset>
+<fieldset><legend>Combo et conditions</legend><div class="crit-fields">
+<label>Multiplicateur de combo<span class="sim-range"><input type="range" id="sim-combo" min="1" max="12" step="0.5" value="1"><output id="sim-combo-out" for="sim-combo">×1</output></span></label>
+<label>Statuts différents sur la cible<input type="number" id="sim-status-count" min="0" max="16" value="0" inputmode="numeric"></label>
+</div><p class="small">Le combo augmente Coup de Sang et Blessures Suintantes, et multiplie les attaques lourdes. Les statuts comptent pour Surcharge d’État.</p></fieldset>
+<fieldset><legend>Bonus extérieurs</legend><div class="crit-fields">
+<label class="sim-wide">Bonus de frappe au sol (%)<span class="sim-inline"><input type="number" id="sim-slam-bonus" min="0" max="10000" step="10" value="0" inputmode="decimal"><button type="button" class="back-button sim-btn" id="sim-slam-300">+300 %</button></span></label>
+<label>Buffs de Warframe (%)<input type="number" id="sim-external" min="0" max="10000" step="5" value="0" inputmode="decimal"></label>
+</div><p class="small">Frappe au sol : mods de Warframe ou autres bonus qui ne touchent que les attaques au sol, en plus d’Onde Sismique. Buffs : multiplicateur séparé, par exemple Rugissement de Rhino selon ta puissance.</p></fieldset>
+<fieldset><legend>Fragments d’Archonte</legend><div class="crit-fields">
+<label>Violets<input type="number" id="sim-violet" min="0" max="5" value="0" inputmode="numeric"></label>
+<label>Violets Tauforgés<input type="number" id="sim-violet-tau" min="0" max="5" value="0" inputmode="numeric"></label>
+<label>Écarlates<input type="number" id="sim-red" min="0" max="5" value="0" inputmode="numeric"></label>
+<label>Écarlates Tauforgés<input type="number" id="sim-red-tau" min="0" max="5" value="0" inputmode="numeric"></label>
+</div><label class="sim-check"><input type="checkbox" id="sim-energy"> Énergie max. au-dessus de 500 (double le bonus violet)</label>
+<p class="small" id="sim-shard-note">+25 % de dégâts critiques de mêlée par fragment (+37,5 % Tauforgé). Cinq fragments au total.</p></fieldset>
+<fieldset><legend>Ennemi</legend><div class="crit-fields">
+<label>Faction<select id="sim-faction"></select></label>
+<label>Niveau<input type="number" id="sim-level" min="1" max="9999" value="100" inputmode="numeric"></label>
+<label>Niveau de base<input type="number" id="sim-base-level" min="1" max="9999" value="1" inputmode="numeric"></label>
+<label>Santé de base<input type="number" id="sim-health" min="0" value="300" inputmode="decimal"></label>
+<label>Bouclier de base<input type="number" id="sim-shield" min="0" value="0" inputmode="decimal"></label>
+<label>Armure de base<input type="number" id="sim-armor" min="0" value="500" inputmode="decimal"></label>
+<label>Retrait d’armure (%)<input type="number" id="sim-strip" min="0" max="100" value="0" inputmode="decimal"></label>
+</div><label class="sim-check"><input type="checkbox" id="sim-sp"> Route de l’Acier (santé et boucliers ×2,5)</label>
+<p class="small">Saisis les valeurs de base de l’ennemi (niveau de base, santé, armure) : le simulateur les met à l’échelle du niveau choisi.</p></fieldset>
+<div class="crit-toolbar"><button type="button" class="back-button sim-btn" id="sim-share">Copier le lien de ce build</button><button type="button" class="back-button sim-btn" id="sim-reset">Tout remettre à zéro</button></div>
+<p class="small" role="status" id="sim-share-note"></p>
+<div class="sim-bar" id="sim-bar" aria-hidden="true"></div>
+</section>
+<section class="section-data crit-results sim-results" aria-labelledby="sim-h-res">
+<h2 id="sim-h-res">Résultat</h2>
+<div id="sim-out" aria-live="polite"><p class="small">Choisis une arme pour lancer la simulation.</p></div>
+</section>
+</div>
+<section class="section-data"><h2>Comment le simulateur calcule</h2>
+<ol class="crit-formulas">
+<li>Dégâts de l’attaque par type (Impact, Perforation, Tranchant, éléments), d’après les données d’attaque de l’arme.</li>
+<li>Les mods physiques multiplient leur type. Les mods élémentaires ajoutent un pourcentage du total de base, combinés deux par deux dans l’ordre coché.</li>
+<li>Tous les types sont multipliés par (1 + bonus de dégâts) : Point de Pression, Surcharge d’État × statuts, Coup Mortel sur attaque lourde.</li>
+<li>Frappe au sol : × (1 + Onde Sismique + bonus de frappe au sol). Atténuation de zone de 100 % au centre à 50 % au bord (70 % pour la frappe lourde). Attaque lourde : × multiplicateur de combo.</li>
+<li>Chance critique = base × (1 + mods + Coup de Sang × (combo − 1)). Multiplicateur = base × (1 + mods + fragments). Chaque tranche de 100 % garantit un palier.</li>
+<li>Contre l’ennemi : faiblesse de faction ×1,5, résistance ×0,5, puis armure : réduction = 90 % × √(armure / 2 700), armure plafonnée à 2 700.</li>
+<li>Coups pour tuer = bouclier ÷ dégât moyen + santé ÷ dégât moyen après armure. Temps pour tuer et DPS pour l’attaque normale, avec la vitesse d’attaque modifiée.</li>
+</ol>
+<p class="small">Version test : les procs (Tranchant, Poison, Feu), l’effet du Viral, les points faibles, les Rivens, les arcanes, les bonus de set, les postures et les évolutions Incarnon ne sont pas encore simulés.</p>
+<p><a href="https://github.com/WFCD/warframe-items" target="_blank" rel="noopener noreferrer">Données d’attaques WFCD</a> · <a href="https://wiki.warframe.com/w/Enemy_Level_Scaling" target="_blank" rel="noopener noreferrer">Échelle des ennemis</a> · <a href="https://wiki.warframe.com/w/Armor" target="_blank" rel="noopener noreferrer">Armure</a> · <a href="https://wiki.warframe.com/w/Melee" target="_blank" rel="noopener noreferrer">Mêlée et frappe au sol</a> · <a href="https://forums.warframe.com/topic/1401145-mise-%C3%A0-jour-36-les-ombres-de-jade/" target="_blank" rel="noopener noreferrer">Faiblesses de faction (MAJ 36)</a></p>
+</section><noscript><p class="section-data">Active JavaScript pour utiliser le simulateur.</p></noscript>
+</div>
+</main><footer class="codex-footer"><div class="wrap"><div class="footer-project"><span class="footer-mark" aria-hidden="true"><img src="orokin-emblem.svg" width="48" height="48" alt=""></span><div><strong>Le Codex du Tenno</strong><span>Projet communautaire non officiel</span></div></div><div class="footer-creators"><span class="footer-label">Fondateurs du Codex</span><strong>SunDriox24 <span class="footer-separator">·</span> Mister-Splosion</strong></div><a class="footer-discord" href="https://discord.com/channels/1578792678357991454" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M19.7 5.2a18.6 18.6 0 0 0-4.6-1.4l-.6 1.2a17 17 0 0 0-5 0l-.6-1.2a18.6 18.6 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.9a18.8 18.8 0 0 0 5.7 2.9l1.2-1.9a12 12 0 0 1-1.8-.9l.4-.3a13.6 13.6 0 0 0 11 0l.4.3a12 12 0 0 1-1.8.9l1.2 1.9a18.8 18.8 0 0 0 5.7-2.9c.4-4.9-.9-9-3.3-12.7ZM8.1 15.5c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm7.8 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.8 2.2-2 2.2Z"/></svg>Le Codex du Tenno sur Discord</a><p class="footer-copyright">Warframe appartient à Digital Extremes. Les données de jeu peuvent évoluer au fil des mises à jour.</p></div></footer><script src="simulateur-engine-v47.js" defer></script><script src="crit-modes-v37.js" defer></script><script src="crit-arsenal-v37.js" defer></script><script src="weapon-damage-v24.js" defer></script><script src="simulateur-v47.js" defer></script><script src="profile-nav-v22.js" defer></script><script src="back-to-top-v45.js"></script></body></html>
