@@ -1,4 +1,4 @@
-/* Interface V45 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
+/* Interface V46 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
    Surcouche chargée en dernier ; ne remplace aucune règle des versions précédentes. */
 
 /* --- Accueil : héros compact, la recherche suit directement --- */
@@ -79,3 +79,31 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
 .back-to-top svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 @media print{.back-to-top{display:none}}
+
+/* --- Cartes de résultats : le pictogramme générique (déjà donné par l'icône de catégorie) s'efface, les vraies images restent --- */
+.results .entry>.thumb-image.resource-symbol{display:none}
+.results .entry:has(>.thumb-image.resource-symbol){padding-right:20px}
+.results .entry .entry-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:760px){
+  .results{gap:8px}
+  .results .entry{padding:14px 16px;gap:5px}
+  .results .entry:has(>.thumb-image.resource-symbol){padding-right:16px}
+  .results .entry:has(>.thumb-image:not(.resource-symbol)){padding-right:86px}
+  .results .entry h3{font-size:1.1875rem;line-height:1.2}
+  .results .entry .meta{font-size:.6875rem}
+  .results .entry .entry-summary{font-size:.875rem;line-height:1.45}
+}
+
+/* --- Mécanique : « Parcours conseillé » repliable sur mobile --- */
+.pathways-toggle{display:none}
+@media(max-width:760px){
+  .mechanics-pathways.is-collapsible>h2{margin:0}
+  .mechanics-pathways.is-collapsible .pathways-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--kuva-6b5b3e,#6b5b3e);background:var(--kuva-201f19,#201f19);color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .mechanics-pathways.is-collapsible .pathways-toggle svg{flex:none;width:20px;height:20px;color:var(--gold,#dcbb75);transition:transform .2s ease-out}
+  .mechanics-pathways.is-collapsible .pathways-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+  .mechanics-pathways.is-collapsible .pathways-toggle small{display:block;font:400 .8125rem/1.3 system-ui,sans-serif;color:var(--muted,#b7b1a6);margin-top:2px}
+  .mechanics-pathways.is-collapsible .pathways-title-text{display:none}
+  .mechanics-pathways.is-collapsible.is-closed .mechanics-pathways-grid{display:none}
+  .mechanics-pathways.is-collapsible .mechanics-pathways-grid{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){.pathways-toggle svg{transition:none!important}}

@@ -76,3 +76,8 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fichiers touchés : les 27 pages de `dist/`, `dist/interface-v45.css` (renommée depuis v44), `dist/back-to-top-v45.js`, `docs/COLLAB.md`
 - Vérifié : 110 tests ; rendu 1366 px et 375 px sur Farm, Arsenal, Ressources, Mécanique (menu, filtres, bouton).
 - À relire par l'autre IA : si tu ajoutes un lien au menu public, place-le dans l'un des trois groupes.
+
+## 2026-12-18 — Claude — Cartes de résultats compactes, Parcours conseillé repliable
+- Fait : dans les listes de résultats, le pictogramme générique (`.thumb-image.resource-symbol`) est masqué car il répète l'icône de catégorie de l'étiquette ; les vraies illustrations restent. Résumé limité à 2 lignes, cartes plus serrées sur mobile. Sur Mécanique, le « Parcours conseillé » devient un bouton repliable sur mobile (`pathways-toggle-v46.js`), fermé par défaut, ouvert si on arrive par `#mechanics-pathways`. Sur ordinateur rien ne change.
+- Fichiers touchés : `dist/interface-v46.css` (renommée depuis v45, lien mis à jour dans les 27 pages), `dist/pathways-toggle-v46.js`, `dist/mecanique.html`, `docs/COLLAB.md`
+- Vérifié : 110 tests ; rendu 1366 px et 375 px sur Farm, Arsenal et Mécanique (défaut, clic, arrivée par l'ancre).
