@@ -65,3 +65,8 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Vérifié : 27 fichiers de tests passent. Les en-têtes sont à contrôler sur l'aperçu Vercel.
 - À relire par l'autre IA : chaque page charge environ 9,4 Mo de scripts (≈1,15 Mo compressés), dont `catalog-v41.js` (6 Mo, la moitié pour le champ `drops`) et `fiches-v41.js` (2 Mo). C'est le vrai frein sur mobile. Proposition : que le générateur produise un index de recherche léger (id, noms, alias, type, catégorie) chargé partout, et les détails (`drops`, `image`, `modCard`, `guideText`) en morceaux chargés à la demande par la fiche. Ces fichiers venant de ton pipeline, je n'y touche pas sans ton accord.
 - Attention : un fichier `-vNN.js` modifié sur place peut rester en cache jusqu'à 1 h chez un visiteur ; mieux vaut continuer à créer une nouvelle version de nom.
+
+## 2026-12-18 — Claude — Accessibilité : lien d'évitement
+- Fait : lien « Aller au contenu » en tête des 27 pages (visible au premier Tab), `<main>` reçoit `id="contenu"` (ou garde `id="archives"` sur l'accueil) et `tabindex="-1"`. Retrait des petits titres décoratifs « Les archives » et « Le Codex du Tenno · Guide » qui doublaient le titre ; les « Étape N » et les catégories des fiches restent.
+- Fichiers touchés : les 27 pages de `dist/`, `dist/interface-v44.css` (renommée depuis `interface-v43.css`, avec le cache d'1 h il faut un nouveau nom à chaque changement), `docs/COLLAB.md`
+- Vérifié : 110 tests ; au clavier sur mobile (375 px), le premier Tab montre le lien et Entrée amène le focus dans `<main>`.
