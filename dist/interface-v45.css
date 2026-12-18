@@ -1,0 +1,81 @@
+/* Interface V45 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
+   Surcouche chargée en dernier ; ne remplace aucune règle des versions précédentes. */
+
+/* --- Accueil : héros compact, la recherche suit directement --- */
+body[data-page=home] .hero .wrap{padding-top:48px;padding-bottom:36px}
+body[data-page=home] .hero .intro{margin-bottom:0;text-wrap:pretty}
+body[data-page=home] #recherche{padding-top:28px}
+body[data-page=home] #recherche>h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+body[data-page=home] #recherche>.sub{margin:6px 0 14px}
+body[data-page=home] .home-discovery{padding-top:12px}
+@media(max-width:760px){
+  body[data-page=home] .hero .wrap{padding-top:28px;padding-bottom:24px}
+  body[data-page=home] #recherche{padding-top:20px}
+}
+
+/* --- Champ de recherche : un seul bouton « effacer », un seul cadre de focus --- */
+.searchbox input[type=search]::-webkit-search-cancel-button,
+.searchbox input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.searchbox input:focus,.searchbox input:focus-visible{outline:none}
+.searchbox:focus-within{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:3px}
+.searchbox>button{display:inline-grid;place-items:center;flex:none;min-width:44px;min-height:44px;margin:-10px -12px -10px 0;line-height:1}
+.searchbox>button:hover{color:var(--gold)}
+
+/* --- Fiches --- */
+/* Le bouton de signalement n'est pas un retour : pas de chevron. */
+.backbar .report-fiche::before{content:none}
+@media(max-width:760px){
+  .backbar{gap:8px}
+  .backbar .back-button,.backbar .home-button{padding:6px 11px;font-size:.875rem}
+  .weapon-stat-grid,.weapon-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+  .weapon-stat-grid>div,.weapon-mode-grid>div{padding:.45rem .55rem}
+  .weapon-stat-grid dt,.weapon-mode-grid dt{font-size:.8125rem}
+  .weapon-stat-grid dd,.weapon-mode-grid dd{font-size:1rem}
+}
+@media(max-width:340px){
+  .weapon-stat-grid,.weapon-mode-grid{grid-template-columns:1fr}
+}
+
+/* --- Lien d'évitement : invisible jusqu'au premier Tab --- */
+.skip-link{position:fixed;left:12px;top:12px;z-index:100;padding:10px 16px;background:var(--gold,#dcbb75);color:#141510;font-weight:700;border:1px solid var(--gold,#dcbb75);transform:translateY(-200%);transition:transform .15s ease-out}
+.skip-link:focus,.skip-link:focus-visible{transform:none;outline:2px solid var(--kuva-f3efe4,#f6f1e7);outline-offset:3px}
+main[tabindex="-1"]:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+/* --- Menu : liens rangés en 3 groupes --- */
+.codex-menu-panel .codex-menu-public{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+.codex-menu-group{display:flex;flex-direction:column;gap:2px;min-width:0}
+.codex-menu-group-title{margin:0 0 4px;font-size:.8125rem;font-weight:650;color:var(--kuva-e4c783,#e4c783)}
+.codex-menu-panel .codex-menu-public a{justify-content:flex-start;text-align:left;border-color:transparent;background:none;padding:8px 10px}
+.codex-menu-panel .codex-menu-public a[aria-current=page]{border-color:var(--gold,#dcbb75);background:var(--kuva-30291d,#30291d)}
+.codex-menu-panel .codex-menu-heading{display:none}
+@media(max-width:760px){
+  .codex-menu-panel .codex-menu-public{grid-template-columns:1fr;gap:12px}
+  .codex-menu-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px}
+  .codex-menu-group-title{grid-column:1/-1}
+}
+
+/* --- Haut des pages : le bouton de retour qui répète le fil d'Ariane disparaît --- */
+.backbar:has(>a.back-button:only-child:not([id]):is([href^="index.html"],[href="mecanique.html"])):has(+.breadcrumb){display:none}
+.backbar:has(>a.back-button:only-child:not([id]):is([href^="index.html"],[href="mecanique.html"]))+.breadcrumb{padding-top:20px}
+
+/* --- Filtres : sur une ligne, « Réinitialiser » seulement quand il sert --- */
+body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(#family option:checked:not([value=""]))) #reset-filters{display:none}
+@media(max-width:760px){
+  label[for=type],label[for=family],label[for=type-trigger],label[for=family-trigger]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :is(label[for=type],label[for=type-trigger])+:is(.search-select,#type){display:inline-block;width:calc(50% - 4px);vertical-align:top;margin:0}
+  .filters-extra{display:inline-flex;flex-wrap:wrap;width:calc(50% - 4px);margin:0 0 0 4px;vertical-align:top;gap:8px}
+  .filters-extra:has(.family-control[hidden]){width:auto}
+  .filters-extra .family-control{flex:1 1 100%;min-width:0}
+  .filters-extra .family-control :is(.search-select,#family){display:block;width:100%;margin:0}
+  .filters-extra .reset-filters{flex:1 1 100%}
+  :is(label[for=type-trigger]+.search-select,.family-control .search-select) .search-select-trigger{min-width:0;width:100%;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* --- Retour en haut --- */
+.back-to-top{position:fixed;right:16px;bottom:16px;z-index:40;display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid var(--gold,#dcbb75);background:var(--kuva-201f19,#201f19);color:var(--gold,#dcbb75);cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease-out,transform .2s ease-out}
+.back-to-top.is-visible{opacity:1;transform:none;pointer-events:auto}
+.back-to-top:hover{background:var(--kuva-38301d,#38301d)}
+.back-to-top svg{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
+@media print{.back-to-top{display:none}}

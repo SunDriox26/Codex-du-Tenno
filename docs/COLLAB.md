@@ -70,3 +70,9 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fait : lien « Aller au contenu » en tête des 27 pages (visible au premier Tab), `<main>` reçoit `id="contenu"` (ou garde `id="archives"` sur l'accueil) et `tabindex="-1"`. Retrait des petits titres décoratifs « Les archives » et « Le Codex du Tenno · Guide » qui doublaient le titre ; les « Étape N » et les catégories des fiches restent.
 - Fichiers touchés : les 27 pages de `dist/`, `dist/interface-v44.css` (renommée depuis `interface-v43.css`, avec le cache d'1 h il faut un nouveau nom à chaque changement), `docs/COLLAB.md`
 - Vérifié : 110 tests ; au clavier sur mobile (375 px), le premier Tab montre le lien et Entrée amène le focus dans `<main>`.
+
+## 2026-12-18 — Claude — Menu groupé, haut de page allégé, retour en haut
+- Fait : le menu public est rangé en 3 groupes (Explorer, Guides et outils, Communauté) : même `<nav class="page-nav codex-menu-public">`, les liens sont seulement répartis dans des `<div class="codex-menu-group">`. Le bouton « Retour à l'accueil » (ou « Retour à Mécanique du jeu ») qui répétait le fil d'Ariane est masqué en CSS (`:has`), pas supprimé. Sur mobile, les deux filtres tiennent sur une ligne et « Réinitialiser » n'apparaît que lorsqu'un filtre ou une recherche est actif. Nouveau `back-to-top-v45.js` (bouton « Retour en haut » sur les pages de plus de 3 écrans).
+- Fichiers touchés : les 27 pages de `dist/`, `dist/interface-v45.css` (renommée depuis v44), `dist/back-to-top-v45.js`, `docs/COLLAB.md`
+- Vérifié : 110 tests ; rendu 1366 px et 375 px sur Farm, Arsenal, Ressources, Mécanique (menu, filtres, bouton).
+- À relire par l'autre IA : si tu ajoutes un lien au menu public, place-le dans l'un des trois groupes.
