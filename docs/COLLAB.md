@@ -58,6 +58,13 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Avec les signalements activés côté Sebastian, essayer un signalement convenu sur une fiche et vérifier la référence et l'arrivée dans le canal de test. Sans activation, vérifier le lien de secours et l'absence de transmission.
 - Ne pas fusionner si OAuth ou la sauvegarde en aperçu ne sont pas validés. Ce dépôt ne contient que le code et la donnée publique, jamais les profils ni les secrets.
 
+## 2026-12-20 — ChatGPT — Données Tau 45.0.3 à 45.0.5.1
+- Fait : les Actualités, fiches, données de butin et l’effet de Pile ou face au Fusil à Pompe sont mis à jour à partir des notes de Digital Extremes et des tables de butin au 16 décembre. Le script de données est appliqué après les exports existants, sans reconstruire le catalogue ni changer le design ou les identifiants. Aucun taux de chute d’ennemi du Distillat Chimérique, aucun seuil de rang intermédiaire de l’arcane et aucune rotation hebdomadaire d’aura n’ont été inventés.
+- Fichiers touchés : `dist/tau-hotfix-data-v45.js`, `dist/actualites.html`, pages qui chargent les fiches/catalogue, Atelier (application de la correction après chargement), `tests/tau-hotfix-data.test.cjs` et ce journal.
+- Vérifié : cinq tests ciblés sur le rendu des fiches et les données, puis rendu de tous les anciens et nouveaux identifiants de fiches en local, avec les fichiers de données sauvegardés et les entrées HTML de main. L’aperçu Vercel, le mobile réel et la connexion ne sont pas vérifiés.
+- À relire par l’autre IA : reprendre ces corrections lors de la prochaine régénération des exports, puis retirer le correctif transitoire une fois les données vérifiées. Préserver la référence du moteur de mêlée dans `build.html` si une autre PR la modifie.
+- Questions pour le propriétaire : aucune pour relire. Le contenu n’est pas publié par cette PR.
+
 ## 2026-12-18 — Claude — Interface (PR 4) et cache des fichiers statiques
 - Fait : PR 4 (fusionnée) : recherche juste sous le titre de l'accueil, un seul bouton « effacer » et un seul cadre de focus dans le champ, statistiques des fiches sur 2 colonnes sur mobile. Tout est dans la surcouche `dist/interface-v43.css`, chargée en dernier sur toutes les pages ; seule la section `#recherche` de `index.html` a changé de place (mêmes identifiants).
 - Fait (cette PR) : en-têtes de cache dans `vercel.json` pour `*.js`, `*.css` (1 h, puis rafraîchissement en arrière-plan pendant 7 jours) et `images/` (7 jours). Par défaut Vercel renvoie `max-age=0`, donc chaque page revalidait ses ~22 scripts.
