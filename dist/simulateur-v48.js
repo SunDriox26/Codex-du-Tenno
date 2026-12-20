@@ -280,7 +280,12 @@ function renderLibrary(){
 
 /* ── Pose, retrait, déplacement ── */
 function placeAt(item,kind,key){
- if(kind==='mod')for(const k of KEYS){if(k===key)continue;const o=itemOf(k);if(o&&E.conflicts(item,o))state.slots[k]=null}
+ if(kind==='mod'||kind==='exilus'){
+  for(const k of [...KEYS,'exilus']){
+   if(k===key)continue;
+   const o=itemOf(k);if(o&&E.conflicts(item,o))state.slots[k]=null;
+  }
+ }
  state.slots[key]=entryFor(item);seated=key;
 }
 function pick(item,kind){
@@ -402,7 +407,7 @@ function render(r,input){
  if(!a.slam&&slamSources)notes.push('Les bonus de frappe au sol ne comptent que pour les attaques au sol.');
  if(!a.heavy&&r.combo.effective>1)notes.push('Le combo ne multiplie que les attaques lourdes : ici il ne sert qu’à Coup de Sang et aux autres effets liés au combo.');
  if(en.overguard>0)notes.push('La Garde renforcée encaisse les dégâts bruts, sans armure ni faiblesse de faction.');
- if(r.shards.count>5)notes.push('Plus de 5 fragments saisis : une Warframe n’en porte que 5.');
+ if(r.shards.count>5)notes.push('Plus de 5 fragments saisis : aucun bonus de fragment n’est compté. Ramène le total à 5 ou moins.');
  for(const n of notes)out.append(el('p',{class:'small sim-warn',text:n}));
 
  const bar=$('sim-bar');bar.textContent='';
@@ -446,7 +451,7 @@ function applyExample(ex){
  const list=currentAttacks();state.attack=(list.find(a=>E.attackKind(a)===ex.attack)||list[0]).key;
  state.slots={};state.sel=null;state.cat='reco';state.query='';$('sim-lib-search').value='';
  (ex.mods||[]).slice(0,KEYS.length).forEach((n,i)=>{const m=modByEn.get(n);if(m&&E.compatible(m,w))state.slots[KEYS[i]]=entryFor(m)});
- for(const k of ['stance','exilus']){const m=modByEn.get(ex[k]);if(m&&E.compatible(m,w,k))state.slots[k]=entryFor(m)}
+ for(const k of ['stance','exilus']){const m=modByEn.get(ex[k]);if(m&&E.compatible(m,w,k))placeAt(m,k,k)}
  const arc=arcByEn.get(ex.arcane);if(arc)state.slots.arcane=entryFor(arc);
  for(const f of ['gladiator','slam-bonus','external'])set(f,DEFAULTS[f]);
  setNira(ex.nira||0);
@@ -498,7 +503,12 @@ function loadHash(){
    const taken=KEYS.some(k=>{const s=state.slots[k];return s&&(e.riven?!!s.riven:!!mine&&E.conflicts(mine,itemOf(k)))});
    if(!taken)state.slots[KEYS[i]]=e;
   });
-  for(const [k,short] of [['stance','st'],['exilus','ex'],['arcane','ar']])if(o[short])state.slots[k]=decodeEntry(o[short],k,w);
+  for(const [k,short] of [['stance','st'],['exilus','ex'],['arcane','ar']]){
+   if(!o[short])continue;
+   const entry=decodeEntry(o[short],k,w);
+   if(k==='exilus'&&entry&&KEYS.some(key=>E.conflicts(modByEn.get(entry.en),itemOf(key))))continue;
+   state.slots[k]=entry;
+  }
   $('sim-combo').max=String(E.comboMax(w));
   // Un champ absent du lien, ou invalide, reprend sa valeur par défaut : le lien décrit tout le build.
   for(const f of fields){

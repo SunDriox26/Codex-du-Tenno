@@ -91,7 +91,8 @@ const RULES=[
  rule(N+'% Melee Damage',v=>({k:'damage',v:+v})),
  rule(N+'% Melee Damage per Status Type affecting the target',v=>({k:'perStatus',v:+v})),
  rule(N+'% Melee Damage on Heavy Attack',v=>({k:'heavyDamage',v:+v})),
- rule(N+'% Critical Chance \\(x2 for Heavy Attacks\\)',v=>({k:'critChance',v:+v})),
+ rule(N+'% Critical Chance \\(x2 for Heavy Attacks\\)',v=>({k:'critChance',v:+v,heavyDouble:true})),
+ rule(N+'% Critical Chance',v=>({k:'critChance',v:+v})),
  rule(N+'% Critical Chance stacks with Combo Multiplier',v=>({k:'bloodRush',v:+v})),
  rule(N+'% Critical Damage',v=>({k:'critDamage',v:+v})),
  rule(N+'% Status Chance',v=>({k:'status',v:+v})),
@@ -131,7 +132,8 @@ function maxStacks(mod){
 // Riven : statistiques saisies à la main. Le pourcentage de faction se lit comme en jeu (45 → ×1,45).
 const RIVEN_STATS={
  damage:{label:'Dégâts de mêlée',unit:'%',fx:v=>({k:'damage',v})},
- critChance:{label:'Chance critique',unit:'%',fx:v=>({k:'critChance',v})},
+ // DE Rising Tide 26.1: melee Riven critical chance is doubled on heavy attacks.
+ critChance:{label:'Chance critique (×2 en attaque lourde)',unit:'%',fx:v=>({k:'critChance',v,heavyDouble:true})},
  critDamage:{label:'Dégâts critiques',unit:'%',fx:v=>({k:'critDamage',v})},
  speed:{label:'Vitesse d’attaque',unit:'%',fx:v=>({k:'speed',v})},
  status:{label:'Chance de statut',unit:'%',fx:v=>({k:'status',v})},
@@ -218,8 +220,16 @@ const SETS={
 };
 
 function aggregate(slots,opt={}){
- const main=(Array.isArray(slots)?slots:[]).slice(0,MAX_MODS);
- const used=opt.exilus?main.concat([opt.exilus]):main;
+ // Reject duplicate mods/families before applying damage or counting sets.
+ // Main slots have priority when importing a legacy configuration.
+ const main=[],seen=[];
+ const keep=s=>{
+  if(!s||(!s.mod&&!s.riven))return false;
+  if(seen.some(other=>s.riven?!!other.riven:conflicts(s.mod,other.mod)))return false;
+  seen.push(s);return true;
+ };
+ for(const slot of (Array.isArray(slots)?slots:[]).slice(0,MAX_MODS))if(keep(slot))main.push(slot);
+ const used=keep(opt.exilus)?main.concat([opt.exilus]):main;
  const names=used.map(s=>s?.mod?.en||'');
  const sacrificial=SACRIFICIAL.every(n=>names.includes(n));
  const gladiator=names.filter(n=>GLADIATOR_MELEE.includes(n)).length+Math.round(num(opt.gladiator,0,SETS.gladiator.warframeMax,0));
@@ -233,7 +243,7 @@ function aggregate(slots,opt={}){
    else if(f.k==='elem')t.elem.push([f.t,f.v]);
    else if(f.k==='combined')t.combined[f.t]=(t.combined[f.t]||0)+f.v;
    else if(f.k==='faction')t.faction[f.t]=(t.faction[f.t]||1)*(1+(f.v-1)*boost);
-   else if(f.k==='critChance')t.critChance+=f.v*boost*(opt.heavy?2:1);
+   else if(f.k==='critChance')t.critChance+=f.v*boost*(opt.heavy&&f.heavyDouble?2:1);
    else if(f.k==='damage')t.damage+=f.v*boost;
    else if(typeof t[f.k]==='number')t[f.k]+=f.v;
   }
@@ -246,11 +256,14 @@ function aggregate(slots,opt={}){
 // Fragments d'Archonte : dégâts critiques de mêlée (Écarlate ; Violet doublé au-delà de 500 d'énergie max).
 const SHARD_CRIT={red:[25,37.5],violet:[25,37.5]};
 function shardCritDamage(s={}){
- const n=k=>num(s[k],0,5,0);
+ const n=k=>Math.trunc(num(s[k],0,5,0));
+ const count=n('red')+n('redTau')+n('violet')+n('violetTau');
+ // Do not guess which shards the player meant to keep in an invalid build.
+ if(count>5)return {red:0,violet:0,total:0,count};
  const red=n('red')*SHARD_CRIT.red[0]+n('redTau')*SHARD_CRIT.red[1];
  let violet=n('violet')*SHARD_CRIT.violet[0]+n('violetTau')*SHARD_CRIT.violet[1];
  if(s.energyOver500)violet*=2;
- return {red,violet,total:red+violet,count:n('red')+n('redTau')+n('violet')+n('violetTau')};
+ return {red,violet,total:red+violet,count};
 }
 
 function combineElements(order,pools){

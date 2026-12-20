@@ -26,7 +26,7 @@ test('les lignes des mods conseillés par Nony sont lues dans les données du Co
  assert.deepEqual(fx('Focus Energy'),[{k:'heavyEff',v:40},{k:'elem',t:'electricity',v:60}]);
  assert.deepEqual(fx('Focus Energy',0),[{k:'heavyEff',v:10},{k:'elem',t:'electricity',v:15}]);
  assert.deepEqual(fx('Galvanized Reflex'),[{k:'heavyEff',v:50},{k:'stack',sk:'initialCombo',v:20,max:4}]);
- assert.deepEqual(fx('Galvanized Steel'),[{k:'critChance',v:110},{k:'stack',sk:'critDamage',v:30,max:4}]);
+ assert.deepEqual(fx('Galvanized Steel'),[{k:'critChance',v:110,heavyDouble:true},{k:'stack',sk:'critDamage',v:30,max:4}]);
  assert.deepEqual(fx('Seismic Wave'),[{k:'slam',v:200}]);
  assert.equal(E.maxStacks(mod('Galvanized Steel')),4);assert.equal(E.maxStacks(mod('Blood Rush')),0);
  // Le texte français reste affiché, y compris pour une ligne que le calcul ignore.
@@ -192,7 +192,8 @@ test('fragments d’Archonte : violet doublé au-delà de 500 d’énergie, pas 
  near(E.shardCritDamage({violetTau:3,energyOver500:true}).total,225);
  near(E.shardCritDamage({violetTau:2,red:1}).total,100);
  near(E.shardCritDamage({redTau:2,energyOver500:true}).total,75);
- assert.equal(E.shardCritDamage({violet:3,red:3}).count,6);
+ assert.deepEqual(E.shardCritDamage({violet:3,red:3}),{red:0,violet:0,total:0,count:6});
+ near(E.shardCritDamage({violet:2.9}).total,50);
 });
 
 test('compatibilité : familles d’armes, mods de compagnon écartés, mods qui ne se cumulent pas',()=>{
@@ -252,4 +253,24 @@ test('la page charge ses fichiers v48 et tous les éléments que son script util
 
 test('le script d’interface ne casse pas sans page',()=>{
  assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v48.js')];require('../dist/simulateur-v48.js')});
+});
+
+test('un même mod ne compte pas deux fois entre emplacement normal et Exilus',()=>{
+ const attack={damage:{slash:100},chance:20,multiplier:2};
+ const exilus=slot('Dispatch Overdrive');
+ const once=E.simulate({attack,slots:[exilus],enemy:NEUTRAL});
+ const duplicate=E.simulate({attack,slots:[exilus,exilus],exilus,enemy:NEUTRAL});
+ assert.deepEqual(duplicate,once);
+ const ranged={mod:{en:'Exilus test',max:0,levelsEn:[['+2 Range']]},rank:0};
+ assert.equal(E.simulate({attack,slots:[ranged],exilus:ranged,enemy:NEUTRAL}).totals.range,2);
+});
+test('attaque lourde : double uniquement le bonus critique dont le texte l’indique',()=>{
+ const base={damage:{slash:100},chance:20,multiplier:2};
+ const riven={riven:[{stat:'critChance',value:'100'}]};
+ const modSlot=slot('Galvanized Steel',{stacks:0});
+ const crit=(heavy,slots)=>E.simulate({attack:{...base,heavy},slots,enemy:NEUTRAL}).crit.chance;
+ const ordinary={mod:{en:'Critique générique',max:0,levelsEn:[['+25% Critical Chance']]},rank:0};
+ near(crit(false,[riven]),40); near(crit(true,[riven]),60);
+ near(crit(false,[modSlot,riven,ordinary]),67); near(crit(true,[modSlot,riven,ordinary]),109);
+ assert.deepEqual(E.parseLine('+25% Critical Chance'),{k:'critChance',v:25});
 });

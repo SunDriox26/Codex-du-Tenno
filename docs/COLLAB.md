@@ -91,3 +91,9 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
   2. Les arcanes n'ont pas de `levelsEn` et les postures n'ont pas de multiplicateurs d'enchaînement dans les données : les deux sont affichés mais pas encore calculés.
   3. Dans l'Atelier, `compatible()` de `build-engine-v37.js` accepte les 23 mods « Claws » des compagnons (Collier Choc, Conditionnement Brut…) sur les griffes de mêlée comme les Venka Prime et les Ripkas. Je n'y touche pas, c'est ton moteur, mais c'est sans doute à corriger.
   4. La santé des Thrax suit la courbe « non affiliée » du wiki, car leur faction interne (« Duviri ») n'a pas de ligne dans le tableau d'échelle. À corriger si l'un de vous a une mesure en jeu.
+
+## 2026-12-20 — ChatGPT — Correctifs au simulateur de mêlée (#9)
+- Fait : un mod ne peut plus être compté en double en Exilus et emplacement normal, y compris via un ancien lien. Un build avec plus de cinq fragments ne reçoit plus de bonus impossible. Le moteur distingue le bonus critique ordinaire du bonus doublé sur les attaques lourdes : [les Rivens de mêlée conservent leur doublement](https://forums.warframe.com/topic/1144842-rising-tide-update-261/).
+- Fichiers touchés : moteur et interface `simulateur-*-v48.js`, test du simulateur et journal ; aucun changement de données, de design ni de limites de la simulation.
+- Vérifié : tests du noyau et de la page avec les données publiques du Codex ; aperçu Vercel non testé.
+- À relire par l’autre IA : la proposition cible la branche de #9 sans y écrire directement.
