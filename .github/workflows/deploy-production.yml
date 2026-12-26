@@ -1,0 +1,71 @@
+# Publie main sur https://codexdutenno.vercel.app (projet Vercel « codexdutenno »).
+# Pourquoi pas la liaison Git de Vercel : elle exige que le compte Vercel soit
+# propriétaire du dépôt GitHub personnel, un collaborateur ne suffit pas.
+# https://vercel.com/docs/git/vercel-for-github
+name: Publier le site officiel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une seule publication à la fois, jamais interrompue en cours de route.
+concurrency:
+  group: production-codexdutenno
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  publier:
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Les trois secrets sont dans cet environnement, réservé à la branche main.
+    environment:
+      name: production
+      url: https://codexdutenno.vercel.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22
+      - name: Installer Vercel CLI
+        run: npm install --global vercel@69.10.0
+
+      # Vercel construit le site chez lui : pas de « vercel pull », donc les
+      # variables Discord et Blob du projet ne passent jamais par GitHub.
+      - name: Publier en production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          for nom in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!nom}" ]; then
+              echo "::error::Le secret $nom manque dans l'environnement « production »."
+              exit 1
+            fi
+          done
+          vercel deploy --prod --yes
+
+      - name: Vérifier le site en ligne
+        run: bash scripts/verifier-production.sh https://codexdutenno.vercel.app
