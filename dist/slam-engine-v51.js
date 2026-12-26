@@ -1,6 +1,6 @@
 /* Simulateur de slam (frappe au sol lourde) : moteur pur, sans DOM. S'appuie sur CodexSimEngine pour lire les mods,
    les fragments et l'échelle des ennemis. Valeurs des effets : wiki.warframe.com, relevées le 26/12/2026.
-   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v50.test.cjs). */
+   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v51.test.cjs). */
 (function(root,factory){
  const node=typeof module==='object'&&module.exports;
  const api=factory(node?require('./simulateur-engine-v50.js'):root.CodexSimEngine);
@@ -180,7 +180,8 @@ function compareCrit(input,index,mods){
  }).filter(Boolean).sort((x,y)=>y.result.center.min.damage-x.result.center.min.damage||y.result.center.mean.damage-x.result.center.mean.damage);
 }
 
-const USEFUL=['damage','perStatus','heavyDamage','critChance','bloodRush','critDamage','elem','combined','phys','slam','heavyEff','initialCombo','faction'];
+// Les bonus par type de statut (Surcharge de Condition) sont écartés : la page ne demande pas les statuts de la cible.
+const USEFUL=['damage','heavyDamage','critChance','bloodRush','critDamage','elem','combined','phys','slam','heavyEff','initialCombo','faction'];
 /** Mods de mêlée compatibles dont au moins un effet sert au slam. */
 const usefulMods=(mods,weapon)=>mods.filter(m=>E.compatible(m,weapon)&&E.modLines(m,m.max).some(l=>USEFUL.includes(l.fx?.k==='stack'?l.fx.sk:l.fx?.k)));
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.

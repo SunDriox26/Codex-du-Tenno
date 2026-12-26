@@ -23,7 +23,6 @@
 <fieldset id="slam-riven" hidden><legend>Lignes du Riven</legend><div class="slam-riven" id="slam-riven-lines"></div><p class="small">Mets une valeur négative pour le malus. Portée et vitesse d’attaque sont retirées : elles ne changent pas un slam.</p></fieldset>
 <div class="crit-fields sim-gap">
 <label>Multiplicateur de combo<select id="slam-combo"></select></label>
-<label>Types de statut sur la cible<input type="number" id="slam-status" min="0" max="20" step="1"></label>
 </div>
 </section>
 <section class="section-data sim-panel" aria-labelledby="slam-h-wf">
@@ -32,6 +31,7 @@
 <label>Warframe<select id="slam-frame"></select></label>
 <label>Pouvoir Helminth<select id="slam-helminth"></select></label>
 <label>Puissance de pouvoir finale (%)<input type="number" id="slam-strength" min="0" max="2000" step="1"></label>
+<label>Auras Projection Corrosive<select id="slam-auras"><option value="0">Aucune</option><option value="1">1 (−18 % d’armure)</option><option value="2">2 (−36 %)</option><option value="3">3 (−54 %)</option><option value="4">4 (−72 %)</option></select></label>
 </div>
 <label class="sim-check" id="slam-own-row" hidden><input type="checkbox" id="slam-own"><span id="slam-own-text"></span></label>
 <p class="small" id="slam-power-note" role="status"></p>
@@ -50,11 +50,20 @@
 <h2 id="slam-h-cible">Cible</h2>
 <div class="crit-fields">
 <label>Ennemi<select id="slam-enemy"></select></label>
-<label>Niveau<input type="number" id="slam-level" min="1" max="9999" step="1"></label>
-<label>Projection Corrosive dans l’escouade<select id="slam-auras"><option value="0">Aucune</option><option value="1">1 (−18 % d’armure)</option><option value="2">2 (−36 %)</option><option value="3">3 (−54 %)</option><option value="4">4 (−72 %)</option></select></label>
-<label>Facteur de correction Thrax<input type="number" id="slam-factor" min="0.01" max="100" step="0.001"></label>
+<label>Niveau (max 9999)<input type="number" id="slam-level" min="1" max="9999" step="1"></label>
 </div>
-<label class="sim-check"><input type="checkbox" id="slam-sp"><span>Route de l’Acier</span></label>
+<label class="sim-check"><input type="checkbox" id="slam-sp"><span>Route de l’Acier (santé et boucliers ×2,5)</span></label>
+<details class="sim-details" open><summary>Valeurs de base de la cible</summary>
+<div class="crit-fields">
+<label>Faction<select id="slam-faction"></select></label>
+<label>Niveau de base<input type="number" id="slam-base-level" min="1" max="9999" step="1"></label>
+<label>Santé de base<input type="number" id="slam-health" min="0" step="any"></label>
+<label>Bouclier de base<input type="number" id="slam-shield" min="0" step="any"></label>
+<label>Armure de base<input type="number" id="slam-armor" min="0" step="any"></label>
+<label>Garde renforcée de base<input type="number" id="slam-overguard" min="0" step="any"></label>
+</div>
+<p class="small">Le simulateur met ces valeurs à l’échelle du niveau choisi. En modifier une passe la cible en « Personnalisée ».</p>
+</details>
 </section>
 <section class="section-data sim-panel" id="critique" aria-labelledby="slam-h-crit">
 <h2 id="slam-h-crit">Comprendre tes critiques</h2>
@@ -80,10 +89,10 @@
 <li>Le dégât sûr est le plus petit dégât possible : le palier critique garanti, sans compter sur la chance. Le slam tue à coup sûr quand ce dégât dépasse la santé effective, c’est-à-dire Garde renforcée + santé ÷ part qui passe l’armure.</li>
 <li>Au bout de la portée, un slam lourd garde 70 % de ses dégâts. Sa portée grandit avec la hauteur, jusqu’à 150 % après une chute d’au moins 15 m.</li>
 <li>Une Projection Corrosive retire 18 % de l’armure de base plafonnée à 2 700.</li>
-<li>Le facteur de correction 1,083 pour les Thrax vient d’un tableur de joueur, pas du wiki. Mets 1 pour l’ignorer.</li>
+<li>Un facteur de correction de 1,083 est toujours compté contre les Thrax. Il vient d’un tableur de joueur, pas du wiki.</li>
 <li>Pouvoirs de Warframe reconnus : Rugissement, Éclipse, Murmure de Xata, Ravitaillement, Progression Furieuse, Furtivité de Dynar, Armure d’Épines, Esprit Sépulcral, Grâce Cathodique et Revers Toxique. Les autres pouvoirs, les effets de statut et la forme spectrale des Thrax ne sont pas comptés.</li>
 </ul>
 <p><a href="https://wiki.warframe.com/w/Melee#Heavy_Slams" target="_blank" rel="noopener noreferrer">Slams lourds</a> · <a href="https://wiki.warframe.com/w/Critical_Hit" target="_blank" rel="noopener noreferrer">Critiques</a> · <a href="https://wiki.warframe.com/w/Overguard" target="_blank" rel="noopener noreferrer">Garde renforcée</a></p>
 </section><noscript><p class="section-data">Active JavaScript pour utiliser le simulateur.</p></noscript>
 </div>
-</main><footer class="codex-footer"><div class="wrap"><div class="footer-project"><span class="footer-mark" aria-hidden="true"><img src="orokin-emblem.svg" width="48" height="48" alt=""></span><div><strong>Le Codex du Tenno</strong><span>Projet communautaire non officiel</span></div></div><div class="footer-creators"><span class="footer-label">Fondateurs du Codex</span><strong>SunDriox24 <span class="footer-separator">·</span> Mister-Splosion</strong></div><a class="footer-discord" href="https://discord.com/channels/1578792678357991454" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M19.7 5.2a18.6 18.6 0 0 0-4.6-1.4l-.6 1.2a17 17 0 0 0-5 0l-.6-1.2a18.6 18.6 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.9a18.8 18.8 0 0 0 5.7 2.9l1.2-1.9a12 12 0 0 1-1.8-.9l.4-.3a13.6 13.6 0 0 0 11 0l.4.3a12 12 0 0 1-1.8.9l1.2 1.9a18.8 18.8 0 0 0 5.7-2.9c.4-4.9-.9-9-3.3-12.7ZM8.1 15.5c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm7.8 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.8 2.2-2 2.2Z"/></svg>Le Codex du Tenno sur Discord</a><p class="footer-copyright">Warframe appartient à Digital Extremes. Les données de jeu peuvent évoluer au fil des mises à jour.</p></div></footer><script src="simulateur-engine-v50.js" defer></script><script src="riven-calcul-v25.js" defer></script><script src="build-data-v27.js" defer></script><script src="crit-modes-v37.js" defer></script><script src="weapon-damage-v24.js" defer></script><script src="slam-engine-v50.js" defer></script><script src="slam-v50.js" defer></script><script src="profile-nav-v22.js" defer></script><script src="back-to-top-v45.js"></script></body></html>
+</main><footer class="codex-footer"><div class="wrap"><div class="footer-project"><span class="footer-mark" aria-hidden="true"><img src="orokin-emblem.svg" width="48" height="48" alt=""></span><div><strong>Le Codex du Tenno</strong><span>Projet communautaire non officiel</span></div></div><div class="footer-creators"><span class="footer-label">Fondateurs du Codex</span><strong>SunDriox24 <span class="footer-separator">·</span> Mister-Splosion</strong></div><a class="footer-discord" href="https://discord.com/channels/1578792678357991454" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21"><path d="M19.7 5.2a18.6 18.6 0 0 0-4.6-1.4l-.6 1.2a17 17 0 0 0-5 0l-.6-1.2a18.6 18.6 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.9a18.8 18.8 0 0 0 5.7 2.9l1.2-1.9a12 12 0 0 1-1.8-.9l.4-.3a13.6 13.6 0 0 0 11 0l.4.3a12 12 0 0 1-1.8.9l1.2 1.9a18.8 18.8 0 0 0 5.7-2.9c.4-4.9-.9-9-3.3-12.7ZM8.1 15.5c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm7.8 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.8 2.2-2 2.2Z"/></svg>Le Codex du Tenno sur Discord</a><p class="footer-copyright">Warframe appartient à Digital Extremes. Les données de jeu peuvent évoluer au fil des mises à jour.</p></div></footer><script src="simulateur-engine-v50.js" defer></script><script src="riven-calcul-v25.js" defer></script><script src="build-data-v27.js" defer></script><script src="crit-modes-v37.js" defer></script><script src="weapon-damage-v24.js" defer></script><script src="slam-engine-v51.js" defer></script><script src="slam-v51.js" defer></script><script src="profile-nav-v22.js" defer></script><script src="back-to-top-v45.js"></script></body></html>
