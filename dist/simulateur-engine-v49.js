@@ -234,7 +234,7 @@ function aggregate(slots,opt={}){
  const sacrificial=SACRIFICIAL.every(n=>names.includes(n));
  const gladiator=names.filter(n=>GLADIATOR_MELEE.includes(n)).length+Math.round(num(opt.gladiator,0,SETS.gladiator.warframeMax,0));
  const nira=names.filter(n=>NIRA_MELEE.includes(n)).length+Math.round(num(opt.nira,0,SETS.nira.warframeMax,0));
- const t={damage:0,perStatus:0,heavyDamage:0,critChance:0,bloodRush:0,critDamage:0,status:0,weeping:0,speed:0,slam:0,heavyEff:0,initialCombo:0,range:0,
+ const t={damage:0,perStatus:0,heavyDamage:0,critChance:0,rivenCritChance:0,bloodRush:0,critDamage:0,status:0,weeping:0,speed:0,slam:0,heavyEff:0,initialCombo:0,range:0,
   phys:{},elem:[],combined:{},faction:{},sets:{sacrificial,gladiator,nira},count:main.filter(Boolean).length};
  for(const s of used){
   const boost=sacrificial&&SACRIFICIAL.includes(s?.mod?.en)?SETS.sacrificial.factor:1;
@@ -243,7 +243,10 @@ function aggregate(slots,opt={}){
    else if(f.k==='elem')t.elem.push([f.t,f.v]);
    else if(f.k==='combined')t.combined[f.t]=(t.combined[f.t]||0)+f.v;
    else if(f.k==='faction')t.faction[f.t]=(t.faction[f.t]||1)*(1+(f.v-1)*boost);
-   else if(f.k==='critChance')t.critChance+=f.v*boost*(opt.heavy&&f.heavyDouble?2:1);
+   else if(f.k==='critChance'){
+    const v=f.v*boost*(opt.heavy&&f.heavyDouble?2:1);
+    t.critChance+=v;if(s.riven)t.rivenCritChance+=v;
+   }
    else if(f.k==='damage')t.damage+=f.v*boost;
    else if(typeof t[f.k]==='number')t[f.k]+=f.v;
   }
@@ -283,10 +286,12 @@ function tiers(chance,mult){
  if(up>1e-9)res.push({tier:t+1,probability:up,multiplier:1+(t+1)*(mult-1)});
  return res;
 }
-// Combo : +1 au multiplicateur tous les 20 coups, ×12 à 220 coups (×13 pour les Venka Prime).
+// Combo : +1 au multiplicateur tous les 20 coups, ×12 à 220 coups. Exceptions (wiki, « Melee Combo ») :
+// Venka Prime ×13 à 240 coups ; Dex Nikana un palier tous les 11 coups, ×11 à 110 coups.
 const COMBO_STEP=20;
-const comboMax=weapon=>weapon?.en==='Venka Prime'?13:12;
-const comboTier=(count,max=12)=>Math.min(max,1+Math.floor(Math.max(0,count)/COMBO_STEP));
+const comboMax=weapon=>weapon?.en==='Venka Prime'?13:weapon?.en==='Dex Nikana'?11:12;
+const comboStep=weapon=>weapon?.en==='Dex Nikana'?11:COMBO_STEP;
+const comboTier=(count,max=12,step=COMBO_STEP)=>Math.min(max,1+Math.floor(Math.max(0,count)/step));
 const HEAVY_EFF_CAP=90;
 
 /**
@@ -294,7 +299,7 @@ const HEAVY_EFF_CAP=90;
  *  attack:{damage:{impact:..}, chance(%), multiplier(×), status(%), slam:bool, heavy:bool},
  *  cadence (coups/s, facultatif), range (m, facultatif),
  *  slots:[{mod,rank,stacks}|{riven:[…]}|null] dans l'ordre des emplacements, exilus:{mod,rank} (facultatif),
- *  combo (1..12), comboMax, statusCount, nira et gladiator (mods du set portés par la Warframe),
+ *  combo (1..12), comboMax, comboStep (coups par palier), statusCount, nira et gladiator (mods du set portés par la Warframe),
  *  slamBonus (%), external (%, buffs multiplicatifs), falloff (0 centre … 1 bord),
  *  shards:{red,redTau,violet,violetTau,energyOver500}, enemy:{faction,level,baseLevel,health,shield,armor,overguard,armorStrip,steelPath}
  * }
@@ -308,14 +313,14 @@ function simulate(input={}){
  const enemy=enemyStats(input.enemy);
 
  // Combo : le combo initial des mods fixe un plancher.
- const cMax=Math.round(num(input.comboMax,1,13,12));
+ const cMax=Math.round(num(input.comboMax,1,13,12)),cStep=num(input.comboStep,1,100,COMBO_STEP);
  const comboInput=Math.round(num(input.combo,1,cMax,1));
  const initialCombo=Math.max(0,t.initialCombo);
- const comboMin=comboTier(initialCombo,cMax);
+ const comboMin=comboTier(initialCombo,cMax,cStep);
  const combo=Math.max(comboInput,comboMin);
  const heavyEff=Math.min(HEAVY_EFF_CAP,Math.max(0,t.heavyEff));
- const retainedCount=Math.max(initialCombo,Math.floor((combo-1)*COMBO_STEP*heavyEff/100));
- const retained=comboTier(retainedCount,cMax);
+ const retainedCount=Math.max(initialCombo,Math.floor((combo-1)*cStep*heavyEff/100));
+ const retained=comboTier(retainedCount,cMax,cStep);
 
  // 1. Dégâts de base de l'attaque, par type.
  const base={};let total=0;
@@ -398,6 +403,47 @@ function simulate(input={}){
  };
 }
 
+/**
+ * Détail de la chance critique, en points de pourcentage : base de l'arme, mods, bonus liés au combo, Riven.
+ * without : même build, emplacement du Riven laissé vide. byCombo : la chance à chaque palier de combo.
+ * next : palier suivant à garantir, avec ce qu'il faudrait ajouter à la ligne « Chance critique » du Riven.
+ */
+function critDetail(input={}){
+ const r=simulate(input),t=r.totals,base=r.base.chance,heavy=!!input.attack?.heavy;
+ const slots=Array.isArray(input.slots)?input.slots:[],hasRiven=slots.some(s=>s?.riven);
+ const parts={base,mods:base*(t.critChance-t.rivenCritChance)/100,combo:base*t.bloodRush*(r.combo.effective-1)/100,riven:base*t.rivenCritChance/100};
+ const tier=Math.floor(r.crit.chance/100+1e-9)+1,missing=tier*100-r.crit.chance;
+ const byCombo=[];
+ for(let c=1;c<=r.combo.max;c++){
+  const x=simulate({...input,combo:c});
+  byCombo.push({combo:c,chance:x.crit.chance,effective:x.combo.effective});
+ }
+ return {result:r,parts,hasRiven,without:hasRiven?simulate({...input,slots:slots.map(s=>s?.riven?null:s)}):null,
+  byCombo,comboMatters:t.bloodRush!==0&&base>0,
+  next:{tier,missing,rivenStat:base>0?missing/base*100/(heavy?2:1):null}};
+}
+
+// Plages d'un Riven de mêlée au rang 8 : correspondance avec les traits de riven-calcul (famille « Mêlée / Zaw »).
+const RIVEN_CALC={damage:'damage',critChance:'crit',critDamage:'critd',speed:'rate',status:'status',heat:'heat',cold:'cold',electricity:'electric',toxin:'toxin',impact:'impact',puncture:'puncture',slash:'slash',slam:'slam',heavyEff:'heavyEff',initialCombo:'combo',range:'range',grineer:'grineer',corpus:'corpus',infested:'infested'};
+const RIVEN_MELEE=4,RIVEN_RANK=8;
+/** Configuration déduite des signes saisis : {id, pos, neg}, ou null si aucun Riven ne peut avoir ces lignes. */
+function rivenLayout(stats){
+ const values=(Array.isArray(stats)?stats:[]).map(s=>num(s?.value,-10000,10000,0));
+ const neg=values.filter(v=>v<0).length,pos=values.length-neg;
+ if(neg>1||pos>3)return null;
+ const p=Math.max(2,pos);
+ return {id:''+p+neg,pos:p,neg};
+}
+/** Plage en jeu d'une ligne du Riven, dans l'unité de RIVEN_STATS (les factions passent de ×1,45 à 45 %). */
+function rivenRange(stats,index,calc){
+ const layout=rivenLayout(stats),s=stats?.[index],id=RIVEN_CALC[s?.stat];
+ if(!calc||!layout||!id)return null;
+ const r=calc.range(id,RIVEN_MELEE,layout.id,RIVEN_RANK,num(s.value,-10000,10000,0)<0);
+ if(!r)return null;
+ const conv=x=>r.unit==='×'?(x-1)*100:x;
+ return {min:conv(r.min),max:conv(r.max)};
+}
+
 function attacksFor(id,damageData,modesData){
  const d=damageData?.[id];if(!d?.attacks?.length)return [];
  const modes=modesData?.[id]||[];
@@ -432,7 +478,7 @@ const EXAMPLES=[
   combo:12,statusCount:3}
 ];
 
-return {simulate,aggregate,enemyStats,armorDR,curve,combineElements,shardCritDamage,attacksFor,tiers,
- parseLine,modLines,maxStacks,slotEffects,rivenEffects,category,compatible,conflicts,recommended,attackKind,comboMax,comboTier,
+return {simulate,critDetail,rivenRange,rivenLayout,aggregate,enemyStats,armorDR,curve,combineElements,shardCritDamage,attacksFor,tiers,
+ parseLine,modLines,maxStacks,slotEffects,rivenEffects,category,compatible,conflicts,recommended,attackKind,comboMax,comboStep,comboTier,
  MAX_MODS,ARCANE_TYPE,FACTIONS,FACTION_WORDS,TYPE_LABELS,PRIMARY,COMBOS,ENEMIES,RIVEN_STATS,RIVEN_MAX_LINES,CATEGORY_ORDER,CATEGORY_LABELS,RECOMMENDED,EXAMPLES,SETS,HEAVY_EFF_CAP,COMBO_STEP};
 });

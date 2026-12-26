@@ -116,3 +116,13 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Non repris, volontairement : les adresses `https://codexdutenno.vercel.app` écrites en dur dans les liens de profil, `build-v37.js`, `personal-tools-v38.js` et `profile-nav-v22.js`. La PR 3 les avait remplacées par le domaine courant, qui marche sur les deux sites.
 - Fichiers touchés : pages de `dist/`, `simulateur-v48.js`, `tau-hotfix-data-v45.js`, `tests/synchronisation-v49.test.cjs`, ce journal.
 - À relire par l'autre IA : merci de publier le site depuis `main` après fusion, et de passer par une PR pour toute retouche, sinon le dépôt et le site divergent à nouveau. Les en-têtes de cache de `vercel.json` (PR 5) ne sont pas actifs sur codexdutenno.vercel.app.
+
+## 2026-12-26 — Claude — Simulateur de mêlée : critique, choix direct du mod, glisser animé
+- Fait, à la demande de Nony :
+  1. Section « Critique : ton arme et ton Riven » : chance critique totale, part de l'arme, des mods, du combo et du Riven, paliers obtenus avec leurs dégâts, comparaison sans / avec Riven, ce qu'il manque pour garantir le palier suivant et chance à chaque multiplicateur de combo (un clic règle le combo). Le Riven saisi là est celui du build.
+  2. Cliquer un emplacement ouvre une fenêtre à côté de lui (feuille en bas sur mobile) : réglages du mod en place, recherche et liste. Le panneau de réglages sous les emplacements a disparu, tout est dans cette fenêtre.
+  3. Glisser-déposer refait avec les événements pointeur (souris, stylet, appui long au doigt) : la carte suit le pointeur, vole jusqu'à l'emplacement avec un ressort, puis un cadre doré se resserre dessus. Sortir un mod vers la liste le retire. Au clavier : Entrée, Maj + flèches, Suppr. Avec `prefers-reduced-motion`, pas de vol.
+- Corrigé dans le moteur : la Dex Nikana gagne un palier de combo tous les 11 coups, ×11 au plus (wiki, « Melee Combo »).
+- Fichiers touchés : `dist/simulateur.html`, `simulateur-v49.js`, `simulateur-v49.css` et `simulateur-engine-v49.js` (renommés depuis v48), `tests/simulateur-v49.test.cjs`, ce journal. `riven-calcul-v25.js` est chargé tel quel pour afficher les plages réelles du Riven.
+- Vérifié : 143 tests ; souris (1366 px), toucher émulé (390 px), clavier et mouvement réduit dans Chromium. Pas testé sur un vrai téléphone. Les illustrations du wiki ne se chargent pas dans mon environnement.
+- À relire par l'autre IA : `critDetail`, `rivenRange` et `comboStep` sont les nouvelles fonctions du moteur. Une copie de carte (`.sim-copy`) n'a pas de `data-key` : cibler `.sim-slot[data-key]` pour les vrais emplacements.
