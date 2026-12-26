@@ -1,0 +1,189 @@
+/* Simulateur de build (mêlée). S'appuie sur kuva-aware-critique-v37.css (crit-page, crit-work, crit-fields). */
+.sim-page{--sim-gold:var(--kuva-e5ca86,#e5ca86);--sim-edge:var(--kuva-82704a,#82704a);--sim-line:var(--kuva-615337,#615337);--sim-line-soft:var(--kuva-534a35,#534a35);--sim-text:var(--kuva-f5ebd6,#f5ebd6);--sim-body:var(--kuva-ede0c5,#ede0c5);--sim-muted:var(--kuva-b4ad9e,#b4ad9e);--sim-well:#141612;--sim-riven:#c9b3f5}
+.sim-page h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem}
+.sim-badge{font-size:.8rem;font-weight:600;letter-spacing:.02em;padding:.2rem .55rem;border:1px solid var(--sim-edge);border-radius:999px;color:var(--sim-gold);white-space:nowrap;text-shadow:none}
+.sim-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Mise en page : la colonne du build est plus large que celle du résultat. */
+.sim-main{display:grid;gap:1rem;min-width:0;align-content:start}
+.sim-main>.section-data{margin:0;min-width:0}
+.sim-panel>h2:first-child{margin-top:0}
+@media(min-width:851px){.sim-work{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+@media(min-width:1050px){.sim-results{max-height:calc(100vh - 1.5rem);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--sim-edge) transparent}}
+.sim-results:focus{outline:none}
+
+/* Champs communs */
+.sim-page .crit-fields label:has(.sim-range){min-width:0}
+.sim-range{display:flex;align-items:center;gap:.6rem}
+.sim-range input[type=range]{flex:1;min-height:44px;padding:0;border:0;background:none;accent-color:var(--sim-gold)}
+.sim-range output{min-width:3.2ch;font-variant-numeric:tabular-nums;color:var(--sim-text);font-weight:600}
+.sim-page .sim-check{flex-direction:row;align-items:center;gap:.55rem;margin-top:.7rem;cursor:pointer}
+.sim-page .sim-check input,.sim-page .sim-chip input{flex:none;width:auto;min-height:0;accent-color:var(--sim-gold)}
+.sim-field-label{margin:0 0 .4rem;font-size:.94rem;color:var(--sim-body)}
+.sim-gap{margin-top:.8rem}
+@media(min-width:560px){.sim-page .sim-fields-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sim-icon{width:1.1rem;height:1.1rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sim-page .back-button.sim-btn{gap:.4rem;margin:0;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.sim-page .back-button.sim-btn::before{content:none}
+.sim-page :is(.sim-slot,.sim-tile,.sim-step,.sim-btn):focus-visible{outline:2px solid var(--sim-gold);outline-offset:2px}
+
+.sim-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.sim-page .sim-chip{position:relative;flex-direction:row;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .8rem;border:1px solid var(--sim-line);border-radius:999px;cursor:pointer;transition:border-color .15s ease-out,background-color .15s ease-out}
+.sim-page .sim-chip:hover{border-color:var(--sim-edge)}
+.sim-page .sim-chip:has(input:checked){border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 12%,transparent);color:var(--sim-text)}
+.sim-page .sim-chip:has(input:focus-visible){outline:2px solid var(--sim-gold);outline-offset:2px}
+.sim-chip input{position:absolute;opacity:0;pointer-events:none}
+.sim-page .sim-chips-small{gap:.4rem}
+.sim-page .sim-chips-small .sim-chip{min-height:2.5rem;padding:.2rem .7rem;font-size:.86rem}
+.sim-chips[hidden]{display:none}
+
+/* Arme */
+.sim-weapon{display:flex;gap:.9rem;align-items:center}
+.sim-weapon .crit-fields{flex:1;min-width:0}
+.sim-weapon-art{flex:none;display:grid;place-items:center;width:5.5rem;height:5.5rem;padding:.3rem;border:1px solid var(--sim-line-soft);border-radius:.3rem;background:var(--sim-well)}
+.sim-weapon-art:empty{display:none}
+.sim-weapon-art img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.sim-page .sim-weapon-base{margin:.6rem 0 0;color:var(--sim-muted)}
+.sim-weapon-base:empty{display:none}
+
+/* Build : posture, Exilus, arcane puis les 8 emplacements, comme dans l'arsenal. */
+.sim-build{container:simbuild/inline-size}
+.sim-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin-bottom:.4rem}
+.sim-head h2{margin:0}
+.sim-count{margin-inline-start:.4rem;font-size:.9rem;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sim-muted)}
+.sim-examples{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.sim-examples-label{font-size:.84rem;color:var(--sim-muted)}
+.sim-examples-list{display:contents}
+.sim-aux,.sim-slots{display:grid;gap:.5rem}
+.sim-aux{grid-template-columns:repeat(3,minmax(0,1fr));margin:.8rem 0 .5rem}
+.sim-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+.sim-slot{display:flex;flex-direction:column;min-width:0;min-height:9.4rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem;overflow:hidden;cursor:pointer;user-select:none;transition:border-color .15s ease-out,background-color .15s ease-out,box-shadow .15s ease-out}
+.sim-slot:hover{border-color:var(--sim-edge)}
+.sim-slot.is-selected{border-color:var(--sim-gold);box-shadow:inset 0 0 0 1px var(--sim-gold),0 6px 14px rgb(0 0 0/.45)}
+.sim-slot.is-drop{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 12%,var(--sim-well))}
+.sim-slot.is-empty{align-items:center;justify-content:center;gap:.3rem;border-style:dashed;color:var(--sim-muted)}
+.sim-slot.is-empty:hover,.sim-slot.is-empty.is-selected{color:var(--sim-gold)}
+.sim-slot.is-riven{border-color:color-mix(in srgb,var(--sim-riven) 60%,var(--sim-line))}
+.sim-slot.is-riven .sim-slot-name{color:var(--sim-riven)}
+.sim-slot-plus{display:grid;place-items:center;width:2rem;height:2rem;border:1px solid currentColor;border-radius:50%}
+.sim-art{position:relative;display:block;flex:none;width:100%;aspect-ratio:5/2;overflow:hidden;background:#0d0f0c;border-bottom:1px solid var(--sim-line-soft)}
+/* Les images sont des cartes de mod entières : on ne garde que l'illustration, en haut de la carte. */
+.sim-art img{position:absolute;left:50%;top:0;width:150%;max-width:none;height:auto;transform:translate(-50%,-7%);pointer-events:none}
+.sim-art-riven{background:color-mix(in srgb,var(--sim-riven) 20%,#0d0f0c)}
+.sim-art-icon img{position:static;width:100%;height:100%;padding:.3rem;object-fit:contain;transform:none}
+.sim-slot-body{display:flex;flex:1;flex-direction:column;gap:.15rem;min-width:0;padding:.4rem .5rem .3rem}
+.sim-slot-name{font-size:.86rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.sim-slot-fx{font-size:.76rem;line-height:1.3;color:var(--sim-muted)}
+.sim-slot-name,.sim-slot-fx,.sim-tile-fx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.sim-slot-kind{font-size:.76rem;color:var(--sim-muted)}
+.sim-slot.is-empty .sim-slot-kind{color:inherit}
+.sim-pips{display:flex;gap:2px;padding:0 .5rem .45rem}
+.sim-pips i{flex:1;max-width:.7rem;height:3px;border-radius:1px;background:var(--sim-line-soft)}
+.sim-pips i.on{background:var(--sim-gold)}
+.sim-art-thumb,.sim-slot-aux .sim-art{width:5.5rem;height:2.2rem;aspect-ratio:auto;border:1px solid var(--sim-line-soft);border-radius:.2rem}
+.sim-slot-aux{flex-direction:row;align-items:center;gap:.6rem;min-height:4.2rem;padding-inline:.6rem}
+.sim-slot-aux .sim-slot-body{justify-content:center;padding:.35rem 0}
+.sim-slot-aux :is(.sim-slot-fx,.sim-pips){display:none}
+@keyframes sim-seat{from{opacity:.35;transform:scale(.95)}to{opacity:1;transform:none}}
+.sim-slot.is-seated{animation:sim-seat .24s cubic-bezier(.16,1,.3,1)}
+.sim-page .sim-elements{margin:.7rem 0 0;color:var(--sim-gold)}
+.sim-page :is(.sim-elements,.sim-warn):empty{display:none}
+@container simbuild (max-width:34rem){
+ .sim-slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sim-slot{min-height:8.4rem}
+ .sim-slot-aux{min-height:3.6rem}
+ .sim-slot-aux .sim-art{display:none}
+ .sim-slot-aux.is-empty{flex-direction:column}
+ .sim-slot-aux .sim-slot-plus{display:none}
+}
+
+/* Réglages de l'emplacement sélectionné */
+.sim-inspector{margin-top:.8rem;padding:.7rem .8rem;border:1px solid var(--sim-line);border-radius:.3rem;background:color-mix(in srgb,var(--sim-gold) 5%,transparent)}
+.sim-insp-empty{margin:0;font-size:.9rem;color:var(--sim-muted)}
+.sim-insp-head{display:flex;align-items:center;gap:.7rem}
+.sim-insp-title{display:flex;flex:1;flex-direction:column;min-width:0}
+.sim-insp-title strong{font-size:1rem;color:var(--sim-text)}
+.sim-insp-en{font-size:.8rem;color:var(--sim-muted)}
+.sim-insp-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.3rem;margin-top:.7rem}
+.sim-stepper{display:inline-flex;align-items:center;gap:.35rem}
+.sim-stepper-label{margin-inline-end:.15rem;font-size:.88rem;color:var(--sim-body)}
+.sim-stepper-value{min-width:4.6ch;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sim-text)}
+.sim-step{display:inline-grid;flex:none;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:1px solid var(--sim-edge);border-radius:.25rem;background:var(--kuva-201f19,#201f19);color:var(--sim-gold);cursor:pointer;transition:background-color .15s ease-out}
+.sim-step:hover:not(:disabled){background:var(--kuva-38301d,#38301d)}
+.sim-step:disabled{opacity:.4;cursor:not-allowed}
+.sim-insp-lines{display:grid;gap:.35rem;margin:.7rem 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--sim-body)}
+.sim-insp-lines li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .6rem}
+.sim-tag{padding:.05rem .5rem;border:1px solid var(--sim-line);border-radius:999px;font-size:.76rem;color:var(--sim-muted);white-space:nowrap}
+.sim-tag-on{border-color:var(--sim-edge);color:var(--sim-gold)}
+.sim-inspector .small{margin:.6rem 0 0}
+.sim-riven{display:grid;gap:.45rem;margin-top:.7rem}
+.sim-riven-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) 1.2rem auto;align-items:center;gap:.4rem}
+.sim-riven-unit{font-size:.9rem;color:var(--sim-muted)}
+.sim-riven>.sim-btn{justify-self:start}
+
+/* Liste des mods */
+.sim-library{margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--sim-line-soft)}
+.sim-lib-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.sim-page :is(.sim-lib-head,.sim-results) h3{font-family:inherit;font-size:1rem;font-weight:600;letter-spacing:0;color:var(--sim-gold)}
+.sim-lib-head h3{margin:0}
+.sim-page .sim-lib-search{margin:.6rem 0}
+.sim-page #sim-lib-note{margin:.6rem 0 0}
+.sim-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.6rem,1fr));gap:.5rem;margin-top:.5rem;padding:3px}
+.sim-lib.is-long{max-height:34rem;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--sim-edge) transparent}
+.sim-lib-empty{grid-column:1/-1;margin:.4rem 0;color:var(--sim-muted)}
+.sim-tile{display:flex;flex-direction:column;min-width:0;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line-soft);border-radius:.3rem;overflow:hidden;cursor:pointer;user-select:none;transition:border-color .15s ease-out,background-color .15s ease-out}
+.sim-tile:hover{border-color:var(--sim-edge)}
+.sim-tile.is-on{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 10%,var(--sim-well))}
+.sim-tile-body{display:flex;flex:1;flex-direction:column;gap:.15rem;min-width:0;padding:.4rem .5rem .5rem}
+.sim-tile-name{font-size:.86rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.sim-tile-fx{font-size:.76rem;line-height:1.3;color:var(--sim-muted)}
+.sim-tile-state{margin-top:auto;padding-top:.15rem;font-size:.76rem;color:var(--sim-gold)}
+
+/* Ennemi */
+.sim-page .sim-enemy-out{margin:.8rem 0 0;font-variant-numeric:tabular-nums;color:var(--sim-text)}
+.sim-page #sim-preset-note{margin:.35rem 0 0}
+.sim-page #sim-preset-note:empty{display:none}
+.sim-details{margin-top:.9rem;border-top:1px solid var(--sim-line-soft)}
+.sim-details summary{padding:.75rem 0;font-weight:600;color:var(--sim-gold);cursor:pointer}
+.sim-details summary:focus-visible{outline:2px solid var(--sim-gold);outline-offset:2px}
+.sim-actions .crit-toolbar{margin:0}
+
+/* Résultat */
+.sim-context{margin:.1rem 0 .8rem;font-size:.9rem;color:var(--sim-muted)}
+.sim-key,.sim-detail{display:grid;margin:0}
+.sim-key{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-bottom:.9rem}
+.sim-key .sim-stat{padding:.65rem .7rem;border:1px solid var(--sim-line);border-radius:.25rem;background:var(--sim-well)}
+.sim-key .sim-stat:first-child{border-color:var(--sim-gold)}
+.sim-stat dt{font-size:.82rem;color:var(--sim-muted)}
+.sim-stat dd{margin:.15rem 0 0;font-variant-numeric:tabular-nums;color:var(--sim-text)}
+.sim-key dd{font-size:1.45rem;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.sim-stat small{display:block;margin-top:.15rem;font-size:.76rem;font-weight:400;color:var(--sim-muted)}
+.sim-detail{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem;margin-bottom:.4rem}
+.sim-detail .sim-stat{display:flex;justify-content:space-between;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--kuva-564c35,#564c35)}
+.sim-detail dd{margin:0;text-align:end}
+.sim-results h3{margin:1rem 0 .3rem}
+.sim-results .sim-table small{display:block;font-size:.76rem;font-weight:400;color:var(--sim-muted)}
+.sim-results .sim-table{margin:.8rem 0 .4rem;font-variant-numeric:tabular-nums}
+.sim-results .sim-table thead th{font-size:.84rem;font-weight:600;color:var(--sim-muted)}
+.sim-results .sim-table :is(th,td){text-align:end}
+.sim-results .sim-table :is(th,td):first-child{text-align:start}
+.sim-results .sim-table tbody th{font-weight:400;color:var(--sim-body)}
+.sim-results .sim-table:not(.sim-table-stats) :is(th,td):first-child{width:34%}
+.sim-strong{font-weight:600;color:var(--sim-text)}
+.sim-tiers{margin:.6rem 0}
+.sim-tier-0{color:var(--kuva-f4ead3,#f4ead3)}.sim-tier-1{color:var(--kuva-f4d45d,#f4d45d)}.sim-tier-2{color:var(--kuva-ffad66,#ffad66)}.sim-tier-3{color:#ff9391}
+.sim-up{color:#9be08a}.sim-down{color:#ff9391}
+.sim-page .sim-warn{color:#fcb7a7}
+
+/* Barre de résultat collée en bas sur petit écran : un appui mène au détail. */
+.sim-bar{display:none}
+@media(max-width:850px){
+ .sim-bar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;gap:.5rem;padding:.55rem 4.2rem .55rem .7rem;border:1px solid var(--sim-gold);border-radius:.25rem;background:var(--kuva-171914,#171914);box-shadow:0 -6px 18px rgb(0 0 0/.45);font-variant-numeric:tabular-nums;text-decoration:none}
+ .sim-bar:empty{display:none}
+ .sim-bar span{display:flex;flex-direction:column;min-width:0}
+ .sim-bar small{font-size:.74rem;color:var(--sim-muted)}
+ .sim-bar b{font-size:1rem;color:var(--sim-text);white-space:nowrap}
+}
+@media(max-width:520px){.sim-detail{grid-template-columns:1fr}.sim-weapon-art{width:4rem;height:4rem}.sim-lib{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.sim-page :is(.sim-chip,.sim-slot,.sim-tile,.sim-step){transition:none}.sim-slot.is-seated{animation:none}}

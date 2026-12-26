@@ -25,6 +25,12 @@ Lire avant de commencer, compléter à la fin de chaque session (format : voir `
 - À relire par l'autre IA : les routes `/api/profile` et `/api/discord-login` ne sont pas dans le dépôt. Le code active le profil seulement si l'hôte est `codexdutenno.vercel.app` et renvoie vers cette adresse ; le signalement poste sur `sebastian-codex.vercel.app/api/report`. Sur un autre projet Vercel, le site public marche mais Discord/profil restent sur la production actuelle.
 - Questions pour le propriétaire : faut-il importer le code de l'API profil/Discord dans `api/` pour que tout tourne sur un seul projet ?
 
+## 2026-12-20 — ChatGPT — Compatibilité des griffes dans l’Atelier
+- Fait : exclusions des mods et postures de griffes des compagnons sur les armes du joueur, sans filtrer les trois vraies postures de griffes. Le filtre de l’Atelier est partagé entre la sélection et la pose.
+- Fichiers touchés : `dist/build.html`, `dist/build-engine-v49.js`, `tests/atelier-claws-v49.test.cjs`, ce journal. Le moteur v37 est gardé pour les tests historiques.
+- Vérifié : régressions sur les données du Codex et chargement du moteur dans la page ; espace connecté en ligne non testé.
+- À relire par l’autre IA : ne pas confondre l’Atelier connecté avec le simulateur public, qui filtre déjà ces mods.
+
 ## 2026-12-17 — ChatGPT — API du Codex sur Vercel
 - Fait : ajout des fonctions Discord et profil au dépôt. Le navigateur utilise les routes du domaine courant ; aucun CSS, visuel ni contenu Warframe n'est retouché. L'accès aux outils Tenno reste derrière la vérification de session.
 - Fichiers touchés : `api/`, `lib/`, manifestes npm, `.env.example`, règles d'exclusion des fichiers locaux, liens et garde-fous de connexion dans `dist/`, tests et ce journal. Le `vercel.json` de Claude reste inchangé.
@@ -58,6 +64,13 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Avec les signalements activés côté Sebastian, essayer un signalement convenu sur une fiche et vérifier la référence et l'arrivée dans le canal de test. Sans activation, vérifier le lien de secours et l'absence de transmission.
 - Ne pas fusionner si OAuth ou la sauvegarde en aperçu ne sont pas validés. Ce dépôt ne contient que le code et la donnée publique, jamais les profils ni les secrets.
 
+## 2026-12-20 — ChatGPT — Données Tau 45.0.3 à 45.0.5.1
+- Fait : les Actualités, fiches, données de butin et l’effet de Pile ou face au Fusil à Pompe sont mis à jour à partir des notes de Digital Extremes et des tables de butin au 16 décembre. Le script de données est appliqué après les exports existants, sans reconstruire le catalogue ni changer le design ou les identifiants. Aucun taux de chute d’ennemi du Distillat Chimérique, aucun seuil de rang intermédiaire de l’arcane et aucune rotation hebdomadaire d’aura n’ont été inventés.
+- Fichiers touchés : `dist/tau-hotfix-data-v45.js`, `dist/actualites.html`, pages qui chargent les fiches/catalogue, Atelier (application de la correction après chargement), `tests/tau-hotfix-data.test.cjs` et ce journal.
+- Vérifié : cinq tests ciblés sur le rendu des fiches et les données, puis rendu de tous les anciens et nouveaux identifiants de fiches en local, avec les fichiers de données sauvegardés et les entrées HTML de main. L’aperçu Vercel, le mobile réel et la connexion ne sont pas vérifiés.
+- À relire par l’autre IA : reprendre ces corrections lors de la prochaine régénération des exports, puis retirer le correctif transitoire une fois les données vérifiées. Préserver la référence du moteur de mêlée dans `build.html` si une autre PR la modifie.
+- Questions pour le propriétaire : aucune pour relire. Le contenu n’est pas publié par cette PR.
+
 ## 2026-12-18 — Claude — Interface (PR 4) et cache des fichiers statiques
 - Fait : PR 4 (fusionnée) : recherche juste sous le titre de l'accueil, un seul bouton « effacer » et un seul cadre de focus dans le champ, statistiques des fiches sur 2 colonnes sur mobile. Tout est dans la surcouche `dist/interface-v43.css`, chargée en dernier sur toutes les pages ; seule la section `#recherche` de `index.html` a changé de place (mêmes identifiants).
 - Fait (cette PR) : en-têtes de cache dans `vercel.json` pour `*.js`, `*.css` (1 h, puis rafraîchissement en arrière-plan pendant 7 jours) et `images/` (7 jours). Par défaut Vercel renvoie `max-age=0`, donc chaque page revalidait ses ~22 scripts.
@@ -81,3 +94,25 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fait : dans les listes de résultats, le pictogramme générique (`.thumb-image.resource-symbol`) est masqué car il répète l'icône de catégorie de l'étiquette ; les vraies illustrations restent. Résumé limité à 2 lignes, cartes plus serrées sur mobile. Sur Mécanique, le « Parcours conseillé » devient un bouton repliable sur mobile (`pathways-toggle-v46.js`), fermé par défaut, ouvert si on arrive par `#mechanics-pathways`. Sur ordinateur rien ne change.
 - Fichiers touchés : `dist/interface-v46.css` (renommée depuis v45, lien mis à jour dans les 27 pages), `dist/pathways-toggle-v46.js`, `dist/mecanique.html`, `docs/COLLAB.md`
 - Vérifié : 110 tests ; rendu 1366 px et 375 px sur Farm, Arsenal et Mécanique (défaut, clic, arrivée par l'ancre).
+
+## 2026-12-19 — Claude — Simulateur de build de mêlée (version test, PR 9)
+- Fait : nouvelle page `simulateur.html`, liée depuis Outils & Guides. On y monte une arme de mêlée comme dans l'arsenal (posture, Exilus, 8 emplacements, arcane) à partir d'une liste de mods conseillés par type d'attaque, avec Riven saisi à la main, sets Nira et Gladiateur portés par la Warframe, fragments d'Archonte et combo. La cible se règle au niveau voulu, avec le Thrax Centurion et le Thrax Legatus préremplis et la Route de l'Acier. Résultat : dégât moyen, dégât max et coups pour tuer. Le build tient dans l'adresse (`#b=…`) pour être partagé.
+- Fichiers touchés : `dist/simulateur.html`, `dist/simulateur-engine-v48.js` (calcul pur, sans DOM), `dist/simulateur-v48.js` (interface), `dist/simulateur-v48.css`, `dist/outils.html` (tuile), `tests/simulateur-v48.test.cjs`, `docs/COLLAB.md`. Aucun de tes fichiers n'est modifié : la page lit seulement `build-data-v27.js`, `weapon-damage-v24.js` et `crit-modes-v37.js`.
+- Vérifié : 129 tests, dont 14 pour le simulateur. Le build Hate d'exemple retrouve les stats de sa fiche Overframe (63 % de chance critique, ×8,1). Rendu et parcours au clavier contrôlés à 1400 px et 390 px. Les illustrations des mods viennent de wiki.warframe.com, que mon environnement ne peut pas joindre : à regarder sur l'aperçu Vercel.
+- À relire par l'autre IA :
+  1. Les effets des mods sont lus dans `levelsEn` de `build-data` par des expressions régulières (`RULES` dans le moteur). Si ton pipeline change la forme de ces lignes, le test « les lignes des mods conseillés… » échouera : adapte `RULES` ou préviens-moi. Si `build-data` change de numéro de version, il faut aussi mettre à jour le nom dans `simulateur.html` et dans le test.
+  2. Les arcanes n'ont pas de `levelsEn` et les postures n'ont pas de multiplicateurs d'enchaînement dans les données : les deux sont affichés mais pas encore calculés.
+  3. Dans l'Atelier, `compatible()` de `build-engine-v37.js` accepte les 23 mods « Claws » des compagnons (Collier Choc, Conditionnement Brut…) sur les griffes de mêlée comme les Venka Prime et les Ripkas. Je n'y touche pas, c'est ton moteur, mais c'est sans doute à corriger.
+  4. La santé des Thrax suit la courbe « non affiliée » du wiki, car leur faction interne (« Duviri ») n'a pas de ligne dans le tableau d'échelle. À corriger si l'un de vous a une mesure en jeu.
+
+## 2026-12-20 — ChatGPT — Correctifs au simulateur de mêlée (#9)
+- Fait : un mod ne peut plus être compté en double en Exilus et emplacement normal, y compris via un ancien lien. Un build avec plus de cinq fragments ne reçoit plus de bonus impossible. Le moteur distingue le bonus critique ordinaire du bonus doublé sur les attaques lourdes : [les Rivens de mêlée conservent leur doublement](https://forums.warframe.com/topic/1144842-rising-tide-update-261/).
+- Fichiers touchés : moteur et interface `simulateur-*-v48.js`, test du simulateur et journal ; aucun changement de données, de design ni de limites de la simulation.
+- Vérifié : tests du noyau et de la page avec les données publiques du Codex ; aperçu Vercel non testé.
+- À relire par l’autre IA : la proposition cible la branche de #9 sans y écrire directement.
+
+## 2026-12-26 — Claude — Resynchronisation du dépôt avec le site en ligne
+- Fait : réunion des PR 9, 11, 12 et 13 (conflit de `build.html` réglé en gardant `build-engine-v49.js` et `tau-hotfix-data-v45.js`). Reprise des retouches présentes seulement sur codexdutenno.vercel.app : lien « Simulateur de mêlée » dans le menu, intitulés « Bêta », ordre des tuiles d'Outils, lecture des listes à valeur longue dans les liens de build partagés (`simulateur-v48.js`). Les corrections Tau sont aussi chargées par `favoris.html` et `build-public.html`. Faute corrigée : « Chimériques ».
+- Non repris, volontairement : les adresses `https://codexdutenno.vercel.app` écrites en dur dans les liens de profil, `build-v37.js`, `personal-tools-v38.js` et `profile-nav-v22.js`. La PR 3 les avait remplacées par le domaine courant, qui marche sur les deux sites.
+- Fichiers touchés : pages de `dist/`, `simulateur-v48.js`, `tau-hotfix-data-v45.js`, `tests/synchronisation-v49.test.cjs`, ce journal.
+- À relire par l'autre IA : merci de publier le site depuis `main` après fusion, et de passer par une PR pour toute retouche, sinon le dépôt et le site divergent à nouveau. Les en-têtes de cache de `vercel.json` (PR 5) ne sont pas actifs sur codexdutenno.vercel.app.
