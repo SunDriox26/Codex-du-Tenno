@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v52.js');
+const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v53.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-6)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const weapon=en=>D.equipment.find(x=>x.en===en&&x.type==='Arme de mêlée');
@@ -85,16 +85,19 @@ test('mods d’augmentation : noms du jeu, valeurs et place dans le calcul',()=>
 });
 test('comparaison des mods critiques, Riven et Incarnon',()=>{
  const mods=S.usefulMods(D.mods,hate),list=S.compareCrit(sheet(),2,mods);
- assert(list.length>3);assert.equal(list.filter(x=>x.current).length,1);
+ assert.deepEqual(list.map(x=>x.mod.en).sort(),['Blood Rush','Gladiator Might','Organ Shatter']);assert.equal(list.filter(x=>x.current).length,1);
  assert(list.every((x,i)=>!i||x.result.center.min.damage<=list[i-1].result.center.min.damage));
  assert(!list.some(x=>x.mod.en==='True Steel'),'doublon d’Acier Galvanisé');
+ const free=sheet();free.slots[0]=null;const names=(i,x)=>S.compareCrit(x,i,mods).map(c=>c.mod.en);
+ assert(names(2,free).includes('Galvanized Steel')&&names(2,free).includes('Organ Shatter'));assert(!names(2,free).some(n=>['True Steel','Amalgam Organ Shatter'].includes(n)));
+ free.slots[2]=slot('True Steel');assert(names(2,free).includes('True Steel'),'le mod du build reste affiché');
  assert(!mods.some(m=>m.en==='Condition Overload'),'bonus par statut écarté');
  assert(!S.RIVEN_STATS.includes('range')&&!S.RIVEN_STATS.includes('speed'));
  for(const en of Object.keys(S.INCARNON))if(en!=='Mk1-Bo')assert(weapon(en),en);
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
- const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v52.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v52.js','slam-v52.js','slam-v51.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v53.js'),'utf8');
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v53.js','slam-v53.js','slam-v51.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
 });
