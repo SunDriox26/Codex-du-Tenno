@@ -272,11 +272,12 @@ function renderAll(){
  renderWeapon();renderSlots();renderRiven();renderAugments();
  for(const [id,k] of Object.entries(FIELDS))if(!['slam-helminth','slam-evo','slam-layer-slot'].includes(id))$(id).value=state[k];
  for(const [id,k] of Object.entries(CHECKS))$(id).checked=state[k];
+ $('slam-base').open=!state.enemy; // repliées, sauf pour une cible personnalisée
  update();
 }
 $('slam-weapon').addEventListener('change',e=>{state.w=e.target.value;state.evo=0;renderWeapon();renderSlots();update()});
 for(const [id,k] of Object.entries(FIELDS))$(id).addEventListener($(id).tagName==='SELECT'?'change':'input',e=>{state[k]=TEXT.includes(k)?e.target.value:Number(e.target.value)||0;
- if(k==='enemy'){applyPreset(state);for(const [i,x] of Object.entries(FIELDS))if(BASE.includes(x))$(i).value=state[x]}
+ if(k==='enemy'){applyPreset(state);$('slam-base').open=!state.enemy;for(const [i,x] of Object.entries(FIELDS))if(BASE.includes(x))$(i).value=state[x]}
  else if(k==='frame')renderAugments();
  else if(BASE.includes(k)){state.enemy='';$('slam-enemy').value=''}
  update();
