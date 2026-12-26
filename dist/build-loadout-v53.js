@@ -1,5 +1,5 @@
 /* Build complet : un emplacement par catégorie, règles des compagnons, sauvegarde. Sans DOM. */
-(function(root,factory){const f=factory();if(typeof module==='object'&&module.exports)module.exports=f;else root.CodexLoadout=f(root.CodexBuildEngine,root.CodexRivenBuild)})(typeof window==='object'?window:globalThis,function(){return function(E,RB){
+(function(root,factory){const f=factory();if(typeof module==='object'&&module.exports)module.exports=f;else root.CodexLoadout=f(root.CodexBuildEngine,root.CodexRivenBuild,root.CodexAbilities)})(typeof window==='object'?window:globalThis,function(){return function(E,RB,AB){
 'use strict';
 const TABS=[['Warframe','Warframe'],['Arme principale','Principale'],['Arme secondaire','Secondaire'],['Arme de mêlée','Mêlée'],['Compagnon','Compagnon'],['Arch-Fusil','Arch-Fusil'],['Arch-Mêlée','Arch-Mêlée']];
 const ROBOTIC=['Sentinel','Moa','Hound'];
@@ -10,13 +10,13 @@ function companionCompatible(m,e){
 const compatible=(m,e,kind,melee)=>!m||!e?false:e.type==='Compagnon'?kind==='mod'&&companionCompatible(m,e):m.type!=='COMPANION'&&E.compatible(m,e,kind,melee);
 // 10 emplacements généraux pour un compagnon (wiki.warframe.com/w/Mod).
 const slotsFor=e=>e.type==='Compagnon'?Array.from({length:10},(_,i)=>{const p=e.polarities[i]||'';return {key:'m'+i,kind:'mod',label:'Mod '+(i+1),initial:p,pol:p,mod:null,rank:0}}):E.slotsFor(e);
-const blank=(e,melee='')=>({e,slots:slotsFor(e),arcs:E.arcSlots(e).map(s=>({...s,arc:null,rank:0})),shards:Array.from({length:5},()=>({color:'',effect:'',tau:false})),rank:30,reactor:true,exilus:true,melee,critMode:''});
-const touched=s=>!!s?.e&&(s.slots.some(x=>x.mod||x.pol!==x.initial)||s.arcs.some(a=>a.arc)||s.shards.some(x=>x.color));
+const blank=(e,melee='')=>({e,slots:slotsFor(e),arcs:E.arcSlots(e).map(s=>({...s,arc:null,rank:0})),shards:Array.from({length:5},()=>({color:'',effect:'',tau:false})),rank:30,reactor:true,exilus:true,melee,critMode:'',helminth:null});
+const touched=s=>!!s?.e&&(!!s.helminth||s.slots.some(x=>x.mod||x.pol!==x.initial)||s.arcs.some(a=>a.arc)||s.shards.some(x=>x.color));
 const int=(v,min,max)=>Math.max(min,Math.min(max,Math.trunc(Number(v))||0));
 function pack(loadout){
  const out={};
  for(const [type] of TABS){const s=loadout[type];if(!s?.e)continue;
-  out[type]={e:s.e.id,r:s.rank,c:s.reactor,x:s.exilus,m:s.melee,k:s.critMode||'',s:s.slots.filter(x=>x.mod||x.pol!==x.initial).map(x=>[x.key,x.pol,x.mod?(x.mod.custom?(x.mod.riven&&RB?RB.pack(x.mod):x.mod):x.mod.id):null,x.rank]),a:s.arcs.map(a=>a.arc?[a.arc.id,a.rank]:null),h:s.shards.map(h=>h.color?[h.color,h.effect,h.tau]:null)};
+  out[type]={e:s.e.id,r:s.rank,c:s.reactor,x:s.exilus,m:s.melee,k:s.critMode||'',s:s.slots.filter(x=>x.mod||x.pol!==x.initial).map(x=>[x.key,x.pol,x.mod?(x.mod.custom?(x.mod.riven&&RB?RB.pack(x.mod):x.mod):x.mod.id):null,x.rank]),a:s.arcs.map(a=>a.arc?[a.arc.id,a.rank]:null),h:s.shards.map(h=>h.color?[h.color,h.effect,h.tau]:null),...(s.helminth?{p:[s.helminth.slot,s.helminth.key]}:{})};
  }
  return out;
 }
@@ -40,6 +40,7 @@ function unpack(saved,data){
   }
   (Array.isArray(v.a)?v.a:[]).forEach((row,i)=>{if(!row||!s.arcs[i])return;const arc=data.arcanes.find(a=>a.id===row[0]);if(arc&&E.arcCompatible(arc,e,s.arcs[i])&&!s.arcs.some(x=>x.arc?.id===arc.id)){s.arcs[i].arc=arc;s.arcs[i].rank=int(row[1],0,arc.max)}else dropped++});
   if(type==='Warframe')(Array.isArray(v.h)?v.h:[]).slice(0,5).forEach((row,i)=>{if(row&&E.shardEffects(e,row[0]).some(f=>f[0]===row[1]))s.shards[i]={color:row[0],effect:row[1],tau:!!row[2]}});
+  if(type==='Warframe'&&AB&&Array.isArray(v.p)){s.helminth=AB.clean(data.abilities,e,{slot:v.p[0],key:v.p[1]});if(!s.helminth)dropped++}
   loadout[type]=s;
  }
  return {loadout,dropped};
