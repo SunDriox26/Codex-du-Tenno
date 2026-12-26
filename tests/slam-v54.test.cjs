@@ -97,7 +97,7 @@ test('comparaison des mods critiques, Riven et Incarnon',()=>{
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
  const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v54.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v53.js','slam-v54.js','slam-v52.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v53.js','slam-v54.js','slam-v52.css','simulateur-v51.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
 });

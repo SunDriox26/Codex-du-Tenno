@@ -1,8 +1,4 @@
-/* Simulateur de slam. S'appuie sur simulateur-v50.css (panneaux, champs, étapes, résultats). */
-.slam-tabs{display:flex;gap:.5rem;margin:0 0 1rem}
-.slam-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1.1rem;border:1px solid var(--sim-line);border-radius:.3rem;color:var(--sim-body);text-decoration:none}
-.slam-tabs a:hover{border-color:var(--sim-edge);color:var(--sim-text)}
-.slam-tabs a[aria-current]{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 12%,transparent);color:var(--sim-text);font-weight:600}
+/* Simulateur de slam. S'appuie sur simulateur-v51.css (panneaux, champs, étapes, résultats). */
 .sim-page :is(.slam-slots,.slam-riven) :is(select,input),.sim-page .slam-inline :is(input,select){width:100%;min-width:0;min-height:44px;padding:.4rem .6rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
 .slam-riven{display:grid;gap:.6rem}
 .slam-riven-line{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:.2rem .5rem}
