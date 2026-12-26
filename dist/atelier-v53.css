@@ -214,6 +214,24 @@
 .ability-tools{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.2rem}
 .build-page .ability-tools .build-small{min-height:44px;padding-inline:.8rem;font-size:.875rem}
 
+/* Pouvoirs dans le panneau latéral */
+.side-abilities{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:.6rem 0}
+.side-ability button{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;min-height:44px;padding:.35rem;background:#111412;border:1px solid var(--kuva-82704a,#82704a);border-radius:6px;cursor:pointer;transition:border-color .15s ease-out,background-color .15s ease-out}
+.side-ability button::before{content:none!important}
+.side-ability button img{width:100%;height:100%;object-fit:contain}
+.side-ability button:hover,.side-ability button:focus-visible{border-color:var(--kuva-ecd294,#ecd294);background:var(--kuva-28271e,#28271e)}
+.side-ability button:focus-visible{outline:2px solid var(--kuva-ecd294,#ecd294);outline-offset:2px}
+.side-ability.infused button{border-color:#d0694e;background:#2a1713}
+.side-ability-key{position:absolute;top:2px;left:5px;font-size:.72rem;font-weight:700;color:var(--kuva-e5ca86,#e5ca86)}
+.side-ability-tip{position:absolute;left:0;right:0;top:calc(100% + .45rem);z-index:20;display:none;gap:.3rem;padding:.7rem .8rem;background:#0d0f0c;border:1px solid var(--kuva-b59c64,#b59c64);border-radius:6px;box-shadow:0 12px 30px #000c;font-size:.9rem;line-height:1.45;color:var(--kuva-f0ebdd,#f0ebdd);pointer-events:none}
+.side-ability:hover .side-ability-tip,.side-ability:focus-within .side-ability-tip{display:grid}
+.side-ability-tip strong{font-size:1rem;color:var(--kuva-eace8b,#eace8b)}
+.side-ability-cost{color:#8fd0ff;font-variant-numeric:tabular-nums}
+.side-ability-tip em{font-style:normal;font-weight:650;color:#f0a58f}
+.side-ability-tip small{color:var(--kuva-c6c3b5,#c6c3b5);font-size:.8rem}
+.side-abilities.choosing{display:none}
+.ability-key img{width:1.2rem;height:1.2rem;object-fit:contain}
+
 /* Récapitulatif des effets */
 .effect-list{columns:2 300px;column-gap:2rem}
 .effect-line{break-inside:avoid;padding:.55rem 0;border-bottom:1px solid var(--kuva-4c4531,#4c4531)}

@@ -4,11 +4,13 @@
    - ability.lua : https://wiki.warframe.com/w/Module:Ability/data?action=raw
    - pages/<Nom%20encodé>.txt : https://wiki.warframe.com/w/<Nom>?action=raw pour chaque pouvoir du module
    - ExportWarframes.json et dict.fr.json : dépôt GitHub calamity-inc/warframe-public-export-plus
+   - Warframes.json (facultatif) : WFCD/warframe-items, pour le nom de fichier des icônes
    Noms, descriptions et coûts viennent de l'export du jeu ; les valeurs par stat viennent du wiki.
    Les libellés du wiki sont traduits par scripts/ability-labels-fr.json. */
 const fs=require('fs'),path=require('path');
 const dir=process.argv[2];if(!dir){console.error('Usage : node scripts/generate-abilities.cjs <dossier>');process.exit(1)}
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8'),X=JSON.parse(read('ExportWarframes.json')),D=JSON.parse(read('dict.fr.json')),LABELS=require('./ability-labels-fr.json');
+const ICONS=new Map();if(fs.existsSync(path.join(dir,'Warframes.json')))for(const x of JSON.parse(read('Warframes.json')))for(const a of x.abilities||[])if(a.imageName)ICONS.set(a.uniqueName,a.imageName);
 global.window={};require('../dist/build-data-v27.js');const frames=window.CODEX_BUILD_DATA.equipment.filter(e=>e.type==='Warframe');
 // 1. Module du wiki : nom, Warframe, touche, Helminth.
 const wiki=[...read('ability.lua').matchAll(/\["([^"]+)"\] = \{\n([\s\S]*?)\n\t\t\}/g)].map(m=>{const o={key:m[1]};for(const f of m[2].matchAll(/^\t\t\t(\w+) = (.*?),?\s*$/gm)){let v=f[2].trim();if(/^".*"$/.test(v))v=v.slice(1,-1);else if(v==='true')v=true;else if(/^-?[\d.]+$/.test(v))v=Number(v);o[f[1]]=v}return o}).filter(o=>o.Powersuit&&o.InternalName);
@@ -44,7 +46,7 @@ function page(w){
 const byInternal=new Map(wiki.map(w=>[w.InternalName,w])),abilities={},frameMap={};
 const short=id=>id.split('/').pop().replace(/Ability$/,'');
 const text=k=>String(D[k]||'').replace(/<[^>]+>/g,'').replace(/\|[A-Z_]+\|/g,'').replace(/\r?\n/g,' ').replace(/\s+/g,' ').trim();
-function add(id,entry){const k=short(id);if(abilities[k]&&abilities[k].id!==id)throw Error('identifiant en double : '+k);abilities[k]={...entry,id};return k}
+function add(id,entry){const k=short(id);if(abilities[k]&&abilities[k].id!==id)throw Error('identifiant en double : '+k);abilities[k]={...entry,...(ICONS.has(id)?{i:ICONS.get(id)}:{}),id};return k}
 // 3. Pouvoirs de chaque Warframe de l'Atelier, dans l'ordre du jeu.
 for(const f of frames){
  const x=X[f.sourceId];if(!x?.abilities?.length)continue;
@@ -64,7 +66,7 @@ for(const w of wiki.filter(w=>w.Powersuit==='Helminth'&&w.Subsumable)){
  add(w.InternalName,{n,d:text(base+'Description'),c:w.Cost||0,f:'Helminth',h:1,...page(w)});
 }
 for(const a of Object.values(abilities))delete a.id;
-const out='/* Généré par scripts/generate-abilities.cjs : ne pas modifier à la main.\n   Noms, descriptions, coûts : export public du jeu. Valeurs au rang maximum : wiki.warframe.com.\n   Ligne de valeur : [préfixe, [valeur(s)], unité, libellé]. s = puissance, t = durée, r = portée, h = transférable par Helminth. */\nwindow.CODEX_ABILITIES='+JSON.stringify({abilities,frames:frameMap})+';\n';
+const out='/* Généré par scripts/generate-abilities.cjs : ne pas modifier à la main.\n   Noms, descriptions, coûts : export public du jeu. Valeurs au rang maximum : wiki.warframe.com.\n   Ligne de valeur : [préfixe, [valeur(s)], unité, libellé]. s = puissance, t = durée, r = portée, h = transférable par Helminth, i = icône (cdn.warframestat.us/img/). */\nwindow.CODEX_ABILITIES='+JSON.stringify({abilities,frames:frameMap})+';\n';
 fs.writeFileSync(path.join(__dirname,'../dist/abilities-v53.js'),out);
 const without=frames.filter(f=>!frameMap[f.sourceId]).map(f=>f.en),bare=Object.values(abilities).filter(a=>!a.s&&!a.t&&!a.r).length;
 console.log(Object.keys(abilities).length+' pouvoirs, '+Object.values(abilities).filter(a=>a.h).length+' transférables, '+bare+' sans valeur chiffrée, '+Math.round(out.length/1024)+' Ko');

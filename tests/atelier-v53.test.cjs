@@ -150,5 +150,5 @@ test('Helminth : gardé dans la sauvegarde, retiré s’il n’est plus valable'
 });
 test('page : la section Pouvoirs et ses scripts sont branchés',()=>{
  const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v53.js'),'utf8');
- assert(page.includes('id="build-abilities"'));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v53.js'));assert(js.includes("'abilities-v53.js'"));
+ assert(page.includes('id="build-abilities"'));assert(page.includes('id="build-side-abilities"'));assert(Object.values(AD.abilities).every(x=>/^[\w.-]+\.png$/.test(x.i)));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v53.js'));assert(js.includes("'abilities-v53.js'"));
 });
