@@ -137,6 +137,13 @@ function bindImages(container){
 function bindArt(container){container.querySelectorAll('.mod-art').forEach(im=>{im.onerror=()=>im.remove();if(im.complete&&!im.naturalWidth)im.remove()})}
 const galleryById=new Map();for(const r of guides)for(const [i,m] of (r.modGallery||[]).entries()){m.id=r.id+'-mod-'+i;galleryById.set(m.id,m)}
 function galleryHTML(r){return r.modGallery?.length?section('Cartes des mods', '<div class="mod-gallery">'+r.modGallery.map(m=>'<div class="mod-gallery-item">'+imageHTML(m,true)+'<p>'+esc(m.name)+'</p>'+frenchModStats(m)+'</div>').join('')+'</div>'):''}
+// gameIcons : posé par mechanics-enrich-v50.js. Un id reprend le visuel du catalogue.
+function gameIconsHTML(r){
+ const g=r.gameIcons;if(!g?.items?.length)return '';
+ return section(g.title,'<ul class="game-icon-list">'+g.items.map(x=>{const item=byId.get(x.id),target=item||byId.get(x.href),visual={name:x.name,image:x.image||item?.image,imageFallback:item?.imageFallback||'images/resource-icons/gear.svg'};
+  const body=imageHTML(visual)+'<span class="game-icon-text"><strong>'+esc(x.name)+'</strong><span>'+esc(x.text)+'</span></span>';
+  return '<li'+(x.dark?' class="icon-dark"':'')+'>'+(target?'<a href="'+esc(url(target))+'">'+body+'</a>':body)+'</li>';}).join('')+'</ul>');
+}
 function resourceGallery(r){
  const ids=r.resourceIds||[];
  const items=ids.map(id=>byId.get(id)).filter(Boolean);
@@ -402,7 +409,7 @@ html+=section('Obtention et taux de butin',r.drops?.length?'<p class="small">Tau
  html+=section('Sources et date','<p class="small">Données de jeu vérifiées le 14/12/2026. La disponibilité des marchands et les rotations peuvent évoluer.</p>'+sources([['Export officiel français',a.source],['Tables de butin officielles','https://www.warframe.com/droptables'],['Catalogue de référence WFCD',communitySrc]]));
 }
 else if(atlas.groups?.[r.id]){html+=renderAtlas(atlas.groups[r.id]);}
-else if(r.guide){html+=galleryHTML(r);if(!equipmentRecipeLimited(r))html+=resourceGallery(r);html+=arcaneGuideLinks(r);html+=section('Fiche détaillée · '+r.family,'<div class="guide-content">'+editorialContent(r,false,weaponFront.weaponGuideIds.has(r.id),weaponFront.fieldsMoved.has(r.id))+'</div>');if(r.catalogId)html+=weaponAugmentLinks(byId.get(r.catalogId)||{});if(r.catalogId||(audit.technical?.[r.id]||[]).length)html+=auditTechnical(r);html+='<p class="notice">Fiche intégrée du Codex, classement vérifié lors de l’import. Libellés francisés ; les sources et dates originales sont conservées ; les effets ou taux peuvent changer avec les mises à jour.</p>';}
+else if(r.guide){html+=gameIconsHTML(r)+galleryHTML(r);if(!equipmentRecipeLimited(r))html+=resourceGallery(r);html+=arcaneGuideLinks(r);html+=section('Fiche détaillée · '+r.family,'<div class="guide-content">'+editorialContent(r,false,weaponFront.weaponGuideIds.has(r.id),weaponFront.fieldsMoved.has(r.id))+'</div>');if(r.catalogId)html+=weaponAugmentLinks(byId.get(r.catalogId)||{});if(r.catalogId||(audit.technical?.[r.id]||[]).length)html+=auditTechnical(r);html+='<p class="notice">Fiche intégrée du Codex, classement vérifié lors de l’import. Libellés francisés ; les sources et dates originales sont conservées ; les effets ou taux peuvent changer avec les mises à jour.</p>';}
 else if(r.body){for(const [title,body] of r.body)html+=section(title,'<p>'+esc(body)+'</p>');html+=section('Sources',sources(r.sources));}
 else{if(group&&isPart)html+=section('Fiche complète de l’équipement','<p>Retrouve cette pièce, son schéma et les sources d’obtention dans la <a href="'+esc(url(byId.get(group.id)))+'">fiche regroupée</a>.</p>');html+=arcaneEffects(r);html+=weaponAugmentDetails(r);html+=weaponAugmentLinks(r);if(r.relatedGuideIds?.length)html+=section('Fiches complètes du Codex',guideLinks(r.relatedGuideIds));html+=section('Identification','<p>Type : '+esc(r.type)+'</p>'+(r.mr!==null&&r.mr!==undefined?'<p>Palier de maîtrise : <strong>'+qty(r.mr)+'</strong></p>':'')+relicItemBadge(r)+((r.ambiguous||r.technicalName)?'<p>Libellé technique ou incomplet dans la source : l’objet exact ou sa disponibilité ne sont pas confirmés.</p>':'')+'<p class="small">Entrée issue des données de jeu ; une fiche éditoriale complète pourra être ajoutée.</p>');
 if(r.warframePartNote)html+=section('Méthode d’obtention',warframePartNote(r));
