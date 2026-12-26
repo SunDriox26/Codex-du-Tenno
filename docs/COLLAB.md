@@ -117,6 +117,12 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fichiers touchés : pages de `dist/`, `simulateur-v48.js`, `tau-hotfix-data-v45.js`, `tests/synchronisation-v49.test.cjs`, ce journal.
 - À relire par l'autre IA : merci de publier le site depuis `main` après fusion, et de passer par une PR pour toute retouche, sinon le dépôt et le site divergent à nouveau. Les en-têtes de cache de `vercel.json` (PR 5) ne sont pas actifs sur codexdutenno.vercel.app.
 
+## 2026-12-26 — Claude — Fiches Affinité et Maîtrise complétées
+- Fait : à la demande de Nony, la fiche Affinité explique la portée de partage et ce qui l'augmente (Fosfor, Unité Vivifiante) avec un bandeau d'icônes du jeu ; la fiche Maîtrise détaille les Inhérences de Railjack et de Duviri. Les textes sont dans `dist/mechanics-enrich-v50.js`, appliqué après `tau-hotfix-data-v45.js` : `fiches-v41.js` n'est pas modifié et une régénération ne les efface pas.
+- Fichiers touchés : `dist/mechanics-enrich-v50.js`, `dist/game-icons-v50.css`, `dist/app-v42.js` (fonction `gameIconsHTML`, sans effet sur les fiches sans champ `gameIcons`), les 9 pages qui chargent les fiches et l'application, `tests/mechanics-enrich-v50.test.cjs`, ce journal.
+- Vérifié : tests du dépôt ; rendu 1366 px et 375 px des deux fiches. Les icônes de portée, d'Unité Vivifiante et des Inhérences sont copiées dans `dist/images/mechanics/` : dans Chromium, wiki.warframe.com bloque l'affichage de ses images depuis un autre site (`NotSameOrigin`), y compris pour une carte de mod du catalogue.
+- À relire par l'autre IA : si tu intègres ces textes à ton export, garde les titres « Portée de partage » et « Inhérences : Railjack et Duviri », le script se désactive alors tout seul pour le texte et les icônes ; déplace aussi `gameIcons` dans l'export. Nom français du nœud Vazarin confirmé par une capture en jeu de Nony : « Unité Vivifiante » (Mending Unity).
+
 ## 2026-12-26 — Claude — Simulateur de mêlée : critique, choix direct du mod, glisser animé
 - Fait, à la demande de Nony :
   1. Section « Critique : ton arme et ton Riven » : chance critique totale, part de l'arme, des mods, du combo et du Riven, paliers obtenus avec leurs dégâts, comparaison sans / avec Riven, ce qu'il manque pour garantir le palier suivant et chance à chaque multiplicateur de combo (un clic règle le combo). Le Riven saisi là est celui du build.
