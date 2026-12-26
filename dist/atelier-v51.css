@@ -1,4 +1,4 @@
-/* Atelier de builds V50 : panneau latéral, cartes de mods façon Arsenal, arcanes lisibles.
+/* Atelier de builds V51 : build complet, panneau latéral, cartes de mods façon Arsenal, arcanes lisibles.
    Surcouche chargée après les feuilles existantes. */
 .atelier-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .atelier{--card-edge:var(--kuva-82704a,#82704a);--card-gold:var(--kuva-e5ca86,#e5ca86);--card-ink:var(--kuva-f5ebd6,#f5ebd6);--card-soft:var(--kuva-c6c3b5,#c6c3b5);display:grid;gap:1rem;margin-bottom:1rem}
@@ -10,6 +10,30 @@
   .atelier{grid-template-columns:300px minmax(0,1fr);align-items:start;gap:1.25rem}
   .atelier-side{position:sticky;top:98px;max-height:calc(100dvh - 114px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--card-edge) transparent}
 }
+
+/* Mes builds */
+.library-row{display:flex;flex-wrap:wrap;gap:.9rem 2rem}
+.library-row form,.library-open{display:flex;flex:1 1 340px;align-items:end;gap:.5rem;flex-wrap:wrap}
+.library-row label{flex:1 1 180px}
+.build-page .build-library input{font:inherit;color:var(--kuva-f5efe3,#f5efe3);background:#101211;border:1px solid var(--kuva-625539,#625539);border-radius:4px;padding:.5rem;min-height:44px;width:100%;box-sizing:border-box}
+.build-library summary{cursor:pointer;min-height:44px;display:list-item;line-height:44px;color:var(--kuva-e5ca86,#e5ca86)}
+
+/* Emplacements du build */
+.load-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem;margin:0 0 1rem}
+.load-tab{display:flex;align-items:center;gap:.6rem;min-width:0;min-height:68px;padding:.4rem .6rem;text-align:left;font:inherit;color:var(--kuva-f5ebd6,#f5ebd6);background:#111412;border:1px solid var(--kuva-50472e,#50472e);border-radius:5px;cursor:pointer}
+.load-tab::before{content:none!important}
+.load-tab:hover{border-color:var(--kuva-cfb16d,#cfb16d)}
+.load-tab[aria-pressed=true]{background:var(--kuva-393121,#393121);border-color:var(--kuva-ecd294,#ecd294)}
+.load-tab:focus-visible{outline:2px solid var(--kuva-ecd294,#ecd294);outline-offset:2px}
+.load-tab>span:last-child{min-width:0}
+.load-tab small{display:block;font-size:.8rem;color:var(--kuva-c6c3b5,#c6c3b5);line-height:1.3}
+.load-tab small.over{color:#ffa29d}
+.load-tab strong{display:block;font-size:.94rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.load-tab:not(.filled) strong{font-weight:400;color:var(--kuva-c6c3b5,#c6c3b5)}
+.load-thumb{width:44px;height:44px;object-fit:contain;flex:none}
+.load-none{border:1px dashed var(--kuva-625539,#625539);border-radius:50%;box-sizing:border-box}
+@media(max-width:1180px){.load-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.load-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.load-tab{min-height:60px}.load-thumb{width:36px;height:36px}}
 
 /* Panneau : choix de l'équipement */
 .build-page .atelier-side .build-selected{margin:0 0 .75rem;padding:.5rem;gap:.75rem}

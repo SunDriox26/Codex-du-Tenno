@@ -11,8 +11,8 @@ function lines(record,rank){return [...new Set((record?.levels?.[rank]||[]).flat
 const dots=(rank,max)=>max?`<span class="mod-dots" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i${i<rank?' class="on"':''}></i>`).join('')}</span>`:'';
 // Illustration seule si elle est connue ; sinon l'image de la carte entière, recadrée en CSS.
 const known=m=>(typeof window==='object'&&window.CODEX_MOD_ART||{})[m.id];
-const rarity=m=>m.custom?'riven':known(m)?.[1]||'';
-function art(m){const a=known(m),src=a?'https://cdn.warframestat.us/img/'+encodeURIComponent(a[0]):m.image;return `<span class="mod-art${a?'':' whole'}">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">`:''}</span>`}
+const rarity=m=>m.custom?'riven':known(m)?.[1]||m.rarity||'';
+function art(m){const a=known(m),src=a?'https://cdn.warframestat.us/img/'+encodeURIComponent(a[0]):m.image;return `<span class="mod-art${a||m.rarity!=null?'':' whole'}">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">`:''}</span>`}
 function face(m,{rank=m.max,cost=null,state=''}={}){
  const shown=cost??(m.bonus?-1:1)*(m.custom?m.drain:m.drain+rank);
  return `${art(m)}<span class="mod-cost ${esc(state)}">${shown<0?'+'+-shown:shown}${polIcon(m.pol)}</span><span class="mod-name">${esc(m.name)}</span>${dots(rank,m.max)}`;

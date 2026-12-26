@@ -24,7 +24,7 @@ function bonuses(slots){
  return out;
 }
 function frameStats(e,slots,shardTotals={}){
- const gain=RANK[e.en]||DEFAULT,b=bonuses(slots),out=[];
+ const gain=e.type==='Compagnon'?[0,0,0,0]:RANK[e.en]||DEFAULT,b=bonuses(slots),out=[];
  for(const [k,label,shard,i] of ROWS){
   const zero=e.base?.[k];if(zero==null||zero===0&&k!=='armor')continue;
   const base=zero+gain[i],flat=shardTotals[shard]?.value||0;
