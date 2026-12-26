@@ -3,7 +3,8 @@
    le générateur peut recréer fiches-v41.js sans les effacer. Relevé wiki : 26/12/2026. */
 (function (global) {
  const wiki='https://wiki.warframe.com/';
- const icon=(file,source='Wiki Warframe / Digital Extremes')=>({src:wiki+'images/'+file,kind:'art',source});
+ // Copies locales : le wiki refuse l’affichage de ses images depuis un autre site.
+ const icon=file=>({src:'images/mechanics/'+file+'.webp',kind:'art',source:'Wiki Warframe / Digital Extremes'});
  const AFFINITY='codex-1581324010493575329',MASTERY='codex-1581324013072949278';
  const patches={
   [AFFINITY]:{
@@ -22,10 +23,10 @@
    ].join('\n'),
    sources:['w/Affinity#Affinity_Range','w/Fosfor','w/Focus/Vazarin#Mending_Unity'],
    icons:{title:'Portée d’affinité en jeu',items:[
-    {name:'À portée d’affinité',text:'50 m en mission classique',image:icon('AffinityRangeIcon%28xWhite%29.png?f906b')},
+    {name:'À portée d’affinité',text:'50 m en mission classique',image:icon('portee-affinite')},
     {name:'Fosfor Blau',text:'200 m pendant 2 min',id:'item-1921'},
     {name:'Fosfor Rahd',text:'200 m pendant 2 min',id:'item-1923'},
-    {name:'Mending Unity',text:'Vazarin, jusqu’à +25 m',image:icon('FocusMendingUnity%28xBlack%29.png?dacbd'),dark:true,href:'codex-1581323399358193744'}
+    {name:'Mending Unity',text:'Vazarin, jusqu’à +25 m',image:icon('mending-unity'),href:'codex-1581323399358193744'}
    ]}
   },
   [MASTERY]:{
@@ -42,8 +43,8 @@
    ].join('\n'),
    sources:['w/Railjack/Intrinsics','w/Drifter/Intrinsics'],
    icons:{title:'Où gagner des Inhérences',items:[
-    {name:'Railjack',text:'5 arbres, 75 000 points de maîtrise',image:icon('IntrinsicPoint.png?fce04'),href:'codex-1581323736206811280'},
-    {name:'Duviri',text:'4 arbres, 60 000 points de maîtrise',image:icon('IntrinsicPointDrifter.png?26b84'),href:'codex-1581323742477549649'}
+    {name:'Railjack',text:'5 arbres, 75 000 points de maîtrise',image:icon('inherence-railjack'),href:'codex-1581323736206811280'},
+    {name:'Duviri',text:'4 arbres, 60 000 points de maîtrise',image:icon('inherence-duviri'),href:'codex-1581323742477549649'}
    ]}
   }
  };

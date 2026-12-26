@@ -142,7 +142,7 @@ function gameIconsHTML(r){
  const g=r.gameIcons;if(!g?.items?.length)return '';
  return section(g.title,'<ul class="game-icon-list">'+g.items.map(x=>{const item=byId.get(x.id),target=item||byId.get(x.href),visual={name:x.name,image:x.image||item?.image,imageFallback:item?.imageFallback||'images/resource-icons/gear.svg'};
   const body=imageHTML(visual)+'<span class="game-icon-text"><strong>'+esc(x.name)+'</strong><span>'+esc(x.text)+'</span></span>';
-  return '<li'+(x.dark?' class="icon-dark"':'')+'>'+(target?'<a href="'+esc(url(target))+'">'+body+'</a>':body)+'</li>';}).join('')+'</ul>');
+  return '<li>'+(target?'<a href="'+esc(url(target))+'">'+body+'</a>':body)+'</li>';}).join('')+'</ul>');
 }
 function resourceGallery(r){
  const ids=r.resourceIds||[];

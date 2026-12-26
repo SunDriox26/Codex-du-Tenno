@@ -18,7 +18,7 @@ test('le complément survit à un export reformulé',()=>{
 });
 test('chaque lien d’icône mène à une entrée existante',()=>{
  const w=load(),ids=new Set([...w.FICHES,...w.CODEX].map(r=>r.id));
- for(const id of [AFF,MR])for(const x of w.FICHES.find(r=>r.id===id).gameIcons.items){assert(x.image||x.id);for(const k of [x.id,x.href])if(k)assert(ids.has(k),k);}
+ for(const id of [AFF,MR])for(const x of w.FICHES.find(r=>r.id===id).gameIcons.items){assert(x.image?fs.existsSync(path.join(dist,x.image.src)):x.id,x.name);for(const k of [x.id,x.href])if(k)assert(ids.has(k),k);}
 });
 test('le script est chargé entre les données et l’application',()=>{
  for(const f of fs.readdirSync(dist).filter(f=>f.endsWith('.html'))){const h=read(f);if(!h.includes('src="app-v42.js"')||!h.includes('src="fiches-v41.js"'))continue;
