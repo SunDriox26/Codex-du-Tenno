@@ -32,6 +32,6 @@ test('les contrôles de classe et le chargement du nouvel Atelier restent en pla
  assert(E.compatible(find(mods,'Reaping Spiral'),hate,'stance'));
  const page=fs.readFileSync(path.join(dist,'build.html'),'utf8');
  assert(page.indexOf('build-engine-v49.js')>=0);
- assert(page.indexOf('build-engine-v49.js')<page.indexOf('build-v37.js'));
+ assert(page.indexOf('build-engine-v49.js')<page.indexOf('build-v50.js'));
  assert(!page.includes('src="build-engine-v37.js"'));
 });

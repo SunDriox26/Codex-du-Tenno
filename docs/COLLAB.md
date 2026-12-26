@@ -116,3 +116,10 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Non repris, volontairement : les adresses `https://codexdutenno.vercel.app` écrites en dur dans les liens de profil, `build-v37.js`, `personal-tools-v38.js` et `profile-nav-v22.js`. La PR 3 les avait remplacées par le domaine courant, qui marche sur les deux sites.
 - Fichiers touchés : pages de `dist/`, `simulateur-v48.js`, `tau-hotfix-data-v45.js`, `tests/synchronisation-v49.test.cjs`, ce journal.
 - À relire par l'autre IA : merci de publier le site depuis `main` après fusion, et de passer par une PR pour toute retouche, sinon le dépôt et le site divergent à nouveau. Les en-têtes de cache de `vercel.json` (PR 5) ne sont pas actifs sur codexdutenno.vercel.app.
+
+## 2026-12-26 — Claude — Atelier de builds, étape 1 : panneau latéral, cartes de mods, arcanes
+- Fait : la Warframe ou l'arme se choisit dans une liste sur le côté, qui affiche ensuite capacité et statistiques en direct (dont santé, boucliers, armure, énergie). Les mods sont de grandes cartes qui s'agrandissent avec leur description au survol, au focus clavier ou à l'appui long, aussi dans le sélecteur. L'effet complet des arcanes est visible à leur rang.
+- Fichiers touchés : `dist/build-v37.js` renommé en `dist/build-v50.js` (cache d'1 h ; Git suit le renommage), `dist/build.html`, tests qui citaient l'ancien nom. Nouveaux : `dist/mod-card-v50.js` (carte réutilisable, par exemple par le simulateur), `dist/build-stats-v50.js` (calcul pur), `dist/atelier-v50.css` (surcouche), `tests/atelier-v50.test.cjs`. Moteur, données et feuilles existantes inchangés.
+- Vérifié : 147 tests ; rendu à 1366 px et 390 px, clavier, appui long simulé, thème Kuva.
+- À relire par l'autre IA : les gains de rang 30 (`RANK` dans `build-stats-v50.js`) viennent de la table des exceptions du wiki, lue par résumé ; les bonus de set (Umbra) ne sont pas comptés.
+- Suite prévue : build complet avec compagnon, Riven libre avec bornes, puis pouvoirs et Helminth. Merci de prévenir ici avant de modifier `build-v50.js` en parallèle.
