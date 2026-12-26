@@ -1,6 +1,6 @@
 /* Simulateur de slam (frappe au sol lourde) : moteur pur, sans DOM. S'appuie sur CodexSimEngine pour lire les mods,
    les fragments et l'échelle des ennemis. Valeurs des effets : wiki.warframe.com, relevées le 26/12/2026.
-   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v52.test.cjs). */
+   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v53.test.cjs). */
 (function(root,factory){
  const node=typeof module==='object'&&module.exports;
  const api=factory(node?require('./simulateur-engine-v50.js'):root.CodexSimEngine);
@@ -219,11 +219,13 @@ function maxLevel(input,edge=false){
  return lo;
 }
 
+// Versions dépassées par une autre du même mod : jamais proposées dans la comparaison, sauf si le build les porte déjà.
+const OUTCLASSED=['True Steel','Amalgam Organ Shatter'];
 const CRIT_KINDS=['critChance','bloodRush','critDamage'];
 /** Le même build avec chaque mod critique possible à la place de l'emplacement index, du plus fort dégât sûr au plus faible. */
 function compareCrit(input,index,mods){
  const slots=(input.slots||[]).slice(),others=slots.filter((s,i)=>i!==index&&s?.mod);
- return mods.filter(mod=>!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
+ return mods.filter(mod=>(!OUTCLASSED.includes(mod.en)||slots[index]?.mod?.en===mod.en)&&!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
   const slot={mod,rank:mod.max,stacks:E.maxStacks(mod)};
   if(!E.slotEffects(slot).some(f=>CRIT_KINDS.includes(f.k)))return null;
   const next=slots.slice();next[index]=slot;
