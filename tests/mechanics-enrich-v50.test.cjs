@@ -6,7 +6,7 @@ function load(){const w={};w.window=w;vm.createContext(w);for(const f of ['fiche
 test('les fiches Affinité et Maîtrise sont complétées, une seule fois',()=>{
  const w=load(),g=id=>w.FICHES.find(r=>r.id===id);
  const once=g(AFF).guideText;
- assert.match(once,/50 m/);assert.match(once,/Fosfor Blau/);assert.match(once,/Mending Unity/);
+ assert.match(once,/50 m/);assert.match(once,/Fosfor Blau/);assert.match(once,/Unité Vivifiante/);
  assert(once.indexOf('### Portée de partage')<once.indexOf('💡 Pour faire progresser une arme'));
  assert.match(g(MR).guideText,/\*\*Railjack\*\*[\s\S]*75 000[\s\S]*\*\*Duviri\*\*[\s\S]*60 000/);
  assert.doesNotMatch(g(MR).guideText,/selon leurs règles/);

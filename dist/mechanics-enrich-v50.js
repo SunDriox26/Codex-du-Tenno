@@ -18,7 +18,7 @@
     '• Missions Railjack : portée illimitée.',
     '### Augmenter la portée',
     '• **Fosfor Blau ou Fosfor Rahd** (équipement consommable) : 200 m pendant 2 minutes, ou 800 m en Archwing. En utiliser un de chaque couleur porte la portée à 400 m. L’effet ne concerne que le joueur qui l’utilise. Une fabrication donne 20 unités.',
-    '• **Mending Unity** (nœud passif de l’école Vazarin, nom anglais) : +10 / 15 / 20 / 25 m selon le rang. Il n’agit que si Vazarin est ton école principale.',
+    '• **Unité Vivifiante** (nœud passif de l’école Vazarin, « Mending Unity » en anglais) : +10 / 15 / 20 / 25 m selon le rang. Il n’agit que si Vazarin est ton école principale.',
     'La Portée des pouvoirs de la Warframe ne change pas la portée d’affinité. En revanche, l’agrandir profite aussi aux effets qui s’en servent, comme Bénédiction de Trinity.'
    ].join('\n'),
    sources:['w/Affinity#Affinity_Range','w/Fosfor','w/Focus/Vazarin#Mending_Unity'],
@@ -26,7 +26,7 @@
     {name:'À portée d’affinité',text:'50 m en mission classique',image:icon('portee-affinite')},
     {name:'Fosfor Blau',text:'200 m pendant 2 min',id:'item-1921'},
     {name:'Fosfor Rahd',text:'200 m pendant 2 min',id:'item-1923'},
-    {name:'Mending Unity',text:'Vazarin, jusqu’à +25 m',image:icon('mending-unity'),href:'codex-1581323399358193744'}
+    {name:'Unité Vivifiante',text:'Vazarin, jusqu’à +25 m',image:icon('mending-unity'),href:'codex-1581323399358193744'}
    ]}
   },
   [MASTERY]:{
