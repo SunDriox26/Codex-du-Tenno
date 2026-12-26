@@ -1,0 +1,149 @@
+/* Atelier de builds V50 : panneau latéral, cartes de mods façon Arsenal, arcanes lisibles.
+   Surcouche chargée après les feuilles existantes. */
+.atelier-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.atelier{--card-edge:var(--kuva-82704a,#82704a);--card-gold:var(--kuva-e5ca86,#e5ca86);--card-ink:var(--kuva-f5ebd6,#f5ebd6);--card-soft:var(--kuva-c6c3b5,#c6c3b5);display:grid;gap:1rem;margin-bottom:1rem}
+.atelier-main,.atelier-side{min-width:0}
+.build-page .atelier-side{padding:1rem;background:var(--kuva-1a1b16,#1a1b16);border:1px solid var(--kuva-50472e,#50472e);border-radius:6px}
+.build-page .atelier-side h2{margin:0 0 .75rem;font-size:1.25rem}
+@media(min-width:960px){
+  .build-page.wrap{max-width:1360px}
+  .atelier{grid-template-columns:300px minmax(0,1fr);align-items:start;gap:1.25rem}
+  .atelier-side{position:sticky;top:98px;max-height:calc(100dvh - 114px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--card-edge) transparent}
+}
+
+/* Panneau : choix de l'équipement */
+.build-page .atelier-side .build-selected{margin:0 0 .75rem;padding:.5rem;gap:.75rem}
+.atelier-side .build-equip-image{width:84px;height:84px}
+.atelier-side .build-selected h3{overflow-wrap:anywhere;font-size:1.2rem}
+.side-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.side-actions .build-button{flex:1 1 auto;font-size:.875rem;padding:.5rem .6rem}
+#build-chooser{display:grid;gap:.6rem}
+.side-actions:has(#build-pick-equipment[hidden]):has(#build-reset[hidden]){display:none}
+.side-actions+#build-chooser:not([hidden]){margin-top:.75rem}
+.build-page .atelier-side input[type=search]{font:inherit;color:var(--card-ink);background:#101211;border:1px solid var(--kuva-625539,#625539);border-radius:4px;padding:.5rem;min-height:44px;width:100%;box-sizing:border-box}
+.build-page #build-equip-count{margin:0}
+.equip-list{list-style:none;margin:0;padding:0;max-height:min(52dvh,460px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--card-edge) transparent;border:1px solid var(--kuva-50472e,#50472e);border-radius:4px;background:#101211}
+.equip-list button{display:flex;align-items:center;gap:.65rem;width:100%;min-height:52px;padding:.25rem .6rem;background:none;border:0;color:var(--card-ink);font:inherit;font-size:.94rem;text-align:left;cursor:pointer}
+.equip-list button:hover{background:var(--kuva-28271e,#28271e)}
+.equip-list button[aria-current]{background:var(--kuva-393121,#393121);color:var(--card-gold)}
+.equip-list button:focus-visible{outline:2px solid var(--kuva-ecd294,#ecd294);outline-offset:-2px}
+.equip-list button::before{content:none!important}
+.equip-list small{display:block;color:var(--card-soft);font-size:.8rem}
+.equip-list li.small{padding:.75rem}
+.equip-thumb{width:44px;height:44px;object-fit:contain;flex:none}
+
+/* Panneau : capacité et statistiques */
+.build-page .atelier-side .build-capacity{position:static;box-shadow:none;background:none;border:0;border-block:1px solid var(--kuva-50472e,#50472e);border-radius:0;margin:.9rem 0 0;padding:.75rem 0}
+.build-page #build-crit-mode-label{margin:.75rem 0 0;display:flex}
+.build-page #build-crit-mode{margin:0}
+.side-stats{margin:.4rem 0 0}
+.side-stat{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.24rem 0}
+.side-stat dt{color:var(--card-soft);font-size:.9rem}
+.side-stat dd{margin:0;display:flex;align-items:baseline;gap:.5rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side-stat strong{color:var(--card-ink);font-size:1rem}
+.side-stat small{color:var(--card-soft);font-size:.8rem;text-decoration:line-through;text-decoration-color:var(--card-edge)}
+.side-stat.up strong{color:#a5d6b1}
+.side-stat.down strong{color:#ffa29d}
+.build-page .atelier-side .build-options{display:grid;gap:.2rem;margin:.6rem 0 0;padding-top:.6rem;border-top:1px solid var(--kuva-50472e,#50472e)}
+.atelier-empty{margin:0;padding:clamp(1.5rem,6vw,4rem) 1.25rem;text-align:center;text-wrap:balance;color:var(--card-soft);border:1px dashed var(--card-edge);border-radius:6px}
+
+/* Cartes de mods : compactes dans les emplacements, entières dans l'agrandissement */
+.mod-card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;width:100%;aspect-ratio:8/5;padding:0;overflow:hidden;background:#12130f;color:var(--kuva-f5ebd6,#f5ebd6);border:1px solid var(--kuva-82704a,#82704a);border-radius:5px;font:inherit;text-align:center;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:border-color .15s ease-out,box-shadow .15s ease-out}
+.mod-card::before{content:none!important}
+.mod-art{position:absolute;inset:0;z-index:-1;overflow:hidden}
+/* Rareté : mêmes familles de teintes que les cadres du jeu. */
+.mod-card{--rar:var(--kuva-82704a,#82704a)}
+.mod-card[data-rarity=c]{--rar:#a8774f}.mod-card[data-rarity=u]{--rar:#a9b0b5}.mod-card[data-rarity=r]{--rar:#d6b45c}.mod-card[data-rarity=l]{--rar:#e9ecf2}.mod-card[data-rarity=riven]{--rar:#a98be0}
+.mod-card[data-rarity]{border-color:color-mix(in srgb,var(--rar) 70%,#12130f)}
+.mod-card[data-rarity] .mod-name{color:color-mix(in srgb,var(--rar) 45%,#fff)}
+.mod-card-full[data-rarity]{border-color:var(--rar)}
+.mod-art img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.mod-card[data-rarity=riven] .mod-art{background:radial-gradient(circle at 50% 35%,#6b4fa8,#231a38 70%)}
+/* Repli : l'image du wiki est la carte entière, on cadre sur l'illustration. */
+.mod-art.whole img{position:absolute;left:-6%;top:-9%;width:112%;max-width:none;height:auto}
+.mod-art::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(to bottom,transparent 30%,#12130ff0 64%,#12130f 74%)}
+.mod-name{padding:0 .5rem .5rem;font-weight:650;font-size:.94rem;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
+.mod-cost{position:absolute;top:0;right:0;min-height:27%;min-width:21%;box-sizing:border-box;justify-content:center;display:flex;align-items:center;gap:.2rem;padding:.18rem .4rem .18rem .55rem;background:#12130fe8;border-radius:0 4px 0 8px;font-weight:700;font-size:.94rem;font-variant-numeric:tabular-nums}
+.mod-cost.good{color:#a5d6b1}
+.mod-cost.bad{color:#ffa29d}
+.mod-pol{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mod-dots{display:flex;justify-content:center;gap:3px;padding-bottom:.4rem}
+.mod-dots i{width:5px;height:5px;border-radius:50%;background:#55564b}
+.mod-dots i.on{background:#8fd0ff}
+@media(hover:hover){button.mod-card:not(:disabled):hover{border-color:var(--rar);box-shadow:0 6px 16px #0009}}
+.mod-card:focus-visible,.arc-pick:focus-visible,.arc-empty:focus-visible,.arc-choice:focus-visible,.mod-remove:focus-visible{outline:2px solid var(--kuva-ecd294,#ecd294);outline-offset:2px}
+.mod-empty{justify-content:center;align-items:center;gap:.4rem;background:#111412;border-style:dashed;border-color:var(--kuva-625539,#625539);color:var(--kuva-c6c3b5,#c6c3b5);font-size:.9rem}
+.mod-empty .mod-pol{width:1.6rem;height:1.6rem;opacity:.75}
+.mod-empty:disabled{opacity:.55;cursor:not-allowed}
+.mod-slot{min-width:0;display:grid;gap:.4rem;align-content:start}
+.mod-slot-card{position:relative}
+.mod-remove{position:absolute;top:0;left:0;width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:4px 0 8px 0;background:#12130fe8;color:var(--kuva-f5ebd6,#f5ebd6);cursor:pointer}
+.mod-remove::before{content:none!important}
+.mod-remove svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.mod-remove:hover{color:#ffa29d}
+@media(hover:hover) and (pointer:fine){.mod-remove{opacity:0;transition:opacity .12s ease-out}.mod-slot-card:hover .mod-remove,.mod-slot-card:focus-within .mod-remove{opacity:1}}
+@media(pointer:coarse){.mod-remove{width:44px;height:44px}}
+.mod-slot-tools{display:flex;gap:.4rem}
+.mod-slot-tools label{flex:1 1 0}
+.mod-slot-tools label+label{flex:0 0 4.2rem}
+.build-page .mod-slot-tools label{font-size:.8rem}
+.build-page .mod-slot-tools select{font-size:.85rem;padding:.3rem .35rem;min-height:40px}
+.mod-slot.changed .mod-slot-tools label:first-child span{color:var(--card-gold)}
+#build-special,#build-exilus-slot{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* Agrandissement */
+#mod-zoom{position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;width:min(280px,calc(100vw - 16px));overflow:visible;pointer-events:none;z-index:60;opacity:0;transform:scale(.94);transition:opacity .14s ease-out,transform .18s cubic-bezier(.16,1,.3,1)}
+#mod-zoom:not(.open){visibility:hidden}
+#mod-zoom.open{opacity:1;transform:none}
+.mod-card-full{aspect-ratio:auto;box-sizing:border-box;padding-top:66%;box-shadow:0 18px 44px #000d}
+.mod-card-full .mod-art{bottom:auto;height:auto;aspect-ratio:10/8;overflow:visible}
+.mod-card-full .mod-cost{min-height:46px;font-size:1.1rem}
+.mod-card-full .mod-name{font-size:1.2rem;padding:0 .9rem .5rem}
+.mod-card-full .mod-dots{order:3;padding:.6rem 0 .7rem}
+.mod-card-full .mod-dots i{width:7px;height:7px}
+.mod-text{padding:0 1rem .7rem;font-size:.94rem;line-height:1.4;color:var(--kuva-ede0c5,#ede0c5)}
+.mod-text p{margin:0 0 .25rem}
+.mod-compat{margin:0 1rem;padding:.3rem .5rem;border:1px solid var(--kuva-82704a,#82704a);border-radius:999px;font-size:.8rem;color:var(--kuva-e5ca86,#e5ca86)}
+
+/* Arcanes */
+.build-page .build-arcanes{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.arc-slot{display:flex;gap:.9rem;align-items:flex-start;padding:.8rem;min-width:0;background:#111412;border:1px solid var(--kuva-50472e,#50472e);border-radius:5px}
+.arc-pick{flex:none;width:76px;height:76px;padding:0;background:none;border:0;cursor:pointer;border-radius:50%}
+.arc-pick::before,.arc-empty::before,.arc-choice::before{content:none!important}
+.arc-art{width:76px;height:76px;object-fit:contain;flex:none}
+.arc-body{flex:1;min-width:0}
+.build-page .arc-body h3{margin:0 0 .35rem;font-size:1.05rem;color:var(--card-gold)}
+.arc-effect p{margin:0 0 .2rem;font-size:.94rem;line-height:1.45;color:var(--card-ink)}
+.arc-tools{display:flex;align-items:end;gap:.5rem;margin-top:.6rem}
+.arc-tools label{flex:0 0 5rem}
+.build-page .arc-tools .build-small{min-height:44px;padding-inline:.8rem;font-size:.875rem}
+.arc-empty{justify-content:center;align-items:center;min-height:92px;border-style:dashed;border-color:var(--kuva-625539,#625539);color:var(--card-soft);font:inherit;font-size:.94rem;cursor:pointer}
+.arc-empty:hover{color:var(--card-ink);border-color:var(--kuva-ecd294,#ecd294)}
+
+/* Sélecteur */
+.build-picker-list.pick-mods{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:.65rem}
+.build-picker-list.pick-arcs{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.build-picker .arc-choice{display:flex;gap:.75rem;align-items:flex-start;padding:.6rem;text-align:left;font:inherit;color:var(--kuva-f0ebdd,#f0ebdd);background:#111412;border:1px solid var(--kuva-5b523a,#5b523a);border-radius:4px;cursor:pointer}
+.arc-choice:hover{border-color:var(--kuva-cfb16d,#cfb16d);background:var(--kuva-28271e,#28271e)}
+.arc-choice .arc-art{width:52px;height:52px}
+.arc-choice strong{display:block;margin-bottom:.2rem;color:var(--kuva-eace8b,#eace8b)}
+.arc-choice span span{font-size:.85rem;line-height:1.4}
+
+/* Récapitulatif des effets */
+.effect-list{columns:2 300px;column-gap:2rem}
+.effect-line{break-inside:avoid;padding:.55rem 0;border-bottom:1px solid var(--kuva-4c4531,#4c4531)}
+.build-page .effect-line h3{margin:0;font-size:1rem}
+.effect-line h3 a{color:var(--kuva-e5ca86,#e5ca86)}
+.effect-line small{color:var(--kuva-c6c3b5,#c6c3b5);font-weight:400;font-size:.8rem}
+.effect-line p{margin:.2rem 0 0;font-size:.9rem;line-height:1.45}
+
+@media(max-width:1180px){.build-page .build-slot-grid:not(.build-arcanes){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+  .build-page .build-slot-grid:not(.build-arcanes),.build-picker-list.pick-mods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mod-name{font-size:.875rem;padding-inline:.35rem}
+  .mod-card{aspect-ratio:3/2}.mod-card-full{aspect-ratio:auto}
+  .side-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.2rem}
+  .side-stat dd{flex-direction:column;align-items:flex-end;gap:0}
+  .equip-list{max-height:44dvh}
+}
+@media(prefers-reduced-motion:reduce){#mod-zoom,.mod-card,.mod-remove{transition-property:opacity;transform:none}}
