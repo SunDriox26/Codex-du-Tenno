@@ -463,6 +463,10 @@ function render(r,input){
  }else if(a.heavy)key.append(stat('Sans critique',fmt(r.vsEnemy.nonCrit),'sur la santé, après armure'));
  else key.append(stat('Temps pour tuer',r.ttk==null?'—':fmt(r.ttk,2)+' s',r.dps==null?'vitesse d’attaque inconnue':fmt(r.dps)+' dégâts bruts par seconde'));
  out.append(key);
+ // Pas de changement d'ancre : l'adresse contient le build.
+ const link=el('a',{href:'#calcul',class:'sim-to-calc',text:'Voir le calcul étape par étape'});
+ link.addEventListener('click',ev=>{ev.preventDefault();const h=$('sim-h-calc');$('calcul').scrollIntoView();h.focus({preventScroll:true})});
+ out.append(link);
 
  const tgt=el('dl',{class:'sim-detail'});
  if(en.overguard>0)tgt.append(stat('Garde renforcée',fmt(en.overguard)));
@@ -610,12 +614,104 @@ function renderCrit(input){
  if(activeFk?.startsWith('combo:'))focusFk(activeFk);
 }
 
+/* ── Le calcul déroulé, avec les mods qui comptent à chaque étape ── */
+const pct=v=>signed(v,1)+' %';
+/** Mods du build (et Riven) dont un effet appartient à l'une des familles demandées, avec leur valeur. */
+function sources(kinds,text=f=>pct(f.v)){
+ const out=[],seen=[];
+ for(const k of MOD_KEYS){
+  const s=resolve(k);if(!s||(s.mod&&seen.some(m=>E.conflicts(m,s.mod))))continue;
+  if(s.mod)seen.push(s.mod);
+  const fx=E.slotEffects(s).filter(f=>kinds.includes(f.k));
+  if(fx.length)out.push((s.riven?'Riven':s.mod.name)+' '+fx.map(text).join(', '));
+ }
+ return out;
+}
+function renderCalc(input){
+ const {result:r,steps}=E.calcSteps(input),a=input.attack,t=r.totals,L=E.TYPE_LABELS,en=r.enemy,heavy=!!a.heavy,c=r.combo.effective,x=(v,d=2)=>'×'+fmt(v,d);
+ const elem=f=>pct(f.v)+' '+(L[f.t]||f.t),dbl=f=>pct(f.v)+(heavy&&f.heavyDouble?' ×2 (attaque lourde)':'');
+ const pair=t.sets.sacrificial?['paire Sacrificielle : ces deux mods ×1,25']:[];
+ const extraSlam=Number(String(input.slamBonus).replace(',','.'))||0;
+ const about={
+  base:['Dégâts de base de l’attaque',[attackLabel(input._attack)+' de '+input._weapon.name+' : '+Object.entries(r.base.types).map(([k,v])=>fmt(v,1)+' '+(L[k]||k)).join(', ')]],
+  types:['Mods physiques et élémentaires',sources(['phys','elem','combined'],elem)],
+  damage:['Bonus de dégâts',[...sources(['damage','heavyDamage','perStatus'].filter(k=>heavy||k!=='heavyDamage'),f=>pct(f.v)+(f.k==='perStatus'?' × '+(Number(input.statusCount)||0)+' statut(s)':'')),...pair]],
+  slam:['Bonus de frappe au sol',[...sources(['slam']),t.sets.nira?'set Nira '+t.sets.nira+' × 150 %':null,extraSlam?'autre bonus '+pct(extraSlam):null].filter(Boolean)],
+  falloff:['Distance au centre de la frappe',[]],
+  combo:['Combo (attaque lourde)',['multiplicateur ×'+c]],
+  external:['Buffs de Warframe',['valeur saisie']],
+  faction:['Mods de faction',sources(['faction'],f=>x(f.v))],
+  crit:['Critique, en moyenne',['1 + '+fmt(r.crit.chance,1)+' % × ('+fmt(r.crit.multiplier,3)+' − 1)']],
+  weakness:['Faiblesses et résistances de la cible',r.rows.filter(w=>w.faction!==1).map(w=>w.label+' '+x(w.faction,1))],
+  armor:['Armure de la cible',[en.armor>0?fmt(en.armor)+' d’armure : 1 − 90 % × √('+fmt(en.armor)+' ÷ 2 700)':'aucune armure']]
+ };
+ const list=$('sim-steps');list.textContent='';
+ for(const s of steps){
+  const [title,from]=about[s.key];
+  list.append(el('li',{},[el('div',{class:'sim-step-text'},[el('strong',{text:title}),el('span',{text:from.length?from.join(' · '):'rien dans ce build'})]),el('span',{class:'sim-step-factor',text:s.factor==null?'':x(s.factor,3)}),el('span',{class:'sim-step-value',text:fmt(s.value,s.value<1000?1:0)})]));
+ }
+ const box=$('sim-calc-more');box.textContent='';
+ const block=(title,formula,detail)=>box.append(el('h3',{text:title}),el('p',{class:'sim-formula',text:formula}),...(detail.length?[el('p',{class:'small',text:detail.join(' · ')})]:[]));
+ const shard=r.shards.total;
+ block('Chance critique',fmt(r.base.chance,1)+' % × (1 + '+fmt(t.critChance,1)+' %'+(t.bloodRush?' + '+fmt(t.bloodRush,1)+' % × ('+c+' − 1)':'')+') = '+fmt(r.crit.chance,1)+' %',
+  [...sources(['critChance'],dbl),...sources(['bloodRush'],f=>pct(f.v)+' par palier de combo'),t.sets.gladiator?'set Gladiateur '+t.sets.gladiator+' × 10 % par palier de combo':null,...pair].filter(Boolean));
+ block('Multiplicateur critique',fmt(r.base.multiplier,2)+' × (1 + '+fmt(t.critDamage,1)+' %'+(shard?' + '+fmt(shard,1)+' % de fragments':'')+') = '+x(r.crit.multiplier,3),sources(['critDamage']));
+ const parts=[];
+ if(en.overguard>0)parts.push(fmt(en.overguard)+' de Garde renforcée ÷ '+fmt(r.vsEnemy.overguardAverage));
+ if(en.shield>0)parts.push(fmt(en.shield)+' de bouclier ÷ '+fmt(r.vsEnemy.shieldAverage));
+ parts.push(fmt(en.health)+' de santé ÷ '+fmt(r.vsEnemy.average));
+ block('Coups pour tuer',parts.join(' + ')+' = '+(r.hits==null?'impossible':fmt(r.hits)+' coup'+(r.hits>1?'s':'')),['arrondi au coup supérieur, avec le dégât moyen']);
+ box.append(el('h3',{text:'Ce que fait chaque mod dans ce calcul'}),modRoles(input,r));
+}
+/** Étape où compte un effet, ou la raison pour laquelle il ne change pas ce dégât. */
+function roleOf(f,input,r){
+ const a=input.attack;
+ const only=(ok,step,why)=>ok?[true,step]:[false,why];
+ switch(f.k){
+  case 'phys':case 'elem':case 'combined':return [true,'Mods physiques et élémentaires'];
+  case 'damage':return [true,'Bonus de dégâts'];
+  case 'perStatus':return only(Number(input.statusCount)>0,'Bonus de dégâts','aucun statut sur la cible');
+  case 'heavyDamage':return only(a.heavy,'Bonus de dégâts','attaque lourde seulement');
+  case 'slam':return only(a.slam,'Bonus de frappe au sol','frappe au sol seulement');
+  case 'critChance':return [true,'Chance critique'];
+  case 'bloodRush':return only(r.combo.effective>1,'Chance critique','demande du combo');
+  case 'critDamage':return [true,'Multiplicateur critique'];
+  case 'faction':return only(E.FACTION_WORDS[f.t]?.includes(r.enemy.factionKey),'Mods de faction','autre faction que la cible');
+  case 'heavyEff':case 'initialCombo':return [false,'agit sur le combo gardé ou de départ'];
+  case 'speed':return [false,'agit sur la vitesse, pas sur le dégât'];
+  case 'status':case 'weeping':return [false,'agit sur la chance de statut'];
+  case 'range':return [false,'agit sur la portée'];
+  default:return [false,'hors calcul'];
+ }
+}
+function modRoles(input,r){
+ const list=el('ul',{class:'sim-roles'}),seen=[];
+ for(const k of [...MOD_KEYS,'stance','arcane']){
+  const s=resolve(k);if(!s||(!s.mod&&!s.riven))continue;
+  const name=s.riven?'Riven':s.mod.name,rows=el('ul');
+  const row=(text,[on,where])=>rows.append(el('li',{},[el('span',{text}),el('span',{class:on?'sim-role-on':'sim-role-off',text:where})]));
+  if(k in AUX&&k!=='exilus')row(AUX[k],[false,'pas encore simulé'+(k==='stance'?'e':'')]);
+  else if(s.mod&&seen.some(m=>E.conflicts(m,s.mod)))row('Mod en double ou incompatible',[false,'ignoré']);
+  else if(s.riven)for(const stat of s.riven){
+   const d=E.RIVEN_STATS[stat.stat],v=Number(String(stat.value).replace(',','.'));
+   if(d&&Number.isFinite(v)&&v!==0)row(rivenText([stat]),roleOf(d.fx(v),input,r));
+  }
+  else for(const l of E.modLines(s.mod,s.rank)){
+   const st=l.fx?.k==='stack';
+   row(flat(l.fr),!l.fx?[false,'hors calcul']:st&&!E.slotEffects(s).length?[false,'aucun cumul actif']:roleOf(st?{k:l.fx.sk}:l.fx,input,r));
+  }
+  if(s.mod)seen.push(s.mod);
+  list.append(el('li',{},[el('strong',{text:name}),rows]));
+ }
+ return list.children.length?list:el('p',{class:'small',text:'Aucun mod équipé.'});
+}
+
 function update(){
  const input=readInput(),out=$('sim-out');
  $('sim-mod-count').textContent=KEYS.filter(k=>resolve(k)).length+'/'+E.MAX_MODS;
  if(!input){out.textContent='';out.append(el('p',{class:'small',text:'Choisis une arme pour lancer la simulation.'}));return}
  const r=E.simulate(input);
- renderDerived(r,input);render(r,input);renderCrit(input);saveHash();
+ renderDerived(r,input);render(r,input);renderCrit(input);renderCalc(input);saveHash();
 }
 function focusFk(fk){
  for(const n of doc.querySelectorAll('[data-fk]')){
@@ -956,6 +1052,9 @@ $('sim-reset').addEventListener('click',()=>{
 });
 
 /* ── Démarrage : lien partagé, sinon le premier exemple ── */
+const toCalc=location.hash==='#calcul';
 if(loadHash()){fillWeapons();renderWeapon();renderAttacks();refresh()}
 else{state.weapon=weapons[0]?.id||'';fillWeapons();if(E.EXAMPLES[0])applyExample(E.EXAMPLES[0]);else{renderWeapon();renderAttacks();refresh()}}
+// L'adresse devient aussitôt celle du build : on va donc soi-même à l'ancre demandée.
+if(toCalc)requestAnimationFrame(()=>$('calcul').scrollIntoView());
 })();

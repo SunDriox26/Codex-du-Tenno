@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v49.js');
+const E=require('../dist/simulateur-engine-v50.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-9)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const mod=en=>{const m=D.mods.find(x=>x.en===en);assert(m,en+' absent des données');return m};
@@ -240,13 +240,13 @@ test('toutes les armes de mêlée du Codex se simulent sans valeur aberrante',()
  assert(count>500,'seulement '+count+' attaques simulées');
 });
 
-test('la page charge ses fichiers v49 et tous les éléments que son script utilise',()=>{
- const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v49.js'),'utf8');
- for(const f of ['simulateur-v49.css','simulateur-engine-v49.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v49.js']){
+test('la page charge ses fichiers v50 et tous les éléments que son script utilise',()=>{
+ const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v50.js'),'utf8');
+ for(const f of ['simulateur-v50.css','simulateur-engine-v50.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v50.js']){
   assert(html.includes('"'+f+'"'),f+' absent de la page');assert(fs.existsSync(path.join(dir,f)),f+' introuvable');
  }
- assert(!/simulateur(-engine)?-v48/.test(html));
- assert(html.indexOf('simulateur-engine-v49.js')<html.indexOf('simulateur-v49.js"'),'le moteur doit être chargé avant l’interface');
+ assert(!/simulateur(-engine)?-v49/.test(html));
+ assert(html.indexOf('simulateur-engine-v50.js')<html.indexOf('simulateur-v50.js"'),'le moteur doit être chargé avant l’interface');
  const ids=new Set([...js.matchAll(/\$\('(sim-[a-z0-9-]+)'\)/g)].map(m=>m[1]));
  const list=name=>{const m=new RegExp('const '+name+'=\\[([^\\]]*)\\]').exec(js);assert(m,name);return [...m[1].matchAll(/'([^']+)'/g)].map(x=>'sim-'+x[1])};
  for(const id of [...list('fields'),...list('checks'),'sim-nira-0','sim-nira-1','sim-nira-2'])ids.add(id);
@@ -256,7 +256,7 @@ test('la page charge ses fichiers v49 et tous les éléments que son script util
 });
 
 test('le script d’interface ne casse pas sans page',()=>{
- assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v49.js')];require('../dist/simulateur-v49.js')});
+ assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v50.js')];require('../dist/simulateur-v50.js')});
 });
 
 test('un même mod ne compte pas deux fois entre emplacement normal et Exilus',()=>{
@@ -305,4 +305,15 @@ test('plages du Riven de mêlée : configuration déduite des signes, unités du
  assert.equal(E.rivenRange([...two,{stat:'heat',value:'-50'}],2,C),null);
  const f=E.rivenRange([{stat:'grineer',value:'45'},two[0]],0,C);assert(f.min>40&&f.max<65);
  for(const stat of Object.keys(E.RIVEN_STATS))assert(E.rivenRange([{stat,value:'1'},two[0]],0,C),stat);
+});
+
+test('calcul déroulé : les étapes retombent sur le résultat du simulateur, pour toutes les attaques',()=>{
+ const ex=E.EXAMPLES[0],hate=weapon(ex.weapon),d=E.calcSteps({...build(ex),attack:attack(hate,'heavySlam')});
+ assert.deepEqual(d.steps.map(s=>s.key),['base','types','damage','slam','combo','crit','armor']);
+ near(d.steps[1].value,2863.5);near(d.steps[4].value,546355.8);near(d.steps.at(-1).value,d.result.vsEnemy.average);
+ const enemies=[target(ex.enemy),{faction:'kuva',level:60,health:300,armor:500},{faction:'corpus',level:40,health:300,shield:200}];
+ for(const w of D.equipment.filter(x=>x.type==='Arme de mêlée').slice(0,60))for(const at of E.attacksFor(w.id,W,M))for(const enemy of enemies){
+  const x=E.calcSteps({attack:{...at,chance:at.chance??20,multiplier:at.multiplier??2},slots:[slot('Primed Fever Strike'),slot('Sacrificial Steel'),slot('Condition Overload')],statusCount:2,external:50,falloff:.5,combo:4,enemy});
+  near(x.steps.at(-1).value,x.result.vsEnemy.average,1e-6);
+ }
 });
