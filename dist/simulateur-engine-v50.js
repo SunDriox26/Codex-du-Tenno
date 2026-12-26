@@ -423,6 +423,28 @@ function critDetail(input={}){
   next:{tier,missing,rivenStat:base>0?missing/base*100/(heavy?2:1):null}};
 }
 
+/**
+ * Le même calcul que simulate(), déroulé : chaque étape multiplie le résultat de la précédente.
+ * {key, factor, value} ; la dernière valeur est le dégât moyen sur la santé de la cible.
+ */
+function calcSteps(input={}){
+ const r=simulate(input),m=r.multipliers,out=[{key:'base',factor:null,value:r.base.total}];
+ const rest=m.base*m.slam*m.combo*m.falloff*m.external*m.faction;
+ let value=r.base.total;
+ const step=(key,factor)=>{value*=factor;out.push({key,factor,value})};
+ step('types',value>0&&rest>0?r.hit.nonCrit/rest/value:1);
+ step('damage',m.base);
+ if(input.attack?.slam){step('slam',m.slam);if(m.falloff!==1)step('falloff',m.falloff)}
+ if(input.attack?.heavy)step('combo',m.combo);
+ if(m.external!==1)step('external',m.external);
+ if(m.faction!==1)step('faction',m.faction);
+ step('crit',r.crit.mean);
+ const weak=r.hit.average>0?r.vsEnemy.shieldAverage/r.hit.average:1;
+ if(Math.abs(weak-1)>1e-9)step('weakness',weak);
+ step('armor',1-r.enemy.dr);
+ return {result:r,steps:out};
+}
+
 // Plages d'un Riven de mêlée au rang 8 : correspondance avec les traits de riven-calcul (famille « Mêlée / Zaw »).
 const RIVEN_CALC={damage:'damage',critChance:'crit',critDamage:'critd',speed:'rate',status:'status',heat:'heat',cold:'cold',electricity:'electric',toxin:'toxin',impact:'impact',puncture:'puncture',slash:'slash',slam:'slam',heavyEff:'heavyEff',initialCombo:'combo',range:'range',grineer:'grineer',corpus:'corpus',infested:'infested'};
 const RIVEN_MELEE=4,RIVEN_RANK=8;
@@ -478,7 +500,7 @@ const EXAMPLES=[
   combo:12,statusCount:3}
 ];
 
-return {simulate,critDetail,rivenRange,rivenLayout,aggregate,enemyStats,armorDR,curve,combineElements,shardCritDamage,attacksFor,tiers,
+return {simulate,critDetail,calcSteps,rivenRange,rivenLayout,aggregate,enemyStats,armorDR,curve,combineElements,shardCritDamage,attacksFor,tiers,
  parseLine,modLines,maxStacks,slotEffects,rivenEffects,category,compatible,conflicts,recommended,attackKind,comboMax,comboStep,comboTier,
  MAX_MODS,ARCANE_TYPE,FACTIONS,FACTION_WORDS,TYPE_LABELS,PRIMARY,COMBOS,ENEMIES,RIVEN_STATS,RIVEN_MAX_LINES,CATEGORY_ORDER,CATEGORY_LABELS,RECOMMENDED,EXAMPLES,SETS,HEAVY_EFF_CAP,COMBO_STEP};
 });

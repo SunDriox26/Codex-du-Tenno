@@ -159,3 +159,8 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Vérifié : 172 tests ; parcours réel à 1366 px et sur iPhone 13 émulé (mods, remplacement Helminth, rechargement, rétablissement).
 - Limites, à relire par l'autre IA : c'est une estimation « valeur de base × stat ». Les plafonds (réduction de dégâts, par exemple), les pouvoirs dont une valeur évolue à l'envers et les versions affaiblies de certains pouvoirs transférés ne sont pas gérés. Brysko n'a pas de pouvoirs (absent de l'export) ; 11 pouvoirs n'ont aucune valeur chiffrée. Les noms propres de certains effets restent en anglais dans les libellés.
 - Ajout du 26/12 (demande de Nony) : les icônes des quatre pouvoirs sont sous la Warframe dans le panneau « Équipement affiché ». Survol ou focus : nom, coût et description. Clic : choix du pouvoir Helminth pour cet emplacement. Icônes servies par `cdn.warframestat.us/img/` (noms de fichiers de WFCD, champ `i` de `abilities-v53.js`).
+
+## 2026-12-26 — Claude — Simulateur de mêlée : calcul détaillé étape par étape
+- Fait (demande de Nony) : une section « Le calcul de ton build, étape par étape » déroule le calcul du build affiché, de la base de l'attaque au dégât moyen sur la cible, avec le facteur, le résultat et les mods de chaque étape. Elle détaille aussi la chance critique, le multiplicateur critique et les coups pour tuer. La page reste ouverte sans connexion Discord.
+- Fichiers touchés : `simulateur-v50.js`, `simulateur-v50.css`, `simulateur-engine-v50.js` (renommés depuis v49), `dist/simulateur.html`, `tests/simulateur-v50.test.cjs`. Nouvelle fonction du moteur : `calcSteps()`. Les résultats de `simulate()` ne changent pas.
+- Vérifié : 173 tests ; Chromium à 1366 px et 390 px. Pas testé sur un vrai téléphone.

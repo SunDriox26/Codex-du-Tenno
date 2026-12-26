@@ -610,12 +610,61 @@ function renderCrit(input){
  if(activeFk?.startsWith('combo:'))focusFk(activeFk);
 }
 
+/* ── Le calcul déroulé, avec les mods qui comptent à chaque étape ── */
+const pct=v=>signed(v,1)+' %';
+/** Mods du build (et Riven) dont un effet appartient à l'une des familles demandées, avec leur valeur. */
+function sources(kinds,text=f=>pct(f.v)){
+ const out=[],seen=[];
+ for(const k of MOD_KEYS){
+  const s=resolve(k);if(!s||(s.mod&&seen.some(m=>E.conflicts(m,s.mod))))continue;
+  if(s.mod)seen.push(s.mod);
+  const fx=E.slotEffects(s).filter(f=>kinds.includes(f.k));
+  if(fx.length)out.push((s.riven?'Riven':s.mod.name)+' '+fx.map(text).join(', '));
+ }
+ return out;
+}
+function renderCalc(input){
+ const {result:r,steps}=E.calcSteps(input),a=input.attack,t=r.totals,L=E.TYPE_LABELS,en=r.enemy,heavy=!!a.heavy,c=r.combo.effective,x=(v,d=2)=>'×'+fmt(v,d);
+ const elem=f=>pct(f.v)+' '+(L[f.t]||f.t),dbl=f=>pct(f.v)+(heavy&&f.heavyDouble?' ×2 (attaque lourde)':'');
+ const pair=t.sets.sacrificial?['paire Sacrificielle : ces deux mods ×1,25']:[];
+ const extraSlam=Number(String(input.slamBonus).replace(',','.'))||0;
+ const about={
+  base:['Dégâts de base de l’attaque',[attackLabel(input._attack)+' de '+input._weapon.name+' : '+Object.entries(r.base.types).map(([k,v])=>fmt(v,1)+' '+(L[k]||k)).join(', ')]],
+  types:['Mods physiques et élémentaires',sources(['phys','elem','combined'],elem)],
+  damage:['Bonus de dégâts',[...sources(['damage','heavyDamage','perStatus'].filter(k=>heavy||k!=='heavyDamage'),f=>pct(f.v)+(f.k==='perStatus'?' × '+(Number(input.statusCount)||0)+' statut(s)':'')),...pair]],
+  slam:['Bonus de frappe au sol',[...sources(['slam']),t.sets.nira?'set Nira '+t.sets.nira+' × 150 %':null,extraSlam?'autre bonus '+pct(extraSlam):null].filter(Boolean)],
+  falloff:['Distance au centre de la frappe',[]],
+  combo:['Combo (attaque lourde)',['multiplicateur ×'+c]],
+  external:['Buffs de Warframe',['valeur saisie']],
+  faction:['Mods de faction',sources(['faction'],f=>x(f.v))],
+  crit:['Critique, en moyenne',['1 + '+fmt(r.crit.chance,1)+' % × ('+fmt(r.crit.multiplier,3)+' − 1)']],
+  weakness:['Faiblesses et résistances de la cible',r.rows.filter(w=>w.faction!==1).map(w=>w.label+' '+x(w.faction,1))],
+  armor:['Armure de la cible',[en.armor>0?fmt(en.armor)+' d’armure : 1 − 90 % × √('+fmt(en.armor)+' ÷ 2 700)':'aucune armure']]
+ };
+ const list=$('sim-steps');list.textContent='';
+ for(const s of steps){
+  const [title,from]=about[s.key];
+  list.append(el('li',{},[el('div',{class:'sim-step-text'},[el('strong',{text:title}),el('span',{text:from.length?from.join(' · '):'rien dans ce build'})]),el('span',{class:'sim-step-factor',text:s.factor==null?'':x(s.factor,3)}),el('span',{class:'sim-step-value',text:fmt(s.value,s.value<1000?1:0)})]));
+ }
+ const box=$('sim-calc-more');box.textContent='';
+ const block=(title,formula,detail)=>box.append(el('h3',{text:title}),el('p',{class:'sim-formula',text:formula}),detail.length?el('p',{class:'small',text:detail.join(' · ')}):null);
+ const shard=r.shards.total;
+ block('Chance critique',fmt(r.base.chance,1)+' % × (1 + '+fmt(t.critChance,1)+' %'+(t.bloodRush?' + '+fmt(t.bloodRush,1)+' % × ('+c+' − 1)':'')+') = '+fmt(r.crit.chance,1)+' %',
+  [...sources(['critChance'],dbl),...sources(['bloodRush'],f=>pct(f.v)+' par palier de combo'),t.sets.gladiator?'set Gladiateur '+t.sets.gladiator+' × 10 % par palier de combo':null,...pair].filter(Boolean));
+ block('Multiplicateur critique',fmt(r.base.multiplier,2)+' × (1 + '+fmt(t.critDamage,1)+' %'+(shard?' + '+fmt(shard,1)+' % de fragments':'')+') = '+x(r.crit.multiplier,3),sources(['critDamage']));
+ const parts=[];
+ if(en.overguard>0)parts.push(fmt(en.overguard)+' de Garde renforcée ÷ '+fmt(r.vsEnemy.overguardAverage));
+ if(en.shield>0)parts.push(fmt(en.shield)+' de bouclier ÷ '+fmt(r.vsEnemy.shieldAverage));
+ parts.push(fmt(en.health)+' de santé ÷ '+fmt(r.vsEnemy.average));
+ block('Coups pour tuer',parts.join(' + ')+' = '+(r.hits==null?'impossible':fmt(r.hits)+' coup'+(r.hits>1?'s':'')),['arrondi au coup supérieur, avec le dégât moyen']);
+}
+
 function update(){
  const input=readInput(),out=$('sim-out');
  $('sim-mod-count').textContent=KEYS.filter(k=>resolve(k)).length+'/'+E.MAX_MODS;
  if(!input){out.textContent='';out.append(el('p',{class:'small',text:'Choisis une arme pour lancer la simulation.'}));return}
  const r=E.simulate(input);
- renderDerived(r,input);render(r,input);renderCrit(input);saveHash();
+ renderDerived(r,input);render(r,input);renderCrit(input);renderCalc(input);saveHash();
 }
 function focusFk(fk){
  for(const n of doc.querySelectorAll('[data-fk]')){
