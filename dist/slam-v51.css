@@ -1,0 +1,58 @@
+/* Simulateur de slam. S'appuie sur simulateur-v50.css (panneaux, champs, étapes, résultats). */
+.slam-tabs{display:flex;gap:.5rem;margin:0 0 1rem}
+.slam-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1.1rem;border:1px solid var(--sim-line);border-radius:.3rem;color:var(--sim-body);text-decoration:none}
+.slam-tabs a:hover{border-color:var(--sim-edge);color:var(--sim-text)}
+.slam-tabs a[aria-current]{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 12%,transparent);color:var(--sim-text);font-weight:600}
+.slam-slots{display:grid;gap:.7rem 1rem;margin-top:.6rem}
+@media(min-width:560px){.slam-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sim-page .slam-slots label{display:flex;flex-direction:column;gap:.25rem;min-width:0;font-size:.86rem;color:var(--sim-muted)}
+.sim-page :is(.slam-slots,.slam-riven) :is(select,input),.sim-page .slam-inline :is(input,select){width:100%;min-width:0;min-height:44px;padding:.4rem .6rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
+.sim-page .slam-slots .is-riven select{border-color:var(--sim-riven);color:var(--sim-riven)}
+.sim-page .slam-slots small{min-height:1.2em;font-size:.8rem;line-height:1.35;color:var(--sim-body)}
+.slam-riven{display:grid;gap:.6rem}
+.slam-riven-line{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:.2rem .5rem}
+.slam-riven-line small{grid-column:1/-1;color:var(--sim-muted)}
+.sim-page .slam-inline{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;align-items:center;gap:.6rem;margin-top:.8rem}
+.slam-bonus{display:grid;gap:.1rem 1.2rem}
+@media(min-width:640px){.slam-bonus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sim-page .slam-bonus label{display:flex;flex-direction:row;align-items:flex-start;gap:.6rem;min-height:44px;padding:.45rem 0;cursor:pointer}
+.sim-page .slam-bonus input{flex:none;width:1.15rem;height:1.15rem;min-height:0;margin:.15rem 0 0;accent-color:var(--sim-gold)}
+.sim-page .slam-augs>div+div{border-top:1px solid var(--sim-line-soft)}
+.sim-page .slam-augs label:not(.slam-inline){display:flex;flex-direction:row;align-items:flex-start;gap:.6rem;min-height:44px;padding:.45rem 0;cursor:pointer}
+.sim-page .slam-augs input[type=checkbox]{flex:none;width:1.15rem;height:1.15rem;min-height:0;margin:.15rem 0 0;accent-color:var(--sim-gold)}
+.sim-page .slam-augs .slam-inline{margin:0 0 .6rem;padding-inline-start:1.75rem}
+.sim-page .slam-augs .slam-inline[hidden]{display:none}
+.slam-augs b{display:block;font-weight:600;color:var(--sim-text)}
+.slam-augs small{display:block;font-size:.82rem;line-height:1.4;color:var(--sim-muted)}
+.sim-page .slam-augs .is-off{opacity:.6;cursor:not-allowed}
+.slam-bonus span{display:block}
+.slam-bonus b{display:block;font-weight:600;color:var(--sim-text)}
+.slam-bonus small{display:block;font-size:.82rem;line-height:1.4;color:var(--sim-muted)}
+.slam-bonus .is-off{opacity:.6;cursor:not-allowed}
+/* Résultat : le dégât sûr d'abord, le bout de la portée juste dessous. */
+.slam-hit{padding:.9rem 1rem;border:1px solid var(--sim-line);border-radius:.3rem;background:var(--sim-well)}
+.slam-hit+.slam-hit{margin-top:.6rem}
+.slam-hit.is-sure{border-color:var(--slam-ok)}
+.sim-page{--slam-ok:#8fc58a;--slam-no:#e59a86}
+.slam-hit h3{margin:0;font-family:inherit;font-size:.92rem;font-weight:600;letter-spacing:0;color:var(--sim-body)}
+.slam-hit strong{display:block;font-size:1.55rem;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--sim-text)}
+.slam-hit.is-main strong{font-size:2.1rem}
+.sim-page .slam-hit p{margin:.15rem 0 0;font-size:.88rem}
+.slam-yes{color:var(--slam-ok);font-weight:600}.slam-no{color:var(--slam-no);font-weight:600}
+.sim-page .slam-range{margin:.7rem 0 1rem;color:var(--sim-text)}
+.slam-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.slam-table caption{padding:.9rem 0 .35rem;text-align:start;font-weight:600;color:var(--sim-gold)}
+.slam-table :is(th,td){padding:.45rem .3rem;border-top:1px solid var(--sim-line-soft);text-align:end;vertical-align:baseline;color:var(--sim-text)}
+.slam-table :is(th,td):first-child{padding-inline-start:0;text-align:start}
+.slam-table thead th{border-top:0;font-size:.8rem;font-weight:400;color:var(--sim-muted)}
+.slam-table tbody th{font-weight:500}
+.slam-table .is-current{background:color-mix(in srgb,var(--sim-gold) 10%,transparent)}
+.slam-table small{display:block;color:var(--sim-muted)}
+.slam-crit-head{margin:0;font-size:1.05rem;color:var(--sim-text)}
+.slam-crit-head strong{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.sim-page #critique h3{margin:1.4rem 0 .5rem;font-family:inherit;font-size:1.05rem;font-weight:600;letter-spacing:0;color:var(--sim-gold)}
+.slam-dot{display:inline-block;width:.75rem;height:.75rem;margin-inline-end:.45rem;border-radius:50%;background:var(--dot)}
+.sim-main,.sim-results{min-width:0}
+@media(max-width:480px){.slam-table{font-size:.82rem}.slam-hit.is-main strong{font-size:1.8rem}}
+.slam-table td{white-space:nowrap}
+.sim-page .slam-table{table-layout:auto}.slam-table thead th{overflow-wrap:normal;word-break:normal;hyphens:none}.sim-page .slam-table :is(th,td){width:auto}

@@ -299,3 +299,25 @@ html.sim-dragging .sim-slot:not(.is-target,.is-lifted,.sim-copy){opacity:.5}
  .sim-ghost>.sim-copy,.sim-ghost.is-up>.sim-copy{transition:none;transform:none}
  .sim-page .sim-drop-out{transition:none}
 }
+
+/* Calcul déroulé */
+.sim-steps{margin:.8rem 0 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.sim-steps li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(6.5rem,auto);align-items:baseline;gap:.2rem 1rem;padding:.6rem 0;border-top:1px solid var(--sim-line-soft)}
+.sim-step-text{display:flex;flex-direction:column;min-width:0}
+.sim-step-text strong{font-weight:600;color:var(--sim-text)}
+.sim-step-text span{font-size:.84rem;color:var(--sim-muted)}
+.sim-step-factor{color:var(--sim-gold);white-space:nowrap}
+.sim-step-value{text-align:end;font-weight:600;color:var(--sim-text);white-space:nowrap}
+.sim-steps li:last-child .sim-step-value{font-size:1.2rem}
+.sim-calc h3{margin:1.1rem 0 .25rem;font-family:inherit;font-size:1rem;font-weight:600;letter-spacing:0;color:var(--sim-gold)}
+.sim-page .sim-formula{margin:0;color:var(--sim-text);font-variant-numeric:tabular-nums}
+.sim-page .sim-calc h3~.small{margin:.2rem 0 0}
+@media(max-width:520px){.sim-steps li{grid-template-columns:minmax(0,1fr) auto}.sim-step-text{grid-column:1/-1}.sim-step-value{grid-column:2}}
+.sim-page .sim-roles,.sim-page .sim-roles ul{margin:0;padding:0;list-style:none}
+.sim-roles>li{padding:.6rem 0;border-top:1px solid var(--sim-line-soft)}
+.sim-roles strong{font-weight:600;color:var(--sim-text)}
+.sim-roles ul li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem 1rem;font-size:.88rem;color:var(--sim-muted)}
+.sim-role-on{color:var(--sim-gold)}
+#calcul{scroll-margin-top:5.5rem}
+.sim-to-calc{display:inline-block;padding:.6rem 0;color:var(--sim-gold)}
+#sim-h-calc:focus{outline:none}
