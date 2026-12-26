@@ -33,7 +33,7 @@ test('la carte échappe les textes et affiche coût, rang et effets',()=>{
  assert(!h.includes('<b>x'));assert.match(h,/rang 3\/10/);assert.equal((h.match(/class="on"/g)||[]).length,3);
 });
 test('tous les identifiants utilisés par l’Atelier existent dans la page',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v52.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v53.js'),'utf8');
  for(const [,id] of js.matchAll(/(?:\$|on)\('(build-[\w-]+)'/g))assert(page.includes('id="'+id+'"'),id);
 });
 test('chaque mod a une illustration et une rareté connues',()=>{
@@ -41,7 +41,7 @@ test('chaque mod a une illustration et une rareté connues',()=>{
  for(const m of D.mods){const a=w.CODEX_MOD_ART[m.id];assert(a?.[0],m.en);assert('curl'.includes(a[1]),m.en)}
 });
 const Lw={};vm.runInNewContext(fs.readFileSync(path.join(dist,'companions-v51.js'),'utf8'),{window:Lw});
-const C2=Lw.CODEX_COMPANIONS,RB=require('../dist/riven-build-v52.js'),L=require('../dist/build-loadout-v52.js')(E,RB),all={equipment:[...D.equipment,...C2.equipment],mods:[...D.mods,...C2.mods],arcanes:D.arcanes};
+const C2=Lw.CODEX_COMPANIONS,RB=require('../dist/riven-build-v52.js'),AB=require('../dist/build-abilities-v53.js'),L=require('../dist/build-loadout-v53.js')(E,RB,AB),all={equipment:[...D.equipment,...C2.equipment],mods:[...D.mods,...C2.mods],arcanes:D.arcanes};
 const comp=en=>{const e=C2.equipment.find(x=>x.en===en);assert(e,en);return e},cmod=en=>{const m=C2.mods.find(x=>x.en===en);assert(m,en);return m};
 test('compagnons : données complètes, 10 emplacements, identifiants uniques',()=>{
  assert.equal(new Set(all.equipment.map(e=>e.id)).size,all.equipment.length);assert.equal(new Set(all.mods.map(m=>m.id)).size,all.mods.length);
@@ -116,6 +116,39 @@ test('Riven libre : sauvegarde compacte, relue et remise dans les bornes ; ancie
 test('page : l’éditeur de Riven est branché et ses scripts chargés avant l’Atelier',()=>{
  const page=fs.readFileSync(path.join(dist,'build.html'),'utf8');
  for(const id of ['build-riven','build-riven-open','build-riven-lines','build-riven-preview','build-riven-layout','build-riven-rank'])assert(page.includes('id="'+id+'"'),id);
- assert(page.indexOf('riven-calcul-v25.js')<page.indexOf('riven-build-v52.js')&&page.indexOf('riven-build-v52.js')<page.indexOf('build-loadout-v52.js'));
+ assert(page.indexOf('riven-calcul-v25.js')<page.indexOf('riven-build-v52.js')&&page.indexOf('riven-build-v52.js')<page.indexOf('build-loadout-v53.js'));
  assert(!page.includes('build-riven-effect'));
+});
+
+const Aw={};vm.runInNewContext(fs.readFileSync(path.join(dist,'abilities-v53.js'),'utf8'),{window:Aw});const AD=Aw.CODEX_ABILITIES,allA={...all,abilities:AD};
+test('pouvoirs : chaque Warframe a ses pouvoirs en français, dans l’ordre du jeu',()=>{
+ const frames=D.equipment.filter(e=>e.type==='Warframe'),none=frames.filter(e=>!AB.forFrame(AD,e).length).map(e=>e.en);
+ assert.deepEqual([...none],['Brysko']);
+ assert.deepEqual([...AB.forFrame(AD,eq('Ember')).map(x=>x.ability.n)],['Boule de Feu','Immolation','Souffle de Feu','Inferno']);
+ assert.equal(AB.forFrame(AD,eq('Ember Prime')).map(x=>x.key).join(),AB.forFrame(AD,eq('Ember')).map(x=>x.key).join());
+ for(const a of Object.values(AD.abilities)){assert(a.n&&typeof a.c==='number',a.n);for(const k of ['s','t','r'])for(const l of a[k]||[]){assert(l[1].every(Number.isFinite),a.n);assert(!/[<{|]/.test(l[3]),a.n+' '+l[3])}}
+});
+test('pouvoirs : valeurs recalculées avec la puissance, la durée, la portée et l’efficacité',()=>{
+ const v=AB.view(AD.abilities.FireBall,{strength:230,duration:50,range:145,efficiency:130}),g=Object.fromEntries(v.groups.map(x=>[x.stat,x]));
+ assert.deepEqual(g.strength.lines[0],{base:'800',value:'1\u202f840',label:'dégâts de Feu à l\'impact'});assert.equal(g.duration.lines[0].value,'0,75\u00a0s');assert.equal(g.range.lines[0].value,'4,35\u00a0m');assert.equal(g.duration.dir,-1);
+ assert.deepEqual(v.cost,{base:25,value:17.5,dir:1});assert.equal(AB.cost(100,175),25);assert.equal(AB.cost(100,300),25);assert.equal(AB.cost(100,40),160);
+ const same=AB.view(AD.abilities.RhinoRoar,{strength:100,duration:100,range:100,efficiency:100});assert.equal(same.cost.dir,0);assert.equal(same.groups[0].lines[0].value,'50\u00a0%');
+});
+test('Helminth : un seul pouvoir remplacé, jamais par un pouvoir de la même Warframe',()=>{
+ const ember=eq('Ember'),rhino=eq('Rhino Prime'),opts=AB.options(AD,ember);
+ assert(opts.some(o=>o.id==='RhinoRoar')&&opts.some(o=>o.en==='Helminth'));assert(opts.every(o=>o.ability.h&&o.ability.f!=='Ember'));
+ assert(!AB.options(AD,rhino).some(o=>o.id==='RhinoRoar'));
+ const shown=AB.forFrame(AD,ember,{slot:2,key:'RhinoRoar'});assert.deepEqual([...shown.map(x=>x.ability.n)],['Boule de Feu','Immolation','Rugissement','Inferno']);assert.equal(shown[2].replaced.n,'Souffle de Feu');
+ assert.equal(AB.clean(AD,rhino,{slot:0,key:'RhinoRoar'}),null);assert.equal(AB.clean(AD,ember,{slot:7,key:'RhinoRoar'}),null);assert.equal(AB.clean(AD,ember,{slot:1,key:'FireBall'}),null);assert.equal(AB.clean(AD,ember,{slot:1,key:'__proto__'}),null);
+});
+test('Helminth : gardé dans la sauvegarde, retiré s’il n’est plus valable',()=>{
+ const f=L.blank(eq('Ember'));f.helminth={slot:2,key:'RhinoRoar'};assert(L.touched(f));
+ const saved=JSON.parse(JSON.stringify(L.pack({Warframe:f})));assert.deepEqual(saved.Warframe.p,[2,'RhinoRoar']);
+ assert.deepEqual(L.unpack(saved,allA).loadout.Warframe.helminth,{slot:2,key:'RhinoRoar'});
+ saved.Warframe.p=[2,'FireBall'];const r=L.unpack(saved,allA);assert.equal(r.loadout.Warframe.helminth,null);assert.equal(r.dropped,1);
+ assert.equal(L.unpack(JSON.parse(JSON.stringify(L.pack({Warframe:L.blank(eq('Ember'))}))),allA).loadout.Warframe.helminth,null);
+});
+test('page : la section Pouvoirs et ses scripts sont branchés',()=>{
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v53.js'),'utf8');
+ assert(page.includes('id="build-abilities"'));assert(page.includes('id="build-side-abilities"'));assert(Object.values(AD.abilities).every(x=>/^[\w.-]+\.png$/.test(x.i)));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v53.js'));assert(js.includes("'abilities-v53.js'"));
 });
