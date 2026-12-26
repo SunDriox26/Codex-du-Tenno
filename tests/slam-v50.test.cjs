@@ -1,0 +1,81 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+global.window={};
+require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
+const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v50.js');
+const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
+const near=(x,v,eps=1e-6)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
+const weapon=en=>D.equipment.find(x=>x.en===en&&x.type==='Arme de mêlée');
+const slot=en=>{const mod=D.mods.find(m=>m.en===en);assert(mod,en);return {mod,rank:mod.max,stacks:E.maxStacks(mod)}};
+const hate=weapon('Hate'),thrax=E.ENEMIES[0];
+const sheet=(over={})=>({
+ attack:S.heavySlam(hate.id,W,M),weaponClass:hate.class,comboMax:12,comboStep:20,combo:1,
+ slots:[...['Galvanized Steel','Primed Pressure Point','Blood Rush','Seismic Wave'].map(slot),{riven:[{stat:'damage',value:160}]},...['Focus Energy','North Wind','Primed Fever Strike'].map(slot)],
+ shards:{violetTau:3,energyOver500:true},strength:349,helminth:'xata',family:'Revenant',
+ bonus:{crescendo:true,tenacious:true,hatred:true,anguish:true},crescendoKills:37,
+ evo:{chance:10,multiplier:0},enemy:{...thrax,level:9999,steelPath:true},auras:0,factor:1.083,...over
+});
+
+test('retrouve le tableur de slam de Nony, au dégât près',()=>{
+ const r=S.simulate(sheet());
+ near(r.crit.chance,304);near(r.crit.multiplier,12.325);assert.equal(r.combo.effective,12);
+ near(r.damageMultiplier,2240585,1e-6);
+ near(r.center.min.damage,78364465,1e-6);near(r.center.mean.damage,79379450,1e-6);near(r.center.max.damage,103739092,1e-6);
+ near(r.ehp,112202539.52,1e-6);assert.equal(r.sure,false);
+ [[1,67777081],[2,50051016],[3,40338526]].forEach(([auras,ehp])=>near(S.simulate(sheet({auras})).ehp,ehp,3e-5));
+ assert.equal(S.simulate(sheet({auras:1})).sure,true);
+});
+test('dégât au bord : 70 % du centre ; portée du slam',()=>{
+ const r=S.simulate(sheet({auras:1}));near(r.edge.min.damage,r.center.min.damage*.7);assert.deepEqual(r.radius,{base:9,high:13.5});
+ assert.equal(r.sureEdge,false);assert.equal(r.edge.min.hits,2);
+ const level=S.maxLevel(sheet({auras:1}),true);assert(level>1&&level<9999);
+ assert.equal(S.simulate(sheet({auras:1,enemy:{...thrax,level,steelPath:true}})).sureEdge,true);
+ assert.equal(S.simulate(sheet({auras:1,enemy:{...thrax,level:level+1,steelPath:true}})).sureEdge,false);
+});
+test('bonus cochés : chacun agit à sa place',()=>{
+ const b=sheet().bonus,r0=S.simulate(sheet()),w=x=>S.simulate(sheet({bonus:{...b,...x}}));
+ near(w({avenger:true}).crit.chance,349);near(w({tenacious:false}).crit.multiplier,11.125);
+ const cr=w({crepuscular:true});near(cr.crit.multiplier,15.325);assert.equal(cr.strength,379);
+ near(w({fury:true}).multipliers.damage,r0.multipliers.damage+1.8);
+ near(w({exposure:true,crescendo:false}).multipliers.elements,4.15+2.4);
+ near(w({anguish:false}).multipliers.slam,4.5);
+ near(w({magus:true}).crit.multiplier,12.325); // Hate est une faux : sans effet
+ near(S.simulate(sheet({weaponClass:'Hammer',bonus:{...b,magus:true}})).crit.multiplier,12.325+7.5);
+ near(w({phoenix:true}).body,r0.body); // le slam de Hate est en Explosion : rien de physique
+ near(w({dynaChance:true}).crit.chance,304); // il faut Voruna
+ const v=S.simulate(sheet({family:'Voruna',strength:200,bonus:{...b,dynaChance:true,dynaDamage:true}}));near(v.crit.chance,404);near(v.crit.multiplier,16.325);
+});
+test('Warframe et Helminth : valeurs, puissance et exclusions',()=>{
+ const x=o=>S.simulate(sheet({strength:200,...o}));
+ near(x({helminth:'roar'}).multipliers.faction,1.6);near(x({helminth:null,family:'Rhino',ownActive:true}).multipliers.faction,2);
+ near(x({helminth:'eclipse'}).multipliers.final,1.6);near(x({helminth:'nourish'}).multipliers.elements,4.15+.9);
+ near(x({helminth:'wrathful'}).crit.chance,504);near(x({family:'Kullervo',ownActive:true,helminth:null}).crit.chance,704);
+ near(x({helminth:'xata'}).multipliers.extra,1+.52*1.5);
+ assert.equal(x({family:'Rhino',ownActive:true,helminth:'xata'}).multipliers.faction,1);
+ assert(!S.helminthPowers('Rhino').includes('roar'));assert(!S.helminthPowers('Ash').includes('dynar'));
+ // Revers Toxique : le bonus de faction compte deux fois sur le coup supplémentaire.
+ near(x({family:'Saryn',ownActive:true,helminth:'roar'}).multipliers.extra,1+1.2*1.6);
+});
+test('sans bonus, le moteur de slam donne le même dégât que le simulateur de mêlée, pour toutes les armes',()=>{
+ const slots=['Galvanized Steel','Primed Pressure Point','Seismic Wave','Primed Fever Strike','North Wind'].map(slot);let n=0;
+ for(const w of D.equipment.filter(x=>x.type==='Arme de mêlée')){
+  const attack=S.heavySlam(w.id,W,M);if(!attack)continue;n++;
+  const enemy={...thrax,level:200,steelPath:true},c={comboMax:E.comboMax(w),comboStep:E.comboStep(w),combo:5,slots,attack,enemy};
+  const s=S.simulate({...c,weaponClass:w.class,bonus:{hatred:true}}),e=E.simulate({...c,nira:1});
+  near(s.center.mean.health,e.vsEnemy.average);near(s.crit.chance,e.crit.chance);assert.equal(s.center.mean.hits,e.hits);
+ }
+ assert(n>200);
+});
+test('comparaison des mods critiques, Riven et Incarnon',()=>{
+ const mods=S.usefulMods(D.mods,hate),list=S.compareCrit(sheet(),2,mods);
+ assert(list.length>3);assert.equal(list.filter(x=>x.current).length,1);
+ assert(list.every((x,i)=>!i||x.result.center.min.damage<=list[i-1].result.center.min.damage));
+ assert(!list.some(x=>x.mod.en==='True Steel'),'doublon d’Acier Galvanisé');
+ assert(!S.RIVEN_STATS.includes('range')&&!S.RIVEN_STATS.includes('speed'));
+ for(const en of Object.keys(S.INCARNON))if(en!=='Mk1-Bo')assert(weapon(en),en);
+});
+test('la page charge ses fichiers et possède les éléments utilisés',()=>{
+ const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v50.js'),'utf8');
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v50.js','slam-v50.js','slam-v50.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
+ assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
+});
