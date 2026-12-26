@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v51.js');
+const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v52.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-6)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const weapon=en=>D.equipment.find(x=>x.en===en&&x.type==='Arme de mêlée');
@@ -65,6 +65,23 @@ test('sans bonus, le moteur de slam donne le même dégât que le simulateur de 
  }
  assert(n>200);
 });
+test('mods d’augmentation : noms du jeu, valeurs et place dans le calcul',()=>{
+ for(const [en,a] of Object.entries(S.AUGMENTS)){const m=D.mods.find(m=>m.en===en);assert(m,en);assert.equal(m.name,a.label);assert.equal(m.compat,a.frame)}
+ const base=(family,augments,o={})=>S.simulate(sheet({family,strength:200,helminth:null,augments,...o})),off=base('Ash',{});
+ near(base('Ash',{'Smoke Shadow':1}).crit.chance,off.crit.chance+40*1.5);
+ near(base('Ember',{'Fireball Frenzy':1}).multipliers.elements,off.multipliers.elements+2);
+ near(base('Excalibur',{'Furious Javelin':3}).body,off.body*1.9);
+ near(base('Titania',{'Beguiling Lantern':1}).body,off.body*3);
+ near(base('Inaros',{'Undying Rampage':99}).multipliers.damage,off.multipliers.damage+8);
+ near(base('Jade',{'Blazing Glory':50}).multipliers.elements,off.multipliers.elements+2.5);
+ near(base('Hydroid',{'Rousing Plunder':1}).multipliers.elements,off.multipliers.elements+5);
+ near(base('Ivara',{'Empowered Quiver':1}).crit.multiplier,off.crit.multiplier+off.crit.baseMultiplier*2);
+ assert.equal(base('Equinox',{'Peaceful Provocation':1}).strength,230);
+ near(base('Trinity',{'Abating Link':1},{strength:100,auras:1}).enemy.armor,2700*.22);assert.equal(base('Mag',{'Fracturing Crush':1}).enemy.armor,0);
+ near(base('Rhino',{'Smoke Shadow':1}).body,off.body); // augmentation d'une autre Warframe : ignorée
+ near(base('Frost',{'Biting Frost':1}).crit.chance,off.crit.chance); // les Thrax ont de la Garde renforcée
+ near(base('Frost',{'Biting Frost':1},{enemy:{...thrax,overguard:0,level:9999}}).crit.chance,off.crit.chance+80);
+});
 test('comparaison des mods critiques, Riven et Incarnon',()=>{
  const mods=S.usefulMods(D.mods,hate),list=S.compareCrit(sheet(),2,mods);
  assert(list.length>3);assert.equal(list.filter(x=>x.current).length,1);
@@ -75,8 +92,8 @@ test('comparaison des mods critiques, Riven et Incarnon',()=>{
  for(const en of Object.keys(S.INCARNON))if(en!=='Mk1-Bo')assert(weapon(en),en);
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
- const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v51.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v51.js','slam-v51.js','slam-v50.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v52.js'),'utf8');
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v52.js','slam-v52.js','slam-v51.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
 });
