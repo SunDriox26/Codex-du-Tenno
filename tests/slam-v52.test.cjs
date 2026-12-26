@@ -11,7 +11,7 @@ const sheet=(over={})=>({
  attack:S.heavySlam(hate.id,W,M),weaponClass:hate.class,comboMax:12,comboStep:20,combo:1,
  slots:[...['Galvanized Steel','Primed Pressure Point','Blood Rush','Seismic Wave'].map(slot),{riven:[{stat:'damage',value:160}]},...['Focus Energy','North Wind','Primed Fever Strike'].map(slot)],
  shards:{violetTau:3,energyOver500:true},strength:349,helminth:'xata',family:'Revenant',
- bonus:{crescendo:true,tenacious:true,hatred:true,anguish:true},crescendoKills:37,
+ bonus:{crescendo:true,tenacious:true,hatred:true,anguish:true},
  evo:{chance:10,multiplier:0},enemy:{...thrax,level:9999,steelPath:true},auras:0,factor:1.083,...over
 });
 
@@ -36,6 +36,7 @@ test('bonus cochés : chacun agit à sa place',()=>{
  near(w({avenger:true}).crit.chance,349);near(w({tenacious:false}).crit.multiplier,11.125);
  const cr=w({crepuscular:true});near(cr.crit.multiplier,15.325);assert.equal(cr.strength,379);
  near(w({fury:true}).multipliers.damage,r0.multipliers.damage+1.8);
+ assert.equal(S.simulate(sheet({combo:5,bonus:{...b,crescendo:false}})).combo.effective,5);assert.equal(S.simulate(sheet({combo:5})).combo.effective,12);
  near(w({exposure:true,crescendo:false}).multipliers.elements,4.15+2.4);
  near(w({anguish:false}).multipliers.slam,4.5);
  near(w({magus:true}).crit.multiplier,12.325); // Hate est une faux : sans effet

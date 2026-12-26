@@ -7,7 +7,7 @@
  if(node)module.exports=api;else root.CodexSlamEngine=api;
 })(typeof window==='object'?window:globalThis,function(E){
 'use strict';
-const EDGE=0.7,HIGH_DROP=1.5,AURA=18,THRAX_FACTOR=1.083,CRESCENDO=6;
+const EDGE=0.7,HIGH_DROP=1.5,AURA=18,THRAX_FACTOR=1.083;
 
 /* Pouvoirs qui changent le dégât du slam. v : valeur au rang max à 100 % de puissance ; h : valeur par Helminth (null = non transférable).
    k : damage (additif aux mods), final (multiplicateur à part), faction (additif aux mods de faction), element, extraHit,
@@ -35,7 +35,7 @@ const BONUSES={
  phoenix:{label:'Phoenix Talons',where:'École Madurai',text:'+30 % de dégâts physiques',fx:[{k:'physical',v:30}]},
  dynaChance:{label:'Dyna’ : chance critique',where:'Voruna, Furtivité de Dynar',text:'+100 points de chance critique',power:'dynar'},
  dynaDamage:{label:'Dyna’ : dégâts critiques',where:'Voruna, Furtivité de Dynar',text:'+2 au multiplicateur critique final, × puissance',power:'dynar'},
- crescendo:{label:'Crescendo de Mêlée',en:'Melee Crescendo',where:'Arcane de mêlée',text:'+6 de combo initial par élimination en coup de grâce',group:'melee'},
+ crescendo:{label:'Crescendo de Mêlée',en:'Melee Crescendo',where:'Arcane de mêlée',text:'combo gardé au maximum',group:'melee'},
  fury:{label:'Arcane Furie',en:'Arcane Fury',where:'Arcane de Warframe',text:'+180 % de dégâts de mêlée, additif aux mods',group:'warframe',fx:[{k:'damage',v:180}]},
  exposure:{label:'Exposition de Mêlée',en:'Melee Exposure',where:'Arcane de mêlée',text:'+240 % Corrosif, au maximum de cumuls',group:'melee',fx:[{k:'element',t:'corrosive',v:240}]},
  tenacious:{label:'Lien Tenace',en:'Tenacious Bond',where:'Mod de compagnon',text:'+1,2 au multiplicateur critique final, si le compagnon a au moins 50 % de chance critique',fx:[{k:'flatDamage',v:1.2}]},
@@ -136,7 +136,7 @@ function effects(input){
 
 /**
  * input : {attack (frappe au sol lourde), weaponClass, slots, combo, comboMax, comboStep, statusCount, shards,
- *  family, ownActive, helminth, strength (%), bonus:{id:true}, crescendoKills,
+ *  family, ownActive, helminth, strength (%), bonus:{id:true},
  *  augments:{nom anglais:cumuls},
  *  evo:{chance,multiplier}, evoBase (dégâts), form (forme Incarnon active), enemy, auras (0 à 4), factor}
  */
@@ -147,10 +147,10 @@ function simulate(input={}){
  const t=E.aggregate(input.slots,{heavy:true,nira}),shards=E.shardCritDamage(input.shards);
  const enemy=E.enemyStats({...input.enemy,armorStrip:AURA*Math.round(num(input.auras,0,4,0))+sum('armor')});
 
- // Combo : le combo initial (mods et Crescendo) fixe un plancher.
+ // Combo : le combo initial des mods fixe un plancher ; Crescendo de Mêlée est compté au maximum.
  const cMax=num(input.comboMax,1,13,12),cStep=num(input.comboStep,1,100,20);
- const initial=Math.max(0,t.initialCombo)+(on.crescendo?CRESCENDO*Math.round(num(input.crescendoKills,0,1000,0)):0);
- const combo=Math.max(Math.round(num(input.combo,1,cMax,1)),E.comboTier(initial,cMax,cStep));
+ const initial=Math.max(0,t.initialCombo);
+ const combo=on.crescendo?cMax:Math.max(Math.round(num(input.combo,1,cMax,1)),E.comboTier(initial,cMax,cStep));
 
  // Dégâts de base, puis éléments (en % de la base).
  const types={...a.damage},main=Object.keys(types).sort((x,y)=>types[y]-types[x])[0],evoBase=num(input.evoBase,0,1000,0);
@@ -238,5 +238,5 @@ const usefulMods=(mods,weapon)=>mods.filter(m=>E.compatible(m,weapon)&&E.modLine
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.
 const RIVEN_STATS=Object.keys(E.RIVEN_STATS).filter(k=>!['range','speed','status'].includes(k));
 
-return {simulate,effects,maxLevel,compareCrit,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR,CRESCENDO};
+return {simulate,effects,maxLevel,compareCrit,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR};
 });

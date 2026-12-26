@@ -21,9 +21,6 @@
 <div class="slam-slots" id="slam-slots"></div>
 <p class="small sim-warn" role="status" id="slam-mod-note"></p>
 <fieldset id="slam-riven" hidden><legend>Lignes du Riven</legend><div class="slam-riven" id="slam-riven-lines"></div><p class="small">Mets une valeur négative pour le malus. Portée et vitesse d’attaque sont retirées : elles ne changent pas un slam.</p></fieldset>
-<div class="crit-fields sim-gap">
-<label>Multiplicateur de combo<select id="slam-combo"></select></label>
-</div>
 </section>
 <section class="section-data sim-panel" aria-labelledby="slam-h-wf">
 <h2 id="slam-h-wf">Warframe et Helminth</h2>
@@ -44,10 +41,11 @@
 <label class="sim-check"><input type="checkbox" id="slam-energy"><span>Plus de 500 d’énergie max : bonus doublé</span></label>
 <p class="small" id="slam-shard-note" role="status"></p>
 </fieldset>
-<fieldset><legend>Arcanes, compagnon et autres bonus</legend>
+<fieldset><legend>Arcanes, compagnon, combo et autres bonus</legend>
 <p class="small">Un arcane de mêlée et deux arcanes de Warframe au maximum : en cocher un de plus décoche le plus ancien.</p>
 <div class="slam-bonus" id="slam-bonus"></div>
-<label id="slam-crescendo-row" class="slam-inline" hidden>Éliminations en coup de grâce (Crescendo)<input type="number" id="slam-crescendo" min="0" max="1000" step="1"></label>
+<label class="slam-inline">Multiplicateur de combo<select id="slam-combo"></select></label>
+<p class="small">Crescendo de Mêlée met le combo au maximum. Choisir un multiplicateur plus bas le désactive.</p>
 </fieldset>
 </section>
 <section class="section-data sim-panel" aria-labelledby="slam-h-cible">
