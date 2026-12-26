@@ -1,13 +1,13 @@
 /* Simulateur de slam (frappe au sol lourde) : moteur pur, sans DOM. S'appuie sur CodexSimEngine pour lire les mods,
    les fragments et l'échelle des ennemis. Valeurs des effets : wiki.warframe.com, relevées le 26/12/2026.
-   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v51.test.cjs). */
+   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v52.test.cjs). */
 (function(root,factory){
  const node=typeof module==='object'&&module.exports;
  const api=factory(node?require('./simulateur-engine-v50.js'):root.CodexSimEngine);
  if(node)module.exports=api;else root.CodexSlamEngine=api;
 })(typeof window==='object'?window:globalThis,function(E){
 'use strict';
-const EDGE=0.7,HIGH_DROP=1.5,AURA=18,THRAX_FACTOR=1.083,CRESCENDO=6;
+const EDGE=0.7,HIGH_DROP=1.5,AURA=18,THRAX_FACTOR=1.083;
 
 /* Pouvoirs qui changent le dégât du slam. v : valeur au rang max à 100 % de puissance ; h : valeur par Helminth (null = non transférable).
    k : damage (additif aux mods), final (multiplicateur à part), faction (additif aux mods de faction), element, extraHit,
@@ -35,7 +35,7 @@ const BONUSES={
  phoenix:{label:'Phoenix Talons',where:'École Madurai',text:'+30 % de dégâts physiques',fx:[{k:'physical',v:30}]},
  dynaChance:{label:'Dyna’ : chance critique',where:'Voruna, Furtivité de Dynar',text:'+100 points de chance critique',power:'dynar'},
  dynaDamage:{label:'Dyna’ : dégâts critiques',where:'Voruna, Furtivité de Dynar',text:'+2 au multiplicateur critique final, × puissance',power:'dynar'},
- crescendo:{label:'Crescendo de Mêlée',en:'Melee Crescendo',where:'Arcane de mêlée',text:'+6 de combo initial par élimination en coup de grâce',group:'melee'},
+ crescendo:{label:'Crescendo de Mêlée',en:'Melee Crescendo',where:'Arcane de mêlée',text:'combo gardé au maximum',group:'melee'},
  fury:{label:'Arcane Furie',en:'Arcane Fury',where:'Arcane de Warframe',text:'+180 % de dégâts de mêlée, additif aux mods',group:'warframe',fx:[{k:'damage',v:180}]},
  exposure:{label:'Exposition de Mêlée',en:'Melee Exposure',where:'Arcane de mêlée',text:'+240 % Corrosif, au maximum de cumuls',group:'melee',fx:[{k:'element',t:'corrosive',v:240}]},
  tenacious:{label:'Lien Tenace',en:'Tenacious Bond',where:'Mod de compagnon',text:'+1,2 au multiplicateur critique final, si le compagnon a au moins 50 % de chance critique',fx:[{k:'flatDamage',v:1.2}]},
@@ -46,6 +46,53 @@ const BONUSES={
  magus:{label:'Magus Aggress',where:'Arcane d’Opérateur',text:'+300 % de dégâts critiques, armes lourdes et marteaux seulement',classes:['Heavy Blade','Hammer'],fx:[{k:'critDamage',v:300}]}
 };
 const GROUP_MAX={melee:1,warframe:2};
+
+/* Mods d'augmentation qui changent le slam, par Warframe. Textes du jeu, cumul relevé sur le wiki le 26/12/2026.
+   Mêmes effets que POWERS, plus : armor (points de retrait d'armure, additif aux Projections Corrosives), melee et vuln
+   (multiplicateurs à part), strength (points de puissance). count : [question, maximum, valeur proposée] ; cap : plafond de l'effet. */
+const imbue=(frame,label,t,power)=>({frame,label,when:power+' maintenu à l’incantation',fx:[{k:'element',t,v:100}]});
+const AUGMENTS={
+ 'Smoke Shadow':{frame:'Ash',label:'Ombre de Fumée',when:'invisible grâce à Écran de Fumée',fx:[{k:'critChance',v:150,fixed:true}]},
+ 'Seeking Shuriken':{frame:'Ash',label:'Shuriken Chercheur',when:'cible touchée par Shuriken',fx:[{k:'armor',v:70}]},
+ 'Elusive Retribution':{frame:'Baruuk',label:'Rétribution Insaisissable',when:'attaques esquivées avec Esquive',count:['Cumuls',6,6],fx:[{k:'critDamage',v:5}]},
+ 'Fireball Frenzy':imbue('Ember','Feu Frénétique','heat','Boule de Feu'),
+ 'Peaceful Provocation':{frame:'Equinox',label:'Provocation Pacifique',when:'Provocation actif, bonus au maximum (plafond de 30 %)',fx:[{k:'strength',v:15,cap:30}]},
+ 'Furious Javelin':{frame:'Excalibur',label:'Javelot Furieux',when:'après Javelot Radial',count:['Ennemis touchés',50,1],fx:[{k:'melee',v:15}]},
+ 'Freeze Force':imbue('Frost','Force de Gel','cold','Gel'),
+ 'Biting Frost':{frame:'Frost',label:'Froid Mordant',when:'cible gelée ; sans effet tant qu’elle a de la Garde renforcée, donc sur les Thrax',noOverguard:true,fx:[{k:'critChance',v:200,fixed:true},{k:'critDamage',v:100,fixed:true}]},
+ 'Thermal Transfer':{frame:'Gauss',label:'Transfert Thermique',when:'Fracture Thermique : 1 pour le Feu ou la Glace, 2 pour les deux, réunis en Explosion',count:['Éléments actifs',2,2],fx:[{k:'element',t:['heat','blast'],v:75}]},
+ 'Rousing Plunder':{frame:'Hydroid',label:'Flibuste Passionnée',when:'Flibuste à son plafond, relevé de 100 points par l’augmentation',fx:[{k:'element',t:'corrosive',v:200,plus:100}]},
+ 'Undying Rampage':{frame:'Inaros',label:'Ravage Immortel',when:'2 % de santé max sacrifiés par élimination en mêlée',count:['Éliminations',40,40],fx:[{k:'damage',v:20,fixed:true}]},
+ 'Empowered Quiver':{frame:'Ivara',label:'Carquois Surchargé',when:'sur la Flèche Câblée',fx:[{k:'critDamage',v:100}]},
+ 'Blazing Glory':{frame:'Jade',label:'Gloire Flamboyante',when:'25 s après Gloire Céleste, plafond de 250 %',count:['Éliminations sous Gloire',50,10],fx:[{k:'element',t:'heat',v:10,cap:250}]},
+ 'Valence Formation':{frame:'Lavos',label:'Formation de Valence',when:'pouvoir imprégné d’un élément ; compté en Feu',fx:[{k:'element',t:'heat',v:200,fixed:true}]},
+ 'Rift Torrent':{frame:'Limbo',label:'Torrent Dimensionnel',when:'Limbo dans la Faille',count:['Ennemis sous Déferlement',50,1],fx:[{k:'damage',v:30}]},
+ 'Fracturing Crush':{frame:'Mag',label:'Écrasement Fracturant',when:'cible touchée par Écrasement',fx:[{k:'armor',v:75}]},
+ 'Smite Infusion':imbue('Oberon','Infusion de Châtiment','radiation','Châtiment'),
+ 'Temporal Erosion':{frame:'Protea',label:'Érosion Temporelle',when:'pendant Ancre Temporelle',count:['Frappes',10,1],fx:[{k:'armor',v:10}]},
+ 'Wrecking Wall':{frame:'Qorvex',label:'Mur Démolisseur',when:'cible écrasée par les deux murs',fx:[{k:'armor',v:50}]},
+ 'Venom Dose':imbue('Saryn','Dose de Venin','corrosive','Spores'),
+ 'Shadow Haze':{frame:'Sevagoth',label:'Ombre Fantôme',when:'cible sous Moisson Mortelle ; le wiki l’exclut des attaques de zone, à confirmer sur un slam',fx:[{k:'flatChance',v:50}]},
+ 'Tharros Lethality':{frame:'Styanax',label:'Létalité de Tharros',when:'cible touchée par Frappe de Tharros',fx:[{k:'critDamage',v:100}]},
+ 'Beguiling Lantern':{frame:'Titania',label:'Lanterne Séduisante',when:'cible attirée par Lanterne',fx:[{k:'vuln',v:100}]},
+ 'Abating Link':{frame:'Trinity',label:'Lien Dégradant',when:'cible reliée par Lien',fx:[{k:'armor',v:60}]},
+ 'Shock Trooper':imbue('Volt','Unité de Choc','electricity','Choc'),
+ 'Prey of Dynar':{frame:'Voruna',label:'Proie de Dynar',when:'cible marquée par Furtivité de Dynar',fx:[{k:'vuln',v:50}]}
+};
+// Augmentations qui parlent de dégâts ou de puissance mais ne changent pas ce calcul.
+const AUGMENT_NOTES={
+ Excalibur:'Repos du Guerrier (Umbra) : ses +15 % de puissance sont déjà dans ta puissance finale.',
+ Nezha:'Glissade Contrôlée : ses +15 % de puissance sont déjà dans ta puissance finale.',
+ Zephyr:'Planeur Ancré : ses +15 % de puissance sont déjà dans ta puissance finale.',
+ Valkyr:'Enragée ne renforce que les griffes d’Hystérie, pas ton arme de mêlée.',
+ Wukong:'Rage Primale ne renforce que le Bâton de Fer, pas ton arme de mêlée.'
+};
+const augmentsOf=frame=>Object.keys(AUGMENTS).filter(id=>AUGMENTS[id].frame===frame);
+/** Effets d'une augmentation, puissance (en %) et cumuls compris. */
+function augmentFx(id,strength,count){
+ const a=AUGMENTS[id],n=a.count?Math.round(num(count,1,a.count[1],a.count[2])):1;
+ return a.fx.map(f=>({k:f.k,t:Array.isArray(f.t)?f.t[n-1]:f.t,v:Math.min(f.cap??Infinity,f.v*n*(f.fixed?1:strength/100)+(f.plus||0)),source:a.label}));
+}
 
 /* Évolutions Incarnon qui changent la base critique ou les dégâts. evo : [id, nom, chance en points, multiplicateur].
    base : dégâts de base de l'évolution II (0 quand le wiki la dit sans effet sur l'arme). */
@@ -73,7 +120,9 @@ const heavySlam=(id,damage,modes)=>E.attacksFor(id,damage,modes).find(a=>a.slam&
 
 /** Effets actifs venus de la Warframe, de Helminth et des bonus cochés : [{k,t,v,source}], valeur déjà multipliée par la puissance. */
 function effects(input){
- const on=input.bonus||{},strength=num(input.strength,0,2000,100)+(on.crepuscular?BONUSES.crepuscular.strength:0),out=[],s=strength/100;
+ const on=input.bonus||{},given=num(input.strength,0,2000,100)+(on.crepuscular?BONUSES.crepuscular.strength:0),out=[];
+ const active=augmentsOf(input.family).filter(id=>input.augments?.[id]&&!(AUGMENTS[id].noOverguard&&num(input.enemy?.overguard,0,1e9,0)>0)),fxOf=s=>active.flatMap(id=>augmentFx(id,s,input.augments[id]));
+ const strength=given+fxOf(given).reduce((n,f)=>n+(f.k==='strength'?f.v:0),0),s=strength/100;
  const add=(source,f,v)=>out.push({k:f.k,t:f.t,v:f.fixed?v:v*s,source});
  const own=ownPower(input.family);
  if(own==='dynar'){for(const f of POWERS.dynar.fx)if(on[f.id])add(BONUSES[f.id].label,f,f.v)}
@@ -81,12 +130,14 @@ function effects(input){
  const h=POWERS[input.helminth];
  if(h?.h!=null&&h.family!==input.family)for(const f of h.fx)add(h.label+' (Helminth)',f,h.h);
  for(const [id,b] of Object.entries(BONUSES))if(on[id]&&b.fx&&(!b.classes||b.classes.includes(input.weaponClass)))for(const f of b.fx)out.push({...f,source:b.label});
- return {list:out,strength};
+ out.push(...fxOf(strength).filter(f=>f.k!=='strength'));
+ return {list:out,strength,given};
 }
 
 /**
  * input : {attack (frappe au sol lourde), weaponClass, slots, combo, comboMax, comboStep, statusCount, shards,
- *  family, ownActive, helminth, strength (%), bonus:{id:true}, crescendoKills,
+ *  family, ownActive, helminth, strength (%), bonus:{id:true},
+ *  augments:{nom anglais:cumuls},
  *  evo:{chance,multiplier}, evoBase (dégâts), form (forme Incarnon active), enemy, auras (0 à 4), factor}
  */
 function simulate(input={}){
@@ -94,12 +145,12 @@ function simulate(input={}){
  const sum=(k,t)=>list.reduce((n,f)=>n+(f.k===k&&(t==null||f.t===t)?f.v:0),0);
  const nira=(on.hatred?1:0)+(on.anguish?1:0);
  const t=E.aggregate(input.slots,{heavy:true,nira}),shards=E.shardCritDamage(input.shards);
- const enemy=E.enemyStats({...input.enemy,armorStrip:AURA*Math.round(num(input.auras,0,4,0))});
+ const enemy=E.enemyStats({...input.enemy,armorStrip:AURA*Math.round(num(input.auras,0,4,0))+sum('armor')});
 
- // Combo : le combo initial (mods et Crescendo) fixe un plancher.
+ // Combo : le combo initial des mods fixe un plancher ; Crescendo de Mêlée est compté au maximum.
  const cMax=num(input.comboMax,1,13,12),cStep=num(input.comboStep,1,100,20);
- const initial=Math.max(0,t.initialCombo)+(on.crescendo?CRESCENDO*Math.round(num(input.crescendoKills,0,1000,0)):0);
- const combo=Math.max(Math.round(num(input.combo,1,cMax,1)),E.comboTier(initial,cMax,cStep));
+ const initial=Math.max(0,t.initialCombo);
+ const combo=on.crescendo?cMax:Math.max(Math.round(num(input.combo,1,cMax,1)),E.comboTier(initial,cMax,cStep));
 
  // Dégâts de base, puis éléments (en % de la base).
  const types={...a.damage},main=Object.keys(types).sort((x,y)=>types[y]-types[x])[0],evoBase=num(input.evoBase,0,1000,0);
@@ -121,7 +172,7 @@ function simulate(input={}){
  const damageBonus=t.damage+t.perStatus*num(input.statusCount,0,20,0)+t.heavyDamage+sum('damage')+(input.form?100:0);
  let modFaction=1;for(const [w,m] of Object.entries(t.faction))if(E.FACTION_WORDS[w]?.includes(enemy.factionKey))modFaction*=m;
  const factor=enemy.factionKey==='zariman'?num(input.factor,0.01,100,1):1;
- const m={elements:base?typedTotal/base:1,damage:Math.max(0,1+damageBonus/100),slam:1+t.slam/100,combo,final:1+sum('final')/100,faction:modFaction+sum('faction')/100,factor};
+ const m={elements:base?typedTotal/base:1,damage:Math.max(0,1+damageBonus/100),slam:1+t.slam/100,combo,final:(1+sum('final')/100)*(1+sum('melee')/100)*(1+sum('vuln')/100),faction:modFaction+sum('faction')/100,factor};
  const k=m.damage*m.slam*m.combo*m.final*m.faction*m.factor;
 
  // Critique.
@@ -187,5 +238,5 @@ const usefulMods=(mods,weapon)=>mods.filter(m=>E.compatible(m,weapon)&&E.modLine
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.
 const RIVEN_STATS=Object.keys(E.RIVEN_STATS).filter(k=>!['range','speed','status'].includes(k));
 
-return {simulate,effects,maxLevel,compareCrit,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR,CRESCENDO};
+return {simulate,effects,maxLevel,compareCrit,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR};
 });

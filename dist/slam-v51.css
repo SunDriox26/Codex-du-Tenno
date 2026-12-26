@@ -6,7 +6,7 @@
 .slam-slots{display:grid;gap:.7rem 1rem;margin-top:.6rem}
 @media(min-width:560px){.slam-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sim-page .slam-slots label{display:flex;flex-direction:column;gap:.25rem;min-width:0;font-size:.86rem;color:var(--sim-muted)}
-.sim-page :is(.slam-slots,.slam-riven) :is(select,input),.sim-page .slam-inline input{width:100%;min-width:0;min-height:44px;padding:.4rem .6rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
+.sim-page :is(.slam-slots,.slam-riven) :is(select,input),.sim-page .slam-inline :is(input,select){width:100%;min-width:0;min-height:44px;padding:.4rem .6rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
 .sim-page .slam-slots .is-riven select{border-color:var(--sim-riven);color:var(--sim-riven)}
 .sim-page .slam-slots small{min-height:1.2em;font-size:.8rem;line-height:1.35;color:var(--sim-body)}
 .slam-riven{display:grid;gap:.6rem}
@@ -17,6 +17,14 @@
 @media(min-width:640px){.slam-bonus{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sim-page .slam-bonus label{display:flex;flex-direction:row;align-items:flex-start;gap:.6rem;min-height:44px;padding:.45rem 0;cursor:pointer}
 .sim-page .slam-bonus input{flex:none;width:1.15rem;height:1.15rem;min-height:0;margin:.15rem 0 0;accent-color:var(--sim-gold)}
+.sim-page .slam-augs>div+div{border-top:1px solid var(--sim-line-soft)}
+.sim-page .slam-augs label:not(.slam-inline){display:flex;flex-direction:row;align-items:flex-start;gap:.6rem;min-height:44px;padding:.45rem 0;cursor:pointer}
+.sim-page .slam-augs input[type=checkbox]{flex:none;width:1.15rem;height:1.15rem;min-height:0;margin:.15rem 0 0;accent-color:var(--sim-gold)}
+.sim-page .slam-augs .slam-inline{margin:0 0 .6rem;padding-inline-start:1.75rem}
+.sim-page .slam-augs .slam-inline[hidden]{display:none}
+.slam-augs b{display:block;font-weight:600;color:var(--sim-text)}
+.slam-augs small{display:block;font-size:.82rem;line-height:1.4;color:var(--sim-muted)}
+.sim-page .slam-augs .is-off{opacity:.6;cursor:not-allowed}
 .slam-bonus span{display:block}
 .slam-bonus b{display:block;font-weight:600;color:var(--sim-text)}
 .slam-bonus small{display:block;font-size:.82rem;line-height:1.4;color:var(--sim-muted)}
