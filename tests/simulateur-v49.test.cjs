@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v48.js');
+const E=require('../dist/simulateur-engine-v49.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-9)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const mod=en=>{const m=D.mods.find(x=>x.en===en);assert(m,en+' absent des données');return m};
@@ -163,6 +163,10 @@ test('combo : réservé aux attaques lourdes, plancher du combo initial, efficac
  assert.deepEqual([E.comboTier(0),E.comboTier(19),E.comboTier(20),E.comboTier(219),E.comboTier(220),E.comboTier(999)],[1,1,2,11,12,12]);
  assert.equal(E.comboMax(weapon('Venka Prime')),13);assert.equal(E.comboMax(weapon('Hate')),12);
  assert.equal(E.simulate({attack:heavy,combo:13,comboMax:13,enemy:NEUTRAL}).combo.effective,13);
+ // Dex Nikana : un palier tous les 11 coups, ×11 au plus ; 30 points de combo initial valent alors ×3.
+ const dex=weapon('Dex Nikana');assert.deepEqual([E.comboMax(dex),E.comboStep(dex),E.comboStep(weapon('Hate'))],[11,11,20]);
+ assert.deepEqual([E.comboTier(110,11,11),E.comboTier(10,11,11)],[11,1]);
+ assert.equal(E.simulate({attack:heavy,combo:1,comboMax:11,comboStep:11,slots:[slot('Corrupt Charge')],enemy:NEUTRAL}).combo.effective,3);
  assert.equal(E.simulate({attack:heavy,combo:13,enemy:NEUTRAL}).combo.effective,12);
  // Acier Véritable : chance critique doublée sur attaque lourde. Coup de Sang : × (combo − 1).
  near(E.simulate({attack:normal,slots:[slot('True Steel')],enemy:NEUTRAL}).crit.chance,20*(1+1.2));
@@ -236,13 +240,13 @@ test('toutes les armes de mêlée du Codex se simulent sans valeur aberrante',()
  assert(count>500,'seulement '+count+' attaques simulées');
 });
 
-test('la page charge ses fichiers v48 et tous les éléments que son script utilise',()=>{
- const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v48.js'),'utf8');
- for(const f of ['simulateur-v48.css','simulateur-engine-v48.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','simulateur-v48.js']){
+test('la page charge ses fichiers v49 et tous les éléments que son script utilise',()=>{
+ const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v49.js'),'utf8');
+ for(const f of ['simulateur-v49.css','simulateur-engine-v49.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v49.js']){
   assert(html.includes('"'+f+'"'),f+' absent de la page');assert(fs.existsSync(path.join(dir,f)),f+' introuvable');
  }
- assert(!/simulateur(-engine)?-v47/.test(html));
- assert(html.indexOf('simulateur-engine-v48.js')<html.indexOf('simulateur-v48.js"'),'le moteur doit être chargé avant l’interface');
+ assert(!/simulateur(-engine)?-v48/.test(html));
+ assert(html.indexOf('simulateur-engine-v49.js')<html.indexOf('simulateur-v49.js"'),'le moteur doit être chargé avant l’interface');
  const ids=new Set([...js.matchAll(/\$\('(sim-[a-z0-9-]+)'\)/g)].map(m=>m[1]));
  const list=name=>{const m=new RegExp('const '+name+'=\\[([^\\]]*)\\]').exec(js);assert(m,name);return [...m[1].matchAll(/'([^']+)'/g)].map(x=>'sim-'+x[1])};
  for(const id of [...list('fields'),...list('checks'),'sim-nira-0','sim-nira-1','sim-nira-2'])ids.add(id);
@@ -252,7 +256,7 @@ test('la page charge ses fichiers v48 et tous les éléments que son script util
 });
 
 test('le script d’interface ne casse pas sans page',()=>{
- assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v48.js')];require('../dist/simulateur-v48.js')});
+ assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v49.js')];require('../dist/simulateur-v49.js')});
 });
 
 test('un même mod ne compte pas deux fois entre emplacement normal et Exilus',()=>{
@@ -273,4 +277,32 @@ test('attaque lourde : double uniquement le bonus critique dont le texte l’ind
  near(crit(false,[riven]),40); near(crit(true,[riven]),60);
  near(crit(false,[modSlot,riven,ordinary]),67); near(crit(true,[modSlot,riven,ordinary]),109);
  assert.deepEqual(E.parseLine('+25% Critical Chance'),{k:'critChance',v:25});
+});
+
+test('détail critique : les sources s’additionnent, avec et sans Riven, à chaque combo',()=>{
+ const attack={damage:{slash:100},chance:20,multiplier:2},riven={riven:[{stat:'critChance',value:'150'},{stat:'critDamage',value:'100'}]};
+ const slots=[slot('Blood Rush'),slot('True Steel'),riven];
+ const d=E.critDetail({attack,slots,combo:5,gladiator:1,enemy:NEUTRAL});
+ near(d.parts.base,20);near(d.parts.mods,24);near(d.parts.combo,20*.5*4);near(d.parts.riven,30);
+ near(d.parts.base+d.parts.mods+d.parts.combo+d.parts.riven,d.result.crit.chance);
+ near(d.without.crit.chance,84);near(d.without.crit.multiplier,2);near(d.result.crit.multiplier,4);
+ // 114 % : palier 2 à 200 %, soit 86 points, ou +430 % sur le Riven (la moitié en attaque lourde, base 20 %).
+ assert.equal(d.next.tier,2);near(d.next.missing,86);near(d.next.rivenStat,430);
+ assert.equal(d.byCombo.length,12);near(d.byCombo[0].chance,74);near(d.byCombo[4].chance,114);assert(d.comboMatters);
+ const h=E.critDetail({attack:{...attack,heavy:true},slots:[riven],enemy:NEUTRAL});
+ near(h.parts.riven,60);near(h.next.rivenStat,(100-80)/20*100/2);assert(!h.comboMatters);
+ // La valeur annoncée atteint bien le palier.
+ const more={riven:[{stat:'critChance',value:String(150+h.next.rivenStat)}]};
+ near(E.simulate({attack:{...attack,heavy:true},slots:[more],enemy:NEUTRAL}).crit.chance,100);
+ assert.equal(E.critDetail({attack,enemy:NEUTRAL}).without,null);
+});
+
+test('plages du Riven de mêlée : configuration déduite des signes, unités du simulateur',()=>{
+ const C=require('../dist/riven-calcul-v25.js'),two=[{stat:'critChance',value:'180'},{stat:'critDamage',value:'90'}];
+ const a=E.rivenRange(two,0,C);near(a.min,213.84*.9);near(a.max,213.84*1.1);
+ assert.equal(E.rivenLayout([...two,{stat:'speed',value:'50'},{stat:'slash',value:'-40'}]).id,'31');
+ assert.equal(E.rivenLayout([{stat:'speed',value:'-1'},{stat:'slash',value:'-40'}]),null);
+ assert.equal(E.rivenRange([...two,{stat:'heat',value:'-50'}],2,C),null);
+ const f=E.rivenRange([{stat:'grineer',value:'45'},two[0]],0,C);assert(f.min>40&&f.max<65);
+ for(const stat of Object.keys(E.RIVEN_STATS))assert(E.rivenRange([{stat,value:'1'},two[0]],0,C),stat);
 });
