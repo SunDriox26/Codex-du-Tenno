@@ -33,7 +33,7 @@ test('la carte échappe les textes et affiche coût, rang et effets',()=>{
  assert(!h.includes('<b>x'));assert.match(h,/rang 3\/10/);assert.equal((h.match(/class="on"/g)||[]).length,3);
 });
 test('tous les identifiants utilisés par l’Atelier existent dans la page',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v51.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v52.js'),'utf8');
  for(const [,id] of js.matchAll(/(?:\$|on)\('(build-[\w-]+)'/g))assert(page.includes('id="'+id+'"'),id);
 });
 test('chaque mod a une illustration et une rareté connues',()=>{
@@ -41,7 +41,7 @@ test('chaque mod a une illustration et une rareté connues',()=>{
  for(const m of D.mods){const a=w.CODEX_MOD_ART[m.id];assert(a?.[0],m.en);assert('curl'.includes(a[1]),m.en)}
 });
 const Lw={};vm.runInNewContext(fs.readFileSync(path.join(dist,'companions-v51.js'),'utf8'),{window:Lw});
-const C2=Lw.CODEX_COMPANIONS,L=require('../dist/build-loadout-v51.js')(E),all={equipment:[...D.equipment,...C2.equipment],mods:[...D.mods,...C2.mods],arcanes:D.arcanes};
+const C2=Lw.CODEX_COMPANIONS,RB=require('../dist/riven-build-v52.js'),L=require('../dist/build-loadout-v52.js')(E,RB),all={equipment:[...D.equipment,...C2.equipment],mods:[...D.mods,...C2.mods],arcanes:D.arcanes};
 const comp=en=>{const e=C2.equipment.find(x=>x.en===en);assert(e,en);return e},cmod=en=>{const m=C2.mods.find(x=>x.en===en);assert(m,en);return m};
 test('compagnons : données complètes, 10 emplacements, identifiants uniques',()=>{
  assert.equal(new Set(all.equipment.map(e=>e.id)).size,all.equipment.length);assert.equal(new Set(all.mods.map(m=>m.id)).size,all.mods.length);
@@ -70,4 +70,52 @@ test('build complet : aller-retour de sauvegarde sans perte',()=>{
 test('sauvegarde abîmée ou périmée : ignorée sans erreur',()=>{
  for(const bad of [null,{},[],'x',{Warframe:null},{Warframe:{e:'absent'}},{Warframe:{e:eq('Rhino').id,s:[['m0','zzz','absent',99],null,['nope','','x',1]],a:'x',h:[['red','faux',1]]}}])assert.doesNotThrow(()=>L.unpack(bad,all));
  const r=L.unpack({Warframe:{e:eq('Rhino').id,s:[['m0','',mod('Serration').id,5]]}},all);assert.equal(r.loadout.Warframe.slots[1].mod,null);assert.equal(r.dropped,1);
+});
+
+const hate=eq('Hate'),braton=eq('Braton'),riven=(e,raw)=>RB.toMod(RB.normalize(raw,e).spec,e,E.TYPE[e.type]);
+test('Riven libre : chaque valeur reste entre le minimum et le maximum de riven-calcul',()=>{
+ const n=RB.normalize({layout:'31',rank:8,lines:[{id:'crit',value:9999},{id:'critd',value:-50},{id:'slam',value:130},{id:'finisher',value:0}]},hate);
+ assert.equal(n.complete,true);
+ n.spec.lines.forEach((line,i)=>{const r=RB.R.range(line.id,4,'31',8,i===3);assert(line.value>=r.min-.05&&line.value<=r.max+.05,line.id)});
+ assert.equal(n.spec.lines[0].value,RB.bounds(n.spec,0).max);assert.equal(n.spec.lines[1].value,RB.bounds(n.spec,1).min);assert.equal(n.spec.lines[2].value,130);assert(n.spec.lines[3].value<0);
+});
+test('Riven libre : pas de doublon, un seul trait connecté, traits réservés à leur famille',()=>{
+ const n=RB.normalize({layout:'30',lines:[{id:'crit',value:1},{id:'crit',value:1},{id:'multi',value:1}]},hate);
+ assert.deepEqual(n.spec.lines.map(x=>x.id),['crit','','']);assert.equal(n.complete,false);
+ const two=RB.normalize({layout:'30',lines:[{id:'slam',value:1},{id:'heavyDmg',value:1},{id:'range',value:1}]},hate);
+ assert.deepEqual(two.spec.lines.map(x=>x.id),['slam','','range']);
+ assert.deepEqual(RB.familiesFor(braton),[0,1]);assert.deepEqual(RB.familiesFor(eq('Rhino')),[]);assert.equal(RB.normalize({},eq('Rhino')),null);
+ assert(!RB.options(RB.normalize({layout:'21'},hate).spec,2).some(s=>s.id==='damage'),'pas de malus de dégâts en mêlée');
+});
+test('Riven libre : changer de rang ou de configuration garde la qualité du jet',()=>{
+ let s=RB.normalize({layout:'31',rank:8,lines:[{id:'crit',value:9999},{id:'critd',value:0},{id:'slam',value:0},{id:'finisher',value:-9999}]},hate).spec;
+ s=RB.reshape(s,{rank:3});assert.equal(RB.quality(s.lines[0].value,RB.bounds(s,0)),100);assert.equal(RB.quality(s.lines[1].value,RB.bounds(s,1)),0);
+ s=RB.reshape(s,{layout:'21'});assert.deepEqual(s.lines.map(x=>x.id),['crit','critd','finisher']);assert.equal(s.lines[0].value,RB.bounds(s,0).max);assert.equal(RB.quality(s.lines[2].value,RB.bounds(s,2)),0);
+ s=RB.reshape(s,{layout:'30'});assert.deepEqual(s.lines.map(x=>x.id),['crit','critd','']);
+});
+test('Riven libre : coût, texte de la carte et bonus transmis au calcul',()=>{
+ const m=riven(hate,{name:'Hate Critacan',pol:'naramon',layout:'21',rank:8,lines:[{id:'crit',value:250},{id:'critd',value:125},{id:'finisher',value:-60}]});
+ assert.equal(m.drain,18);assert.equal(m.max,8);assert.equal(riven(hate,{rank:0}).drain,10);
+ assert.deepEqual(C.lines(m,8),['+250,0 % Chance de critique','+125,0 % Dégâts critiques',RB.text(m.riven.lines[2])]);assert.equal(C.rarity(m),'riven');
+ assert.deepEqual(RB.bonuses(m).bonuses,{critChance:250,critDamage:125});assert.deepEqual(RB.bonuses(m,{heavy:true}).bonuses,{critChance:500,critDamage:125});assert.deepEqual(RB.bonuses(m).skipped,['Dégâts de Coup de grâce']);
+ const s=L.blank(hate).slots.filter(x=>x.kind==='mod');s[0].mod=m;s[0].rank=8;s[0].pol='naramon';
+ assert.equal(E.drain(m,8,'naramon'),9);assert(E.conflict(riven(hate,{}),s,'m1'),'un seul Riven par arme');assert(!E.conflict(riven(hate,{}),s,s[0].key));
+ const X=require('../dist/crit-engine-v37.js'),r=X.calculate({chance:30,multiplier:2.5},{},RB.bonuses(m).bonuses);
+ assert.equal(Math.round(r.after.chance),105);assert.equal(r.after.multiplier,5.625);
+});
+test('Riven libre : sauvegarde compacte, relue et remise dans les bornes ; ancien Riven texte toujours lu',()=>{
+ const w=L.blank(hate),m=riven(hate,{layout:'20',rank:5,pol:'vazarin',lines:[{id:'crit',value:150},{id:'range',value:1}]});w.slots.find(s=>s.key==='m0').mod=m;w.slots.find(s=>s.key==='m0').rank=5;
+ const saved=JSON.parse(JSON.stringify(L.pack({'Arme de mêlée':w}))),ref=saved['Arme de mêlée'].s[0][2];
+ assert.deepEqual(Object.keys(ref),['custom','name','pol','riven']);
+ const back=L.unpack(saved,all).loadout['Arme de mêlée'].slots.find(s=>s.key==='m0');assert.deepEqual(back.mod,m);assert.equal(back.rank,5);
+ ref.riven.t[0][1]=1e9;ref.riven.r=99;const fixed=L.unpack(saved,all).loadout['Arme de mêlée'].slots.find(s=>s.key==='m0').mod;
+ assert.equal(fixed.riven.rank,8);assert.equal(fixed.riven.lines[0].value,RB.bounds(fixed.riven,0).max);
+ const old=L.unpack({'Arme de mêlée':{e:hate.id,s:[['m0','',{custom:true,name:'Vieux',pol:'zenurik',max:8,drain:14,levels:Array.from({length:9},()=>['texte'])},8]]}},all).loadout['Arme de mêlée'].slots.find(s=>s.key==='m0').mod;
+ assert.equal(old.name,'Vieux');assert.equal(old.riven,undefined);assert.equal(old.drain,14);
+});
+test('page : l’éditeur de Riven est branché et ses scripts chargés avant l’Atelier',()=>{
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8');
+ for(const id of ['build-riven','build-riven-open','build-riven-lines','build-riven-preview','build-riven-layout','build-riven-rank'])assert(page.includes('id="'+id+'"'),id);
+ assert(page.indexOf('riven-calcul-v25.js')<page.indexOf('riven-build-v52.js')&&page.indexOf('riven-build-v52.js')<page.indexOf('build-loadout-v52.js'));
+ assert(!page.includes('build-riven-effect'));
 });
