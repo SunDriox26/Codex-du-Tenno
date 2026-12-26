@@ -72,8 +72,8 @@ test('the public arcane fiche and the gated Atelier dataset share the revised Ch
  assert.match(fixture.arcanes[0].levels[0][0],/non vérifié/);
  assert.match(fixture.arcanes[0].levels[5][0],/\+150 % de chance critique/);
  assert.deepEqual(fixture.arcanes[1].levels,[['unchanged']]);
- assert.match(read('build-v50.js'),/CodexTauPatch\.applyBuild\(data\)/);
- assert(read('build.html').indexOf('tau-hotfix-data-v45.js')<read('build.html').indexOf('build-v50.js'));
+ assert.match(read('build-v51.js'),/CodexTauPatch\.applyBuild\(data\)/);
+ assert(read('build.html').indexOf('tau-hotfix-data-v45.js')<read('build.html').indexOf('build-v51.js'));
 });
 test('actualités, merchants, Fornax, and old relic/blueprint URLs show the new sourced data',()=>{
  const news=read('actualites.html');
