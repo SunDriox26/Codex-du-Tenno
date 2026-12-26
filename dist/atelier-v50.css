@@ -51,9 +51,17 @@
 .mod-card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;width:100%;aspect-ratio:8/5;padding:0;overflow:hidden;background:#12130f;color:var(--kuva-f5ebd6,#f5ebd6);border:1px solid var(--kuva-82704a,#82704a);border-radius:5px;font:inherit;text-align:center;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:border-color .15s ease-out,box-shadow .15s ease-out}
 .mod-card::before{content:none!important}
 .mod-art{position:absolute;inset:0;z-index:-1;overflow:hidden}
-/* L'image du wiki est la carte entière : on cadre sur l'illustration, sans le cadre ni le texte anglais. */
-.mod-art img{position:absolute;left:-6%;top:-9%;width:112%;max-width:none;height:auto}
-.mod-art::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,#12130ff0 64%,#12130f 74%)}
+/* Rareté : mêmes familles de teintes que les cadres du jeu. */
+.mod-card{--rar:var(--kuva-82704a,#82704a)}
+.mod-card[data-rarity=c]{--rar:#a8774f}.mod-card[data-rarity=u]{--rar:#a9b0b5}.mod-card[data-rarity=r]{--rar:#d6b45c}.mod-card[data-rarity=l]{--rar:#e9ecf2}.mod-card[data-rarity=riven]{--rar:#a98be0}
+.mod-card[data-rarity]{border-color:color-mix(in srgb,var(--rar) 70%,#12130f)}
+.mod-card[data-rarity] .mod-name{color:color-mix(in srgb,var(--rar) 45%,#fff)}
+.mod-card-full[data-rarity]{border-color:var(--rar)}
+.mod-art img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.mod-card[data-rarity=riven] .mod-art{background:radial-gradient(circle at 50% 35%,#6b4fa8,#231a38 70%)}
+/* Repli : l'image du wiki est la carte entière, on cadre sur l'illustration. */
+.mod-art.whole img{position:absolute;left:-6%;top:-9%;width:112%;max-width:none;height:auto}
+.mod-art::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(to bottom,transparent 30%,#12130ff0 64%,#12130f 74%)}
 .mod-name{padding:0 .5rem .5rem;font-weight:650;font-size:.94rem;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
 .mod-cost{position:absolute;top:0;right:0;min-height:27%;min-width:21%;box-sizing:border-box;justify-content:center;display:flex;align-items:center;gap:.2rem;padding:.18rem .4rem .18rem .55rem;background:#12130fe8;border-radius:0 4px 0 8px;font-weight:700;font-size:.94rem;font-variant-numeric:tabular-nums}
 .mod-cost.good{color:#a5d6b1}
@@ -62,7 +70,7 @@
 .mod-dots{display:flex;justify-content:center;gap:3px;padding-bottom:.4rem}
 .mod-dots i{width:5px;height:5px;border-radius:50%;background:#55564b}
 .mod-dots i.on{background:#8fd0ff}
-@media(hover:hover){button.mod-card:not(:disabled):hover{border-color:var(--kuva-ecd294,#ecd294);box-shadow:0 6px 16px #0009}}
+@media(hover:hover){button.mod-card:not(:disabled):hover{border-color:var(--rar);box-shadow:0 6px 16px #0009}}
 .mod-card:focus-visible,.arc-pick:focus-visible,.arc-empty:focus-visible,.arc-choice:focus-visible,.mod-remove:focus-visible{outline:2px solid var(--kuva-ecd294,#ecd294);outline-offset:2px}
 .mod-empty{justify-content:center;align-items:center;gap:.4rem;background:#111412;border-style:dashed;border-color:var(--kuva-625539,#625539);color:var(--kuva-c6c3b5,#c6c3b5);font-size:.9rem}
 .mod-empty .mod-pol{width:1.6rem;height:1.6rem;opacity:.75}
@@ -87,8 +95,8 @@
 #mod-zoom{position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;width:min(280px,calc(100vw - 16px));overflow:visible;pointer-events:none;z-index:60;opacity:0;transform:scale(.94);transition:opacity .14s ease-out,transform .18s cubic-bezier(.16,1,.3,1)}
 #mod-zoom:not(.open){visibility:hidden}
 #mod-zoom.open{opacity:1;transform:none}
-.mod-card-full{aspect-ratio:auto;box-sizing:border-box;padding-top:58%;border-color:var(--kuva-d7b76b,#d7b76b);box-shadow:0 18px 44px #000d;background:#15160f}
-.mod-card-full .mod-art{bottom:auto;height:auto;aspect-ratio:10/7}
+.mod-card-full{aspect-ratio:auto;box-sizing:border-box;padding-top:66%;box-shadow:0 18px 44px #000d}
+.mod-card-full .mod-art{bottom:auto;height:auto;aspect-ratio:10/8;overflow:visible}
 .mod-card-full .mod-cost{min-height:46px;font-size:1.1rem}
 .mod-card-full .mod-name{font-size:1.2rem;padding:0 .9rem .5rem}
 .mod-card-full .mod-dots{order:3;padding:.6rem 0 .7rem}

@@ -9,14 +9,17 @@ const polIcon=p=>POL[p]?`<svg class="mod-pol" viewBox="0 0 24 24" role="img" ari
 // Certaines lignes sont répétées dans l'export : « A\nB » puis « B ». On n'affiche chaque ligne qu'une fois.
 function lines(record,rank){return [...new Set((record?.levels?.[rank]||[]).flatMap(t=>String(t).split('\n')).map(t=>t.trim()).filter(Boolean))]}
 const dots=(rank,max)=>max?`<span class="mod-dots" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i${i<rank?' class="on"':''}></i>`).join('')}</span>`:'';
-const art=m=>`<span class="mod-art">${m.image?`<img src="${esc(m.image)}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">`:''}</span>`;
+// Illustration seule si elle est connue ; sinon l'image de la carte entière, recadrée en CSS.
+const known=m=>(typeof window==='object'&&window.CODEX_MOD_ART||{})[m.id];
+const rarity=m=>m.custom?'riven':known(m)?.[1]||'';
+function art(m){const a=known(m),src=a?'https://cdn.warframestat.us/img/'+encodeURIComponent(a[0]):m.image;return `<span class="mod-art${a?'':' whole'}">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">`:''}</span>`}
 function face(m,{rank=m.max,cost=null,state=''}={}){
  const shown=cost??(m.bonus?-1:1)*(m.custom?m.drain:m.drain+rank);
  return `${art(m)}<span class="mod-cost ${esc(state)}">${shown<0?'+'+-shown:shown}${polIcon(m.pol)}</span><span class="mod-name">${esc(m.name)}</span>${dots(rank,m.max)}`;
 }
 function zoom(m,opts={}){
  const rank=opts.rank??m.max,l=lines(m,rank);
- return `<div class="mod-card mod-card-full">${face(m,{...opts,rank})}<div class="mod-text">${l.map(t=>`<p>${esc(t)}</p>`).join('')||'<p>Effets non renseignés</p>'}</div><div class="mod-compat">${esc(m.compatFr||m.compat||'')}${m.max?` · rang ${rank}/${m.max}`:''}</div></div>`;
+ return `<div class="mod-card mod-card-full" data-rarity="${rarity(m)}">${face(m,{...opts,rank})}<div class="mod-text">${l.map(t=>`<p>${esc(t)}</p>`).join('')||'<p>Effets non renseignés</p>'}</div><div class="mod-compat">${esc(m.compatFr||m.compat||'')}${m.max?` · rang ${rank}/${m.max}`:''}</div></div>`;
 }
 /* lookup(id-de-carte) -> {mod, opts}. Les cartes portent data-mod-zoom. */
 function bind(container,lookup){
@@ -50,5 +53,5 @@ function bind(container,lookup){
  d.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
  return {hide};
 }
-return {face,zoom,lines,polIcon,bind};
+return {face,zoom,lines,polIcon,rarity,bind};
 });
