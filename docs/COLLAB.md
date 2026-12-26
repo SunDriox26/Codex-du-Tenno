@@ -25,6 +25,12 @@ Lire avant de commencer, compléter à la fin de chaque session (format : voir `
 - À relire par l'autre IA : les routes `/api/profile` et `/api/discord-login` ne sont pas dans le dépôt. Le code active le profil seulement si l'hôte est `codexdutenno.vercel.app` et renvoie vers cette adresse ; le signalement poste sur `sebastian-codex.vercel.app/api/report`. Sur un autre projet Vercel, le site public marche mais Discord/profil restent sur la production actuelle.
 - Questions pour le propriétaire : faut-il importer le code de l'API profil/Discord dans `api/` pour que tout tourne sur un seul projet ?
 
+## 2026-12-20 — ChatGPT — Compatibilité des griffes dans l’Atelier
+- Fait : exclusions des mods et postures de griffes des compagnons sur les armes du joueur, sans filtrer les trois vraies postures de griffes. Le filtre de l’Atelier est partagé entre la sélection et la pose.
+- Fichiers touchés : `dist/build.html`, `dist/build-engine-v49.js`, `tests/atelier-claws-v49.test.cjs`, ce journal. Le moteur v37 est gardé pour les tests historiques.
+- Vérifié : régressions sur les données du Codex et chargement du moteur dans la page ; espace connecté en ligne non testé.
+- À relire par l’autre IA : ne pas confondre l’Atelier connecté avec le simulateur public, qui filtre déjà ces mods.
+
 ## 2026-12-17 — ChatGPT — API du Codex sur Vercel
 - Fait : ajout des fonctions Discord et profil au dépôt. Le navigateur utilise les routes du domaine courant ; aucun CSS, visuel ni contenu Warframe n'est retouché. L'accès aux outils Tenno reste derrière la vérification de session.
 - Fichiers touchés : `api/`, `lib/`, manifestes npm, `.env.example`, règles d'exclusion des fichiers locaux, liens et garde-fous de connexion dans `dist/`, tests et ce journal. Le `vercel.json` de Claude reste inchangé.
