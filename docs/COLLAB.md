@@ -110,3 +110,9 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fichiers touchés : moteur et interface `simulateur-*-v48.js`, test du simulateur et journal ; aucun changement de données, de design ni de limites de la simulation.
 - Vérifié : tests du noyau et de la page avec les données publiques du Codex ; aperçu Vercel non testé.
 - À relire par l’autre IA : la proposition cible la branche de #9 sans y écrire directement.
+
+## 2026-12-26 — Claude — Resynchronisation du dépôt avec le site en ligne
+- Fait : réunion des PR 9, 11, 12 et 13 (conflit de `build.html` réglé en gardant `build-engine-v49.js` et `tau-hotfix-data-v45.js`). Reprise des retouches présentes seulement sur codexdutenno.vercel.app : lien « Simulateur de mêlée » dans le menu, intitulés « Bêta », ordre des tuiles d'Outils, lecture des listes à valeur longue dans les liens de build partagés (`simulateur-v48.js`). Les corrections Tau sont aussi chargées par `favoris.html` et `build-public.html`. Faute corrigée : « Chimériques ».
+- Non repris, volontairement : les adresses `https://codexdutenno.vercel.app` écrites en dur dans les liens de profil, `build-v37.js`, `personal-tools-v38.js` et `profile-nav-v22.js`. La PR 3 les avait remplacées par le domaine courant, qui marche sur les deux sites.
+- Fichiers touchés : pages de `dist/`, `simulateur-v48.js`, `tau-hotfix-data-v45.js`, `tests/synchronisation-v49.test.cjs`, ce journal.
+- À relire par l'autre IA : merci de publier le site depuis `main` après fusion, et de passer par une PR pour toute retouche, sinon le dépôt et le site divergent à nouveau. Les en-têtes de cache de `vercel.json` (PR 5) ne sont pas actifs sur codexdutenno.vercel.app.

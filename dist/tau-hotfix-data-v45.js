@@ -33,7 +33,7 @@
      'Distillat Chimérique : il en faut 100 pour le rang 5 de l’Alliance de Fornax. Les ennemis le lâchent plus souvent depuis le 45.0.5, sans nouveau pourcentage publié. Les conteneurs restent une source ; un repère au sol et une notification au ramassage aident à le repérer. Un gain de mise à prix n’est pas un taux de chute d’ennemi.',
      'Mises à Prix : le défi « Drown the Drowners » a été suspendu au 45.0.5 ; l’objectif demandant d’éliminer des Eximus a été suspendu séparément au 45.0.5.1. Aucun jour de retour n’a été annoncé.'
    ],
-   'codex-1581331729946517747':['Rang 5 : prévois 100 Distillats Chimiériques. Ils restent récupérables en brisant des conteneurs et tombent plus fréquemment des ennemis depuis le 45.0.5, sans taux chiffré publié.'],
+   'codex-1581331729946517747':['Rang 5 : prévois 100 Distillats Chimériques. Ils restent récupérables en brisant des conteneurs et tombent plus fréquemment des ennemis depuis le 45.0.5, sans taux chiffré publié.'],
    'codex-1581248417185927188':['Le schéma du gantelet droit de Pluie & Soleil coûte 5 000 points de réputation chez Vyathan depuis le 45.0.5, contre 15 000 auparavant. Ce changement ne concerne pas le gantelet gauche.'],
    'codex-1581251748134265004':['Le schéma du gantelet droit de Pluie & Soleil coûte 5 000 points de réputation depuis le 45.0.5 (ancien prix : 15 000).'],
    'codex-1581251744023838801':['Depuis le 45.0.5, une Cascade du Néant à Fornax ne devrait plus empêcher l’apparition des ennemis dans les missions suivantes. En escouade, les points d’apparition sont réutilisés deux fois plus souvent ; ce n’est pas un doublement garanti du nombre d’ennemis.'],

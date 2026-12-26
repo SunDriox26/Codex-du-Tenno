@@ -513,7 +513,7 @@ function loadHash(){
   // Un champ absent du lien, ou invalide, reprend sa valeur par défaut : le lien décrit tout le build.
   for(const f of fields){
    const v=o[f],node=$('sim-'+f);
-   const ok=typeof v==='string'&&v.length<=11&&(node.tagName!=='SELECT'||[...node.options].some(x=>x.value===v));
+   const ok=typeof v==='string'&&(node.tagName==='SELECT'?[...node.options].some(x=>x.value===v):v.length<=11);
    node.value=ok?v:DEFAULTS[f];
   }
   for(const c of checks)$('sim-'+c).checked=!!o[c];
