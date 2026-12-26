@@ -153,6 +153,43 @@
 .arc-choice strong{display:block;margin-bottom:.2rem;color:var(--kuva-eace8b,#eace8b)}
 .arc-choice span span{font-size:.85rem;line-height:1.4}
 
+/* Riven libre */
+.riven-offer{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin:.7rem 0 0;padding:.6rem .7rem;border:1px solid #5d4a8a;border-radius:6px;background:#1c1826}
+.riven-offer .small{margin:0;flex:1 1 16rem}
+.build-picker.riven-editor{width:min(940px,94vw);max-width:min(940px,94vw)}
+.riven-form{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:1.25rem;align-items:start;margin-top:.9rem}
+.riven-main{display:grid;gap:.8rem;min-width:0}
+.riven-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.6rem}
+.riven-config .riven-name{grid-column:1/-1}
+.riven-lines{display:grid;gap:.6rem}
+.riven-line{display:grid;gap:.5rem;min-width:0;margin:0;padding:.6rem .75rem .7rem;border:1px solid var(--kuva-5b523a,#5b523a);border-radius:6px;background:#12140f}
+.riven-line legend{padding:0 .4rem;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c7b3f2}
+.riven-line.neg legend{color:#ffa29d}
+.riven-value{display:grid;grid-template-columns:auto minmax(0,1fr) auto 7.2rem;align-items:center;gap:.5rem}
+.build-picker .riven-value input[type=range]{padding:0;border:0;background:none;min-height:44px;accent-color:#a98be0;cursor:pointer}
+.build-picker .riven-line.neg input[type=range]{accent-color:#e58a84}
+.riven-bound{min-height:44px;padding:0 .35rem;border:0;border-radius:4px;background:none;color:var(--kuva-c6c3b5,#c6c3b5);font:inherit;font-size:.85rem;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.riven-bound::before{content:none!important}
+.riven-bound:hover{color:var(--kuva-f5ebd6,#f5ebd6);text-decoration:underline}
+.riven-bound:focus-visible{outline:2px solid var(--kuva-ecd294,#ecd294);outline-offset:1px}
+.build-picker .riven-num{flex-direction:row;align-items:center;gap:.35rem}
+.build-picker .riven-num input{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.riven-num span[aria-hidden]{flex:none;min-width:1.1rem;color:var(--kuva-c6c3b5,#c6c3b5)}
+.riven-quality{margin:0;font-size:.83rem;line-height:1.4;color:var(--kuva-c4c0af,#c4c0af)}
+.riven-side{display:grid;gap:.6rem;position:sticky;top:0}
+.riven-editor .build-picker-head{position:sticky;top:-1rem;z-index:2;margin-top:-1rem;padding:1rem 0 .6rem;background:var(--kuva-171914,#171914)}
+.riven-editor .riven-side{top:4.2rem}
+.riven-side .mod-card-full{box-shadow:none;cursor:default}
+.riven-side .small{margin:0;min-height:1.2em}
+.riven-side .small:not(:empty){color:#ffd9a0}
+@media(max-width:760px){
+  .riven-form{grid-template-columns:1fr}
+  .riven-side{position:static}
+  #build-riven-preview{max-width:260px;margin-inline:auto;width:100%}
+  .riven-value{grid-template-columns:auto minmax(0,1fr) auto}
+  .build-picker .riven-num{grid-column:1/-1;justify-self:end;width:9.5rem}
+}
+
 /* Récapitulatif des effets */
 .effect-list{columns:2 300px;column-gap:2rem}
 .effect-line{break-inside:avoid;padding:.55rem 0;border-bottom:1px solid var(--kuva-4c4531,#4c4531)}
@@ -167,7 +204,8 @@
   .mod-name{font-size:.875rem;padding-inline:.35rem}
   .mod-card{aspect-ratio:3/2}.mod-card-full{aspect-ratio:auto}
   .side-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.2rem}
-  .side-stat dd{flex-direction:column;align-items:flex-end;gap:0}
+  .side-stat{min-width:0}
+  .side-stat dd{flex-direction:column;align-items:flex-end;gap:0;min-width:0;white-space:normal;text-align:right}
   .equip-list{max-height:44dvh}
 }
 @media(prefers-reduced-motion:reduce){#mod-zoom,.mod-card,.mod-remove{transition-property:opacity;transform:none}}

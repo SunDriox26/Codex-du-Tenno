@@ -1,5 +1,5 @@
 /* Build complet : un emplacement par catégorie, règles des compagnons, sauvegarde. Sans DOM. */
-(function(root,factory){const f=factory();if(typeof module==='object'&&module.exports)module.exports=f;else root.CodexLoadout=f(root.CodexBuildEngine)})(typeof window==='object'?window:globalThis,function(){return function(E){
+(function(root,factory){const f=factory();if(typeof module==='object'&&module.exports)module.exports=f;else root.CodexLoadout=f(root.CodexBuildEngine,root.CodexRivenBuild)})(typeof window==='object'?window:globalThis,function(){return function(E,RB){
 'use strict';
 const TABS=[['Warframe','Warframe'],['Arme principale','Principale'],['Arme secondaire','Secondaire'],['Arme de mêlée','Mêlée'],['Compagnon','Compagnon'],['Arch-Fusil','Arch-Fusil'],['Arch-Mêlée','Arch-Mêlée']];
 const ROBOTIC=['Sentinel','Moa','Hound'];
@@ -16,7 +16,7 @@ const int=(v,min,max)=>Math.max(min,Math.min(max,Math.trunc(Number(v))||0));
 function pack(loadout){
  const out={};
  for(const [type] of TABS){const s=loadout[type];if(!s?.e)continue;
-  out[type]={e:s.e.id,r:s.rank,c:s.reactor,x:s.exilus,m:s.melee,k:s.critMode||'',s:s.slots.filter(x=>x.mod||x.pol!==x.initial).map(x=>[x.key,x.pol,x.mod?(x.mod.custom?x.mod:x.mod.id):null,x.rank]),a:s.arcs.map(a=>a.arc?[a.arc.id,a.rank]:null),h:s.shards.map(h=>h.color?[h.color,h.effect,h.tau]:null)};
+  out[type]={e:s.e.id,r:s.rank,c:s.reactor,x:s.exilus,m:s.melee,k:s.critMode||'',s:s.slots.filter(x=>x.mod||x.pol!==x.initial).map(x=>[x.key,x.pol,x.mod?(x.mod.custom?(x.mod.riven&&RB?RB.pack(x.mod):x.mod):x.mod.id):null,x.rank]),a:s.arcs.map(a=>a.arc?[a.arc.id,a.rank]:null),h:s.shards.map(h=>h.color?[h.color,h.effect,h.tau]:null)};
  }
  return out;
 }
@@ -33,6 +33,8 @@ function unpack(saved,data){
    if(!ref)continue;
    let mod=null;
    if(typeof ref==='string')mod=data.mods.find(m=>m.id===ref);
+   else if(ref.custom&&ref.riven&&RB)mod=RB.unpack(ref,e,E.TYPE[type]);
+   // Ancien Riven « texte libre » : toujours lisible.
    else if(ref.custom)mod={id:'custom-riven',group:'custom-riven',custom:true,name:String(ref.name||'Riven personnalisé').slice(0,100),type:E.TYPE[type],compat:e.en,pol:ref.pol in E.POL?ref.pol:'madurai',max:int(ref.max,0,8),drain:int(ref.drain,0,30),levels:Array.from({length:int(ref.max,0,8)+1},(_,i)=>[String(ref.levels?.[i]?.[0]||'').slice(0,300)])};
    if(mod&&compatible(mod,e,slot.kind,s.melee)&&!E.conflict(mod,s.slots,slot.key)&&(slot.kind!=='exilus'||s.exilus)){slot.mod=mod;slot.rank=mod.custom?mod.max:int(rank,0,mod.max)}else dropped++;
   }
