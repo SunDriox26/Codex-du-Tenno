@@ -20,8 +20,12 @@ const families=[...new Set((data.equipment||[]).filter(x=>x.type==='Warframe').m
 const RIVEN='riven',SLOTS=8,LINES=4;
 // L'exemple reprend le tableur de Nony.
 const EXAMPLE={w:'Hate',evo:0,form:false,evobase:false,mods:['Galvanized Steel','Primed Pressure Point','Blood Rush','Seismic Wave',RIVEN,'Focus Energy','North Wind','Primed Fever Strike'],
- riven:[['damage',160],['',''],['',''],['','']],combo:1,status:0,frame:'Revenant',helminth:'xata',own:true,strength:349,violet:0,violettau:3,energy:true,
- bonus:['crescendo','tenacious','hatred','anguish'],crescendo:37,enemy:'thrax-centurion',level:9999,sp:true,auras:1,factor:S.THRAX_FACTOR,layer:2};
+ riven:[['damage',160],['',''],['',''],['','']],combo:1,frame:'Revenant',helminth:'xata',own:true,strength:349,violet:0,violettau:3,energy:true,
+ bonus:['crescendo','tenacious','hatred','anguish'],crescendo:37,enemy:'thrax-centurion',level:9999,sp:true,auras:1,layer:2,faction:'',baseLevel:1,health:0,shield:0,armor:0,overguard:0};
+const BASE=['faction','baseLevel','health','shield','armor','overguard'];
+const preset=()=>E.ENEMIES.find(e=>e.id===state.enemy);
+const applyPreset=s=>{const p=E.ENEMIES.find(e=>e.id===s.enemy);if(p)for(const k of BASE)s[k]=p[k]};
+applyPreset(EXAMPLE);
 let state=structuredClone(EXAMPLE);
 const weapon=()=>weapons.find(w=>w.en===state.w)||weapons[0];
 
@@ -36,6 +40,9 @@ function load(){
   state.bonus=state.bonus.filter(id=>Object.hasOwn(S.BONUSES,id));
   if(!families.includes(state.frame))state.frame='';
   if(!Object.hasOwn(S.POWERS,state.helminth))state.helminth='';
+  // Une cible connue reprend sa fiche ; sinon les valeurs du lien sont gardées.
+  if(preset())applyPreset(state);else state.enemy='';
+  if(!Object.hasOwn(E.FACTIONS,state.faction))state.faction=EXAMPLE.faction;
  }catch{state=structuredClone(EXAMPLE)}
 }
 const save=()=>{try{history.replaceState(null,'','#s='+encodeURIComponent(JSON.stringify(state)))}catch{}};
@@ -45,11 +52,11 @@ const rivenStats=()=>state.riven.filter(([k,v])=>k&&v!==''&&Number(String(v).rep
 const slotOf=v=>{if(v===RIVEN)return {riven:rivenStats()};const mod=modByEn.get(v);return mod?{mod,rank:mod.max,stacks:E.maxStacks(mod)}:null};
 function readInput(){
  const w=weapon(),inc=S.incarnon(w.en),n=v=>Number(String(v).replace(',','.'))||0;
- return {attack:S.heavySlam(w.id,damage,modes),weaponClass:w.class,slots:state.mods.map(slotOf),combo:n(state.combo),comboMax:E.comboMax(w),comboStep:E.comboStep(w),statusCount:n(state.status),
+ return {attack:S.heavySlam(w.id,damage,modes),weaponClass:w.class,slots:state.mods.map(slotOf),combo:n(state.combo),comboMax:E.comboMax(w),comboStep:E.comboStep(w),
   shards:{violet:n(state.violet),violetTau:n(state.violettau),energyOver500:state.energy},family:state.frame,ownActive:state.own,helminth:state.helminth,strength:state.strength,
   bonus:Object.fromEntries(state.bonus.map(id=>[id,true])),crescendoKills:n(state.crescendo),
   evo:inc?.evo[state.evo]||null,evoBase:inc&&state.evobase?inc.base:0,form:!!inc&&state.form,
-  enemy:{...(E.ENEMIES.find(e=>e.id===state.enemy)||E.ENEMIES[0]),level:n(state.level)||1,steelPath:state.sp},auras:n(state.auras),factor:state.factor};
+  enemy:{...Object.fromEntries(BASE.map(k=>[k,state[k]])),level:n(state.level)||1,steelPath:state.sp},auras:n(state.auras),factor:S.THRAX_FACTOR};
 }
 
 /* ── Champs ── */
@@ -145,7 +152,7 @@ const table=(caption,head,rows)=>el('table',{class:'slam-table'},[caption?el('ca
 const row=(cells,cls)=>el('tr',{class:cls},cells.map((c,i)=>{const n=el(i?'td':'th',i?{}:{scope:'row'});n.append(c);return n}));
 function renderResult(input,r){
  const out=$('slam-out'),en=r.enemy;out.textContent='';
- const target=(E.ENEMIES.find(e=>e.id===state.enemy)||E.ENEMIES[0]).label+' niv. '+fmt(en.level)+(en.steelPath?', Route de l’Acier':'');
+ const target=(preset()?.label||'Cible personnalisée')+' niv. '+fmt(en.level)+(en.steelPath?', Route de l’Acier':'');
  out.append(el('p',{class:'sim-context',text:[weapon().name,'combo ×'+r.combo.effective,target].join(' · ')}));
  const hit=(title,h,main,extra)=>el('div',{class:'slam-hit'+(main?' is-main':'')+(h.min.hits===1?' is-sure':'')},[el('h3',{text:title}),el('strong',{text:fmt(h.min.damage)}),el('p',{},[verdict(h.min)]),el('p',{text:extra})]);
  out.append(hit('Dégât sûr (minimum), au centre',r.center,true,'moyen '+fmt(r.center.mean.damage)+' · max '+fmt(r.center.max.damage)));
@@ -201,13 +208,14 @@ function renderSteps(input,r){
  };
  step('Dégâts de base du slam lourd',null,[Object.entries(r.types).map(([k,v])=>fmt(v)+' '+(E.TYPE_LABELS[k]||k)).join(', ')]);
  step('Éléments',m.elements,[...names(['elem','combined','phys']),...from('element','physical')]);
- step('Bonus de dégâts',m.damage,[...names(['damage','heavyDamage','perStatus']),...from('damage'),input.form?'forme Incarnon':'']);
+ step('Bonus de dégâts',m.damage,[...names(['damage','heavyDamage']),...from('damage'),input.form?'forme Incarnon':'']);
  step('Bonus de slam',m.slam,[...names(['slam']),r.totals.sets.nira?'set Nira '+r.totals.sets.nira+' × 150 %':'']);
  step('Combo',m.combo,[r.combo.initial?'combo initial '+fmt(r.combo.initial)+' coups':'']);
  if(m.final!==1)step('Multiplicateur de pouvoir',m.final,from('final'));
  if(m.faction!==1)step('Dégâts finaux de faction',m.faction,[...names(['faction']),...from('faction')]);
- if(m.factor!==1)step('Facteur de correction Thrax',m.factor,['réglable dans la partie Cible']);
- if(Math.abs(m.extra-1)>1e-9)step('Coup supplémentaire et faiblesses',m.extra,[...from('extraHit'),r.hits.some(h=>h.type==='void')?'Néant ×1,5 sur les Thrax':'']);
+ // Le facteur de correction Thrax n'a pas sa ligne : il est compté avec les faiblesses de la cible.
+ const extra=m.extra*m.factor,f=r.enemy.faction,types=[...new Set(r.hits.map(h=>h.type))],mark=(list,x)=>types.filter(t=>list.includes(t)).map(t=>(E.TYPE_LABELS[t]||t)+' '+x);
+ if(Math.abs(extra-1)>1e-9)step('Coup supplémentaire et cible',extra,[...from('extraHit'),...mark(f.weak,'×1,5'),...mark(f.resist,'×0,5'),m.factor!==1?'correction Thrax':'']);
  step('Critique garanti (palier '+r.crit.minTier+')',r.crit.min,['1 + '+r.crit.minTier+' × ('+fmt(r.crit.multiplier,3)+' − 1)']);
  step('Au bout de la portée',S.EDGE,['un slam lourd garde 70 % de ses dégâts au bord']);
 }
@@ -228,20 +236,25 @@ function update(){
 }
 
 /* ── Démarrage ── */
-const FIELDS={'slam-status':'status','slam-strength':'strength','slam-violet':'violet','slam-violettau':'violettau','slam-crescendo':'crescendo','slam-level':'level','slam-factor':'factor','slam-enemy':'enemy','slam-auras':'auras','slam-frame':'frame','slam-combo':'combo','slam-helminth':'helminth','slam-evo':'evo','slam-layer-slot':'layer'};
+const FIELDS={'slam-strength':'strength','slam-violet':'violet','slam-violettau':'violettau','slam-crescendo':'crescendo','slam-level':'level','slam-faction':'faction','slam-base-level':'baseLevel','slam-health':'health','slam-shield':'shield','slam-armor':'armor','slam-overguard':'overguard','slam-enemy':'enemy','slam-auras':'auras','slam-frame':'frame','slam-combo':'combo','slam-helminth':'helminth','slam-evo':'evo','slam-layer-slot':'layer'};
 const CHECKS={'slam-form':'form','slam-evobase':'evobase','slam-own':'own','slam-energy':'energy','slam-sp':'sp'};
-const TEXT=['frame','helminth','enemy'];
+const TEXT=['frame','helminth','enemy','faction'];
 function renderAll(){
  options($('slam-weapon'),weapons.map(w=>[w.en,w.name]),state.w);
  options($('slam-frame'),[['','Aucune'],...families.map(f=>[f,f])],state.frame);
- options($('slam-enemy'),E.ENEMIES.map(e=>[e.id,e.label]),state.enemy);
+ options($('slam-enemy'),[...E.ENEMIES.map(e=>[e.id,e.label]),['','Personnalisée']],state.enemy);
+ options($('slam-faction'),Object.entries(E.FACTIONS).map(([k,f])=>[k,f.label]),state.faction);
  renderWeapon();renderSlots();renderRiven();
  for(const [id,k] of Object.entries(FIELDS))if(!['slam-helminth','slam-evo','slam-layer-slot'].includes(id))$(id).value=state[k];
  for(const [id,k] of Object.entries(CHECKS))$(id).checked=state[k];
  update();
 }
 $('slam-weapon').addEventListener('change',e=>{state.w=e.target.value;state.evo=0;renderWeapon();renderSlots();update()});
-for(const [id,k] of Object.entries(FIELDS))$(id).addEventListener($(id).tagName==='SELECT'?'change':'input',e=>{state[k]=TEXT.includes(k)?e.target.value:Number(e.target.value)||0;update()});
+for(const [id,k] of Object.entries(FIELDS))$(id).addEventListener($(id).tagName==='SELECT'?'change':'input',e=>{state[k]=TEXT.includes(k)?e.target.value:Number(e.target.value)||0;
+ if(k==='enemy'){applyPreset(state);for(const [i,x] of Object.entries(FIELDS))if(BASE.includes(x))$(i).value=state[x]}
+ else if(BASE.includes(k)){state.enemy='';$('slam-enemy').value=''}
+ update();
+});
 for(const [id,k] of Object.entries(CHECKS))$(id).addEventListener('change',e=>{state[k]=e.target.checked;update()});
 $('slam-reset').addEventListener('click',()=>{state=structuredClone(EXAMPLE);renderAll()});
 load();renderBonus();renderAll();
