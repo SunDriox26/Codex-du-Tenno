@@ -277,3 +277,7 @@
 .mod-ghost.is-up{scale:1.05;box-shadow:0 14px 34px #000c}
 .mod-ghost::backdrop{display:none}
 @media(prefers-reduced-motion:reduce){.mod-ghost{transition:none}.mod-ghost.is-up{scale:1}}
+/* Aura, posture et Exilus suivent la même grille que les autres mods : 3 colonnes sur tablette, 2 sur téléphone.
+   (La règle par identifiant plus haut gardait 4 colonnes sur téléphone et écrasait la carte.) */
+@media(max-width:1180px){.build-page #build-special,.build-page #build-exilus-slot{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.build-page #build-special,.build-page #build-exilus-slot{grid-template-columns:repeat(2,minmax(0,1fr))}}

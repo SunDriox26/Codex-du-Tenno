@@ -238,3 +238,9 @@ test('Armes exaltées : onglets à part, mods de leur catégorie, sans Riven',()
 test('Onglets : les armes exaltées suivent la mêlée',()=>{
  const t=L.TABS.map(x=>x[0]);assert.deepEqual(t.slice(t.indexOf('Arme de mêlée'),t.indexOf('Arme de mêlée')+4),['Arme de mêlée','Arme exaltée','Arme exaltée 2','Compagnon']);
 });
+
+test('Aura et Exilus : même grille que les mods sur téléphone',()=>{
+ const css=fs.readFileSync(path.join(dist,'atelier-v57.css'),'utf8');
+ assert.match(css,/@media\(max-width:760px\)\{\.build-page #build-special,\.build-page #build-exilus-slot\{grid-template-columns:repeat\(2,/);
+ assert(fs.readFileSync(path.join(dist,'build.html'),'utf8').includes('atelier-v57.css'));
+});
