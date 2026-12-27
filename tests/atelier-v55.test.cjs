@@ -33,7 +33,7 @@ test('la carte échappe les textes et affiche coût, rang et effets',()=>{
  assert(!h.includes('<b>x'));assert.match(h,/rang 3\/10/);assert.equal((h.match(/class="on"/g)||[]).length,3);
 });
 test('tous les identifiants utilisés par l’Atelier existent dans la page',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
  for(const [,id] of js.matchAll(/(?:\$|on)\('(build-[\w-]+)'/g))assert(page.includes('id="'+id+'"'),id);
 });
 test('chaque mod a une illustration et une rareté connues',()=>{
@@ -149,12 +149,12 @@ test('Helminth : gardé dans la sauvegarde, retiré s’il n’est plus valable'
  assert.equal(L.unpack(JSON.parse(JSON.stringify(L.pack({Warframe:L.blank(eq('Ember'))}))),allA).loadout.Warframe.helminth,null);
 });
 test('page : la section Pouvoirs et ses scripts sont branchés',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
  assert(page.includes('id="build-abilities"'));assert(page.includes('id="build-side-abilities"'));assert(Object.values(AD.abilities).every(x=>/^[\w.-]+\.png$/.test(x.i)));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v53.js'));assert(js.includes("'abilities-v53.js'"));
 });
 
 test('Choisir un mod : recherche par effet, polarité, tri et mods absents du jeu',()=>{
- const P=require('../dist/build-picker-v54.js'),art={};vm.runInNewContext(fs.readFileSync(path.join(dist,'mod-art-v50.js'),'utf8'),{window:art});
+ const P=require('../dist/build-picker-v55.js'),art={};vm.runInNewContext(fs.readFileSync(path.join(dist,'mod-art-v50.js'),'utf8'),{window:art});
  const rarity=m=>art.CODEX_MOD_ART[m.id]?.[1]||'',frame=P.released(all.mods).filter(m=>m.type==='WARFRAME'&&m.compat==='WARFRAME');
  // « puissance » trouve Intensité par son effet, et les noms qui correspondent passent devant.
  const r=P.filter(frame,{q:'puissance',rarity}).map(m=>m.en);
@@ -179,22 +179,22 @@ test('Choisir un mod : recherche par effet, polarité, tri et mods absents du je
  for(const en of P.ABSENT)assert(!P.released(all.mods.concat(C2.mods)).some(m=>m.en===en),en);
  assert(all.mods.some(m=>m.en==='Primed Fast Deflection'),'les données de base ne sont pas modifiées');
  assert(P.released(all.mods).some(m=>m.en==='Primed Chamber')&&P.released(all.mods).some(m=>m.en==='Fast Deflection'));
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
- assert(page.indexOf('build-picker-v54.js')<page.indexOf('build-v54.js'));
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
+ assert(page.indexOf('build-picker-v55.js')<page.indexOf('build-v55.js'));
  for(const id of ['build-picker-quick','build-picker-pols','build-picker-sort'])assert(page.includes('id="'+id+'"')&&js.includes("'"+id+"'"),id);
  assert(js.includes('P.released(data.mods)'));
 });
 
 test('Déplacer un mod : échange, rang qui suit, emplacements refusés',()=>{
- const P=require('../dist/build-picker-v54.js'),fits=(m,s)=>!s.locked&&(m.only?m.only===s.kind:s.kind==='mod'||s.kind==='exilus'&&m.exilus);
+ const P=require('../dist/build-picker-v55.js'),fits=(m,s)=>!s.locked&&(m.only?m.only===s.kind:s.kind==='mod'||s.kind==='exilus'&&m.exilus);
  const A={id:'a'},B={id:'b'},X={id:'x',exilus:true},mk=()=>[{key:'1',kind:'mod',pol:'madurai',mod:A,rank:3},{key:'2',kind:'mod',pol:'',mod:B,rank:5},{key:'3',kind:'mod',pol:'',mod:null,rank:0},{key:'e',kind:'exilus',pol:'naramon',mod:null,rank:0},{key:'a',kind:'aura',pol:'',mod:{id:'au',only:'aura'},rank:5}];
  let s=mk();assert(P.moveMod(s,'1','2',fits));assert.deepEqual([s[0].mod,s[0].rank,s[1].mod,s[1].rank],[B,5,A,3]);assert.equal(s[0].pol,'madurai','la polarité reste à l\'emplacement');
  s=mk();assert(P.moveMod(s,'1','3',fits));assert.equal(s[0].mod,null);assert.equal(s[2].mod,A);assert.equal(s[2].rank,3);
  s=mk();assert(!P.canMove(s,'1','e',fits),'mod non Exilus');assert(!P.canMove(s,'1','1',fits));assert(!P.canMove(s,'3','1',fits),'emplacement vide');assert(!P.canMove(s,'1','a',fits));assert(!P.canMove(s,'a','1',fits));assert(!P.moveMod(s,'1','e',fits));assert.equal(s[0].mod,A);
  s=mk();s[0].mod=X;assert(P.moveMod(s,'1','e',fits));assert.equal(s[3].mod,X);assert(!P.canMove(s,'2','e',fits),'B ne peut pas aller en Exilus');assert(!P.canMove(s,'e','2',fits),'B ne peut pas prendre la place Exilus');assert(P.canMove(s,'e','3',fits));
  s=mk();s[3].locked=true;s[0].mod=X;assert(!P.canMove(s,'1','e',fits),'Exilus verrouillé');
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
- assert(page.indexOf('mod-drag-v54.js')<page.indexOf('build-v54.js'));assert(js.includes('CodexModDrag?.bind'));
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
+ assert(page.indexOf('mod-drag-v55.js')<page.indexOf('build-v55.js'));assert(js.includes('CodexModDrag?.bind'));
 });
 
 test('Ordre des blocs : mods, arcanes, fragments, pouvoirs',()=>{
