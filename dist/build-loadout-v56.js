@@ -1,7 +1,7 @@
 /* Build complet : un emplacement par catégorie, règles des compagnons, sauvegarde. Sans DOM. */
 (function(root,factory){const f=factory();if(typeof module==='object'&&module.exports)module.exports=f;else root.CodexLoadout=f(root.CodexBuildEngine,root.CodexRivenBuild,root.CodexAbilities)})(typeof window==='object'?window:globalThis,function(){return function(E,RB,AB){
 'use strict';
-const TABS=[['Warframe','Warframe'],['Arme principale','Principale'],['Arme secondaire','Secondaire'],['Arme de mêlée','Mêlée'],['Compagnon','Compagnon'],['Arch-Fusil','Arch-Fusil'],['Arch-Mêlée','Arch-Mêlée'],['Arme exaltée','Exaltée'],['Arme exaltée 2','Exaltée 2']];
+const TABS=[['Warframe','Warframe'],['Arme principale','Principale'],['Arme secondaire','Secondaire'],['Arme de mêlée','Mêlée'],['Arme exaltée','Exaltée'],['Arme exaltée 2','Exaltée 2'],['Compagnon','Compagnon'],['Arch-Fusil','Arch-Fusil'],['Arch-Mêlée','Arch-Mêlée']];
 // Une arme exaltée garde son type de mods (principale, secondaire, mêlée) mais se range dans les onglets « Exaltée ».
 const EXALTED=['Arme exaltée','Arme exaltée 2'],tabsOf=e=>e?.exalted?EXALTED:[e?.type];
 // Armes exaltées de la Warframe choisie, dans l'ordre des données.

@@ -234,3 +234,7 @@ test('Armes exaltées : onglets à part, mods de leur catégorie, sans Riven',()
  const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v56.js'),'utf8');
  assert(js.includes("'exalted-v56.js'"));assert(page.includes('build-loadout-v56.js'));
 });
+
+test('Onglets : les armes exaltées suivent la mêlée',()=>{
+ const t=L.TABS.map(x=>x[0]);assert.deepEqual(t.slice(t.indexOf('Arme de mêlée'),t.indexOf('Arme de mêlée')+4),['Arme de mêlée','Arme exaltée','Arme exaltée 2','Compagnon']);
+});
