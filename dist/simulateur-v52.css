@@ -70,6 +70,8 @@
 .sim-art{position:relative;display:block;flex:none;width:100%;aspect-ratio:5/2;overflow:hidden;background:#0d0f0c;border-bottom:1px solid var(--sim-line-soft)}
 /* Les images sont des cartes de mod entières : on ne garde que l'illustration, en haut de la carte. */
 .sim-art img{position:absolute;left:50%;top:0;width:150%;max-width:none;height:auto;transform:translate(-50%,-7%);pointer-events:none}
+/* Illustration seule : elle remplit le cadre. */
+.sim-art.is-full img{left:0;z-index:1;width:100%;height:100%;object-fit:cover;transform:none}
 .sim-art-riven{background:color-mix(in srgb,var(--sim-riven) 20%,#0d0f0c)}
 .sim-art-icon img{position:static;width:100%;height:100%;padding:.3rem;object-fit:contain;transform:none}
 .sim-slot-body{display:flex;flex:1;flex-direction:column;gap:.15rem;min-width:0;padding:.4rem .5rem .3rem}
@@ -327,3 +329,29 @@ html.sim-dragging .sim-slot:not(.is-target,.is-lifted,.sim-copy){opacity:.5}
 .sim-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1.1rem;border:1px solid var(--sim-line);border-radius:.3rem;color:var(--sim-body);text-decoration:none}
 .sim-tabs a:hover{border-color:var(--sim-edge);color:var(--sim-text)}
 .sim-tabs a[aria-current]{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 12%,transparent);color:var(--sim-text);font-weight:600}
+
+/* Filtre par polarité et tri, communs aux deux simulateurs (sim-mod-tools-v52.js). */
+.sim-mod-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin-top:.6rem}
+.sim-mod-tools[hidden]{display:none}
+.sim-pols{display:flex;flex-wrap:wrap;gap:.35rem}
+.sim-pol{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-width:2.6rem;min-height:2.5rem;padding:.2rem .55rem;border:1px solid var(--sim-line);border-radius:.35rem;background:none;color:var(--sim-body);font:inherit;font-size:.86rem;cursor:pointer;transition:border-color .15s ease-out,background-color .15s ease-out}
+.sim-pol .mod-pol{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sim-pol span{font-size:.76rem;color:var(--sim-muted);font-variant-numeric:tabular-nums}
+.sim-pol[aria-pressed=true]{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 12%,transparent);color:var(--sim-text)}
+.sim-pol:focus-visible{outline:2px solid var(--sim-gold);outline-offset:2px}
+@media(hover:hover){.sim-pol:hover{border-color:var(--sim-edge)}}
+.sim-page .sim-sort{display:flex;flex-direction:row;align-items:center;gap:.5rem;margin:0;font-size:.86rem;white-space:nowrap}
+.sim-page .sim-sort select{width:auto;min-height:2.5rem;margin:0;padding:.2rem .5rem;font:inherit;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
+@media(pointer:coarse){.sim-pol,.sim-page .sim-sort select{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.sim-pol{transition:none}}
+.sim-picker .sim-mod-tools{gap:.5rem .7rem}
+.sim-picker .sim-pol{min-width:2.3rem;gap:.25rem;padding:.2rem .4rem}
+/* Sur mobile, catégories et polarités tiennent chacune sur une ligne qui défile : la liste reste visible. */
+@media(max-width:699px){
+ .sim-picker :is(.sim-chips-small,.sim-pols){flex-wrap:nowrap;margin-inline:-1rem;padding-inline:1rem;overflow-x:auto;scrollbar-width:none}
+ .sim-picker :is(.sim-chip,.sim-pol){flex:none}
+ .sim-picker .sim-chips[hidden]{display:none}
+ .sim-picker .sim-mod-tools{display:grid;grid-template-columns:minmax(0,1fr)}
+ .sim-picker .sim-mod-tools[hidden]{display:none}
+ .sim-picker .sim-pol{min-width:2.75rem}
+}

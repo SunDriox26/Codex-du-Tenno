@@ -1,9 +1,9 @@
-/* Simulateur de build (mêlée), interface. Dépend de CodexSimEngine, CODEX_BUILD_DATA, CODEX_CRIT_MODES, CODEX_WEAPON_DAMAGE. */
+/* Simulateur de build (mêlée), interface. Dépend de CodexSimEngine, CodexModTools, CODEX_BUILD_DATA, CODEX_CRIT_MODES, CODEX_WEAPON_DAMAGE. */
 (function(){
 'use strict';
 const doc=typeof document==='object'?document:null;
-const E=typeof window==='object'?window.CodexSimEngine:null;
-if(!doc||!E||!doc.getElementById||!doc.getElementById('sim-out'))return;
+const E=typeof window==='object'?window.CodexSimEngine:null,T=typeof window==='object'?window.CodexModTools:null;
+if(!doc||!E||!T||!doc.getElementById||!doc.getElementById('sim-out'))return;
 const $=id=>doc.getElementById(id);
 const data=window.CODEX_BUILD_DATA||{};
 const damage=window.CODEX_WEAPON_DAMAGE||{};
@@ -47,7 +47,7 @@ const LIB_NOTES={
 };
 const CATS=[['reco','Conseillés'],['all','Tous'],...E.CATEGORY_ORDER.map(c=>[c,E.CATEGORY_LABELS[c]]),['utility',E.CATEGORY_LABELS.utility]];
 // sel : emplacement dont la fenêtre de choix est ouverte. lib et pick : filtres de la liste de la page et de la fenêtre.
-const state={weapon:'',attack:'a0',slots:{},sel:null,lib:{kind:'mod',cat:'reco',query:''},pick:{cat:'reco',query:''}};
+const state={weapon:'',attack:'a0',slots:{},sel:null,lib:{kind:'mod',cat:'reco',query:'',pol:'',sort:'use'},pick:{cat:'reco',query:'',pol:'',sort:'use'}};
 const MOD_KEYS=[...KEYS,'exilus'];
 const flying=new Map();
 const reduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -135,7 +135,7 @@ function renderAttacks(){
 
 /* ── Emplacements ── */
 function art(item,cls){
- const box=el('span',{class:cls,'aria-hidden':'true'}),src=item?.image||'';
+ const full=T.art(item),box=el('span',{class:cls+(full?' is-full':''),'aria-hidden':'true'}),src=full||item?.image||'';
  if(/^(https:\/\/|images\/)/.test(src)){
   const img=el('img',{src,alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',draggable:'false'});
   img.addEventListener('error',()=>img.remove());box.append(img);
@@ -257,12 +257,11 @@ function renderInspector(){
 /* ── Liste des mods ── */
 function candidates(kind){
  const w=currentWeapon();if(!w)return [];
- return kind==='arcane'?arcanes:meleeMods.filter(m=>E.compatible(m,w,kind));
+ return kind==='arcane'?arcanes:T.released(meleeMods).filter(m=>E.compatible(m,w,kind));
 }
-function libraryItems(kind,view){
- const all=candidates(kind),q=norm(view.query).trim();
- if(q)return all.filter(m=>norm(m.name).includes(q)||norm(m.en).includes(q)||norm(fxText(m,m.max)).includes(q));
- if(kind!=='mod'||view.cat==='all')return all;
+/** Mods de la liste avant le filtre de polarité et le tri : la recherche porte sur tout, sinon la catégorie choisie. */
+function libraryPool(all,kind,view){
+ if(view.query.trim()||kind!=='mod'||view.cat==='all')return all;
  if(view.cat==='reco'){const a=currentAttack();return (a?E.recommended(a):[]).map(n=>all.find(m=>m.en===n)).filter(Boolean)}
  return all.filter(m=>categoryOf(m)===view.cat);
 }
@@ -277,17 +276,22 @@ function tile(item,kind,prefix){
   el('span',{class:'sim-tile-body'},[el('span',{class:'sim-tile-name',text:item.name}),el('span',{class:'sim-tile-fx',text:fxText(item,item.max)}),stateText?el('span',{class:'sim-tile-state',text:stateText}):null])
  ]);
 }
+const bars={lib:T.bar($('sim-lib-tools'),state.lib,()=>renderLibrary()),pick:T.bar($('sim-pick-tools'),state.pick,()=>renderPicker())};
 /** Remplit une liste : celle de la page (prefix « lib ») ou celle de la fenêtre de choix (« pick »). */
 function renderList(prefix,box,kind,view){
- const list=libraryItems(kind,view),q=norm(view.query).trim(),a=currentAttack();
+ const all=candidates(kind),pool=libraryPool(all,kind,view),q=norm(view.query).trim(),a=currentAttack(),isMod=kind!=='arcane',byUse=kind==='mod'&&view.cat==='reco'&&!q;
+ // Les arcanes n'ont ni polarité ni drain : ni filtre ni tri pour eux.
+ $('sim-'+prefix+'-tools').hidden=!isMod;
+ const sort=isMod?bars[prefix].sync(all,T.filter(pool,{query:view.query}),byUse):'name';
+ const list=T.filter(pool,{query:view.query,pol:isMod?view.pol:'',sort});
  $('sim-'+prefix+'-cats').hidden=kind!=='mod';
  for(const c of doc.querySelectorAll('input[name="sim-'+prefix+'-cat"]'))c.checked=c.value===view.cat;
  let note=LIB_NOTES[kind]||'';
- if(q)note=list.length+' résultat'+(list.length>1?'s':'')+' pour cette recherche.';
- else if(kind==='mod'&&view.cat==='reco'&&a)note='Sélection pour : '+attackLabel(a).toLowerCase()+', du plus utile au moins utile.';
+ if(q)note=T.count(list,view.query);
+ else if(byUse&&a)note='Sélection pour : '+attackLabel(a).toLowerCase()+(sort==='use'?', du plus utile au moins utile.':'.');
  $('sim-'+prefix+'-note').textContent=note;
  box.textContent='';box.classList.toggle('is-long',prefix==='lib'&&list.length>24);
- if(!list.length){box.append(el('p',{class:'sim-lib-empty',text:q?'Aucun résultat. Essaie un autre mot, en français ou en anglais.':'Rien de compatible avec cette arme dans cette catégorie.'}));return}
+ if(!list.length){box.append(el('p',{class:'sim-lib-empty',text:q||view.pol?'Aucun résultat. Essaie un autre mot, ou retire le filtre de polarité.':'Rien de compatible avec cette arme dans cette catégorie.'}));return}
  for(const item of list)box.append(tile(item,kind,prefix));
 }
 function renderLibrary(){
@@ -360,23 +364,12 @@ function pickFromLibrary(item,kind,source){
 /* ── Fenêtre de choix, ouverte sur un emplacement ── */
 const picker=$('sim-picker');
 const finePointer=()=>!!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
-function anchorPicker(card){
- const p=picker.style;p.left=p.top=p.transformOrigin='';
- if(!card||window.innerWidth<700)return;
- const r=card.getBoundingClientRect(),w=picker.offsetWidth,h=picker.offsetHeight,vw=doc.documentElement.clientWidth,vh=window.innerHeight,gap=10;
- let left=r.right+gap;
- if(left+w>vw-gap)left=r.left-gap-w;
- if(left<gap)left=Math.min(Math.max(gap,r.left),vw-w-gap);
- const top=Math.min(Math.max(gap,r.top-24),Math.max(gap,vh-h-gap));
- p.left=left+'px';p.top=top+'px';
- p.transformOrigin=(r.left+r.width/2-left)+'px '+(r.top+r.height/2-top)+'px';
-}
 function openPicker(key,focus){
  landAll();
- state.sel=key;state.pick.query='';state.pick.cat='reco';$('sim-pick-search').value='';say('');
+ state.sel=key;state.pick.query='';state.pick.cat='reco';state.pick.pol='';$('sim-pick-search').value='';say('');
  refresh();
  if(!picker.open)picker.showModal();
- $('sim-pick-body').scrollTop=0;anchorPicker(slotEl(key));
+ $('sim-pick-body').scrollTop=0;T.anchor(picker,slotEl(key));
  // Au doigt, on n'ouvre pas le clavier virtuel d'office : il cacherait la liste.
  if(focus)focusFk(focus);else (finePointer()&&!resolve(key)?$('sim-pick-search'):$('sim-h-pick')).focus({preventScroll:true});
 }
@@ -1011,7 +1004,7 @@ $('sim-pick-search').addEventListener('keydown',e=>{
 });
 for(const [value,label] of Object.entries(KIND_LABELS)){
  const id='sim-lib-kind-'+value,input=el('input',{type:'radio',name:'sim-lib-kind',id,value});
- input.addEventListener('change',()=>{state.lib.kind=value;state.lib.query='';$('sim-lib-search').value='';renderLibrary()});
+ input.addEventListener('change',()=>{state.lib.kind=value;state.lib.query='';state.lib.pol='';$('sim-lib-search').value='';renderLibrary()});
  $('sim-lib-kinds').append(el('label',{class:'sim-chip',for:id},[input,el('span',{text:label})]));
 }
 $('sim-riven-add').addEventListener('click',addRiven);

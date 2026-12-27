@@ -1,8 +1,8 @@
-/* Simulateur de slam, interface. Dépend de CodexSlamEngine, CodexSimEngine, CODEX_BUILD_DATA, CODEX_CRIT_MODES, CODEX_WEAPON_DAMAGE. */
+/* Simulateur de slam, interface. Dépend de CodexSlamEngine, CodexSimEngine, CodexModTools, CODEX_BUILD_DATA, CODEX_CRIT_MODES, CODEX_WEAPON_DAMAGE. */
 (function(){
 'use strict';
-const doc=document,$=id=>doc.getElementById(id),E=window.CodexSimEngine,S=window.CodexSlamEngine;
-if(!E||!S||!$('slam-out'))return;
+const doc=document,$=id=>doc.getElementById(id),E=window.CodexSimEngine,S=window.CodexSlamEngine,T=window.CodexModTools;
+if(!E||!S||!T||!$('slam-out'))return;
 const data=window.CODEX_BUILD_DATA||{},damage=window.CODEX_WEAPON_DAMAGE||{},modes=window.CODEX_CRIT_MODES?.modes||{};
 const fmt=(n,d=0)=>n==null||!Number.isFinite(n)?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:d});
 const signed=(n,d=1)=>(n>0?'+':'')+fmt(n,d);
@@ -13,7 +13,7 @@ const el=(tag,props={},kids=[])=>{
  for(const c of [].concat(kids))if(c!=null&&c!==false)n.append(c);
  return n;
 };
-// Un rôle = une couleur, la même dans les mods, les bonus, les critiques et le calcul (voir slam-v53.css).
+// Un rôle = une couleur, la même dans les mods, les bonus, les critiques et le calcul (voir slam-v54.css).
 const ROLE_OF_CATEGORY={slam:'slam',damage:'damage',crit:'crit',element:'element',physical:'element',combo:'combo',faction:'power'};
 const ROLE_OF_FX={critChance:'crit',critDamage:'crit',flatChance:'crit',flatDamage:'crit',element:'element',physical:'element',damage:'damage'};
 const ROLE_OF_BONUS={crescendo:'combo',hatred:'slam',anguish:'slam',dynaChance:'crit',dynaDamage:'crit'};
@@ -84,22 +84,73 @@ const slotName=v=>v===RIVEN?'Riven':modByEn.get(v)?.name||'';
 const modText=mod=>E.modLines(mod,mod.max).filter(l=>l.fx).map(l=>flat(l.fr)).join(' · ');
 let useful=[];
 function renderSlots(){
- const w=weapon();useful=S.usefulMods(melee,w);
- const groups=new Map();for(const m of useful){const c=E.category(m);if(!groups.has(c))groups.set(c,[]);groups.get(c).push(m)}
+ useful=S.usefulMods(T.released(melee),weapon());
  state.mods=state.mods.map(v=>v===RIVEN||useful.some(m=>m.en===v)?v:'');
  const box=$('slam-slots');box.textContent='';
  state.mods.forEach((v,i)=>{
-  const s=el('select',{id:'slam-slot-'+i},[el('option',{value:'',text:'Vide'}),el('option',{value:RIVEN,text:'Riven'})]);
-  for(const c of E.CATEGORY_ORDER)if(groups.has(c))s.append(el('optgroup',{label:E.CATEGORY_LABELS[c]},groups.get(c).map(m=>el('option',{value:m.en,text:m.name}))));
-  s.value=v;
-  const note=el('small',{id:'slam-slot-note-'+i}),art=el('span',{class:'slam-slot-art','aria-hidden':'true'}),kind=el('span',{class:'slam-slot-kind'}),label=el('label',{class:'slam-slot'},[art,el('span',{class:'slam-slot-head'},['Emplacement '+(i+1),kind]),s,note]);
-  s.addEventListener('change',()=>{
-   if(s.value===RIVEN)state.mods=state.mods.map((x,j)=>j!==i&&x===RIVEN?'':x);
-   state.mods[i]=s.value;state.mods.forEach((x,j)=>{$('slam-slot-'+j).value=x});update();
-  });
-  box.append(label);
+  const open=el('button',{type:'button',id:'slam-slot-'+i,class:'slam-slot-open','aria-haspopup':'dialog','aria-describedby':'slam-slot-note-'+i});
+  open.addEventListener('click',()=>openPicker(i));
+  box.append(el('div',{class:'slam-slot'},[el('span',{class:'slam-slot-art','aria-hidden':'true'}),el('span',{class:'slam-slot-head'},['Emplacement '+(i+1),el('span',{class:'slam-slot-kind'})]),open,el('small',{id:'slam-slot-note-'+i})]));
  });
 }
+
+/* ── Fenêtre de choix d'un mod ── */
+const picker=$('slam-picker'),view={slot:-1,cat:'all',query:'',pol:'',sort:'name'},bar=T.bar($('slam-pick-tools'),view,()=>renderPicker());
+const conflictAt=(mod,i)=>state.mods.findIndex((v,j)=>j!==i&&modByEn.has(v)&&v!==mod.en&&E.conflicts(modByEn.get(v),mod));
+function tile(mod){
+ const at=state.mods.indexOf(mod.en),clash=at<0?conflictAt(mod,view.slot):-1,role=ROLE_OF_CATEGORY[E.category(mod)]||'';
+ const text=at>=0?'Équipé, emplacement\u00a0'+(at+1):clash>=0?'Remplace '+slotName(state.mods[clash]):'';
+ const b=el('button',{type:'button',class:'sim-tile slam-tile'+(at>=0?' is-on':''),'data-en':mod.en,'data-role':role,'aria-pressed':String(at>=0)},[
+  el('span',{class:'sim-art is-full','aria-hidden':'true'},[roleIcon(role),picture(T.art(mod))]),
+  el('span',{class:'sim-tile-body'},[el('span',{class:'sim-tile-name',text:mod.name}),el('span',{class:'sim-tile-fx',text:modText(mod)}),text?el('span',{class:'sim-tile-state',text}):null])]);
+ return b;
+}
+function renderPicker(){
+ const cats=[['all','Tous'],...E.CATEGORY_ORDER.filter(c=>useful.some(m=>E.category(m)===c)).map(c=>[c,E.CATEGORY_LABELS[c]])],q=view.query.trim(),box=$('slam-pick-cats');
+ if(!cats.some(([c])=>c===view.cat))view.cat='all';
+ if(box.dataset.cats!==cats.join()){
+  box.dataset.cats=cats.join();box.textContent='';
+  for(const [value,label] of cats){
+   const input=el('input',{type:'radio',name:'slam-pick-cat',id:'slam-pick-cat-'+value,value});
+   input.addEventListener('change',()=>{view.cat=value;renderPicker()});
+   box.append(el('label',{class:'sim-chip',for:input.id},[input,el('span',{text:label})]));
+  }
+ }
+ for(const c of box.querySelectorAll('input'))c.checked=c.value===view.cat;
+ const pool=view.cat==='all'?useful:useful.filter(m=>E.category(m)===view.cat);
+ const sort=bar.sync(useful,T.filter(pool,{query:q}),false),list=T.filter(pool,{query:q,pol:view.pol,sort});
+ $('slam-pick-note').textContent=T.count(list,q);
+ const out=$('slam-pick-list');out.textContent='';
+ if(list.length)out.append(...list.map(tile));
+ else out.append(el('p',{class:'sim-lib-empty',text:'Aucun résultat. Essaie un autre mot, une autre catégorie, ou retire le filtre de polarité.'}));
+ const have=state.mods[view.slot];
+ $('slam-pick-riven').hidden=have===RIVEN;$('slam-pick-riven').textContent=state.mods.includes(RIVEN)?'Déplacer le Riven ici':'Mettre le Riven ici';
+ $('slam-pick-clear').hidden=!have;
+}
+function openPicker(i){
+ Object.assign(view,{slot:i,cat:'all',query:'',pol:''});$('slam-pick-search').value='';
+ $('slam-h-pick').textContent='Emplacement '+(i+1)+(state.mods[i]?' : '+slotName(state.mods[i]):'');
+ renderPicker();picker.showModal();$('slam-pick-body').scrollTop=0;T.anchor(picker,$('slam-slot-'+i).parentElement);
+ // Au doigt, on n'ouvre pas le clavier virtuel d'office : il cacherait la liste.
+ (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches?$('slam-pick-search'):$('slam-h-pick')).focus({preventScroll:true});
+}
+/** Met v dans l'emplacement ouvert. Déjà posé ailleurs : les deux échangent leur place. Un mod incompatible laisse la sienne. */
+function choose(v){
+ const i=view.slot,at=v?state.mods.indexOf(v):-1,mod=modByEn.get(v);
+ if(at>=0)[state.mods[at],state.mods[i]]=[state.mods[i],v];
+ else{if(mod)for(let j;(j=conflictAt(mod,i))>=0;)state.mods[j]='';state.mods[i]=v}
+ picker.close();update();$('slam-slot-'+i).focus({preventScroll:true});
+}
+$('slam-pick-list').addEventListener('click',e=>{const b=e.target.closest('.sim-tile');if(b)choose(b.dataset.en)});
+$('slam-pick-riven').addEventListener('click',()=>choose(RIVEN));
+$('slam-pick-clear').addEventListener('click',()=>choose(''));
+$('slam-pick-close').addEventListener('click',()=>picker.close());
+picker.addEventListener('click',e=>{if(e.target===picker)picker.close()});
+$('slam-pick-search').addEventListener('input',e=>{view.query=e.target.value;renderPicker()});
+$('slam-pick-search').addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;e.preventDefault();
+ const first=view.query.trim()?$('slam-pick-list').querySelector('.sim-tile'):null;if(first)choose(first.dataset.en);
+});
 function renderRiven(){
  const box=$('slam-riven-lines');box.textContent='';
  state.riven.forEach((line,i)=>{
@@ -306,10 +357,11 @@ function renderSteps(input,r){
 function update(){
  const w=weapon();
  $('slam-riven').hidden=!state.mods.includes(RIVEN);
- state.mods.forEach((v,i)=>{const mod=modByEn.get(v),l=$('slam-slot-'+i).closest('label'),c=mod?E.category(mod):'',art=l.querySelector('.slam-slot-art');
+ state.mods.forEach((v,i)=>{const mod=modByEn.get(v),open=$('slam-slot-'+i),l=open.parentElement,c=mod?E.category(mod):'',art=l.querySelector('.slam-slot-art');
   l.dataset.role=v===RIVEN?'riven':ROLE_OF_CATEGORY[c]||'';l.classList.toggle('is-empty',!v);
+  open.textContent=slotName(v)||'Choisir un mod';open.setAttribute('aria-label','Emplacement '+(i+1)+' : '+(slotName(v)||'vide')+'. '+(v?'Changer':'Choisir un mod'));
   l.querySelector('.slam-slot-kind').textContent=v===RIVEN?'Riven':mod?E.CATEGORY_LABELS[c]:'Vide';
-  if(art.dataset.mod!==v){art.dataset.mod=v;art.textContent='';art.append(...[roleIcon(l.dataset.role),picture(mod?.image)].filter(Boolean))}
+  if(art.dataset.mod!==v){art.dataset.mod=v;art.textContent='';art.append(...[roleIcon(l.dataset.role),picture(T.art(mod))].filter(Boolean))}
   $('slam-slot-note-'+i).textContent=mod?modText(mod):''});
  const dup=state.mods.filter((v,i)=>{const m=modByEn.get(v);return m&&state.mods.slice(0,i).some(x=>modByEn.has(x)&&E.conflicts(modByEn.get(x),m))}).map(slotName);
  $('slam-mod-note').textContent=dup.length?dup.join(', ')+' : en double ou incompatible, compté une seule fois.':'';

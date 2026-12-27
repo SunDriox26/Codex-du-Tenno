@@ -1,6 +1,6 @@
 /* Simulateur de slam (frappe au sol lourde) : moteur pur, sans DOM. S'appuie sur CodexSimEngine pour lire les mods,
    les fragments et l'échelle des ennemis. Valeurs des effets : wiki.warframe.com, relevées le 26/12/2026.
-   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v55.test.cjs). */
+   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v56.test.cjs). */
 (function(root,factory){
  const node=typeof module==='object'&&module.exports;
  const api=factory(node?require('./simulateur-engine-v50.js'):root.CodexSimEngine);
