@@ -19,7 +19,7 @@
 .build-library summary{cursor:pointer;min-height:44px;display:list-item;line-height:44px;color:var(--kuva-e5ca86,#e5ca86)}
 
 /* Emplacements du build */
-.load-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem;margin:0 0 1rem}
+.load-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4rem,1fr));gap:.5rem;margin:0 0 1rem}
 .load-tab{display:flex;align-items:center;gap:.6rem;min-width:0;min-height:68px;padding:.4rem .6rem;text-align:left;font:inherit;color:var(--kuva-f5ebd6,#f5ebd6);background:#111412;border:1px solid var(--kuva-50472e,#50472e);border-radius:5px;cursor:pointer}
 .load-tab::before{content:none!important}
 .load-tab:hover{border-color:var(--kuva-cfb16d,#cfb16d)}
