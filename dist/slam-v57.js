@@ -41,8 +41,8 @@ const EXAMPLE={w:'Hate',evo:0,form:false,evobase:false,mods:['Galvanized Steel',
  riven:[['damage',160],['',''],['',''],['','']],combo:12,frame:'Revenant',helminth:'xata',own:true,strength:349,violet:0,violettau:3,energy:true,
  bonus:['crescendo','tenacious','hatred','anguish'],augs:{},enemy:'thrax-centurion',level:9999,sp:true,auras:1,layer:0,faction:'',baseLevel:1,health:0,shield:0,armor:0,overguard:0};
 const BASE=['faction','baseLevel','health','shield','armor','overguard'];
-const preset=()=>E.ENEMIES.find(e=>e.id===state.enemy);
-const applyPreset=s=>{const p=E.ENEMIES.find(e=>e.id===s.enemy);if(p)for(const k of BASE)s[k]=p[k]};
+const preset=()=>S.TARGETS.find(e=>e.id===state.enemy);
+const applyPreset=s=>{const p=S.TARGETS.find(e=>e.id===s.enemy);if(p)for(const k of BASE)s[k]=p[k]};
 applyPreset(EXAMPLE);
 let state=structuredClone(EXAMPLE);
 const weapon=()=>weapons.find(w=>w.en===state.w)||weapons[0];
@@ -218,13 +218,13 @@ function syncAugments(given,strength){
   if(n)n.closest('label').hidden=!c.checked;
  }
 }
-const BONUS_GROUPS=[['melee','Arcane de mêlée',S.GROUP_MAX.melee],['warframe','Arcanes de Warframe',S.GROUP_MAX.warframe],['mods','Mods de Warframe et de compagnon'],['other','École, Opérateur et Voruna']];
-const bonusGroup=b=>b.group||(/^Mod /.test(b.where)?'mods':'other');
+const BONUS_GROUPS=[['melee','Arcane de mêlée',S.GROUP_MAX.melee],['warframe','Arcanes de Warframe',S.GROUP_MAX.warframe],['mods','Mods de Warframe et de compagnon'],['other','École et Opérateur'],['power','Pouvoir de Voruna']];
+const bonusGroup=b=>b.power?'power':b.group||(/^Mod /.test(b.where)?'mods':'other');
 function renderBonus(){
  const box=$('slam-bonus'),lists=new Map();box.textContent='';
  for(const [key,title,max] of BONUS_GROUPS){
   const list=el('div',{class:'slam-bonus-list'});lists.set(key,list);
-  box.append(el('fieldset',{class:'slam-bonus-group'},[el('legend',{},[title,max?el('span',{class:'slam-count',id:'slam-count-'+key}):null]),list]));
+  box.append(el('fieldset',{class:'slam-bonus-group',id:'slam-group-'+key},[el('legend',{},[title,max?el('span',{class:'slam-count',id:'slam-count-'+key}):null]),list]));
  }
  for(const [id,b] of Object.entries(S.BONUSES)){
   const c=el('input',{type:'checkbox',id:'slam-b-'+id});
@@ -244,6 +244,7 @@ function renderBonus(){
 }
 function syncBonus(){
  const w=weapon();
+ $('slam-bonus').querySelector('#slam-group-power').hidden=S.ownPower(state.frame)!=='dynar'; // Furtivité de Dynar ne sert qu'à Voruna
  for(const [id,b] of Object.entries(S.BONUSES)){
   const c=$('slam-b-'+id),off=(b.power&&S.ownPower(state.frame)!==b.power)||(b.classes&&!b.classes.includes(w.class));
   c.disabled=!!off;c.checked=!off&&state.bonus.includes(id);c.closest('label').classList.toggle('is-off',!!off);
@@ -378,10 +379,11 @@ function update(){
 const FIELDS={'slam-strength':'strength','slam-violet':'violet','slam-violettau':'violettau','slam-level':'level','slam-faction':'faction','slam-base-level':'baseLevel','slam-health':'health','slam-shield':'shield','slam-armor':'armor','slam-overguard':'overguard','slam-enemy':'enemy','slam-auras':'auras','slam-frame':'frame','slam-combo':'combo','slam-helminth':'helminth','slam-evo':'evo','slam-layer-slot':'layer'};
 const CHECKS={'slam-form':'form','slam-evobase':'evobase','slam-own':'own','slam-energy':'energy','slam-sp':'sp'};
 const TEXT=['frame','helminth','enemy','faction'];
+const syncBase=()=>{for(const [id,k] of Object.entries(FIELDS))if(BASE.includes(k))$(id).value=state[k]};
 function renderAll(){
  options($('slam-weapon'),weapons.map(w=>[w.en,w.name]),state.w);
  options($('slam-frame'),[['','Aucune'],...families.map(f=>[f,f])],state.frame);
- options($('slam-enemy'),[...E.ENEMIES.map(e=>[e.id,e.label]),['','Personnalisée']],state.enemy);
+ options($('slam-enemy'),[...S.TARGETS.map(e=>[e.id,E.FACTIONS[e.faction].label.replace(/ \(.*/,'')+' : '+e.label+' ('+fmt(e.health)+' PV)']),['','Personnalisée']],state.enemy);
  options($('slam-faction'),Object.entries(E.FACTIONS).map(([k,f])=>[k,f.label]),state.faction);
  renderWeapon();renderSlots();renderRiven();renderAugments();
  for(const [id,k] of Object.entries(FIELDS))if(!['slam-helminth','slam-evo','slam-layer-slot'].includes(id))$(id).value=state[k];
@@ -391,7 +393,8 @@ function renderAll(){
 }
 $('slam-weapon').addEventListener('change',e=>{state.w=e.target.value;state.evo=0;renderWeapon();renderSlots();update()});
 for(const [id,k] of Object.entries(FIELDS))$(id).addEventListener($(id).tagName==='SELECT'?'change':'input',e=>{state[k]=TEXT.includes(k)?e.target.value:Number(e.target.value)||0;
- if(k==='enemy'){applyPreset(state);$('slam-base').open=!state.enemy;for(const [i,x] of Object.entries(FIELDS))if(BASE.includes(x))$(i).value=state[x]}
+ if(k==='enemy'){applyPreset(state);if(!state.enemy)$('slam-base').open=true;syncBase()}
+ else if(k==='faction'){state.enemy=S.targetOf(state.faction)?.id||'';applyPreset(state);$('slam-enemy').value=state.enemy;syncBase()}
  else if(k==='combo'&&state.combo<E.comboMax(weapon()))state.bonus=state.bonus.filter(x=>x!=='crescendo');
  else if(k==='frame')renderAugments();
  else if(BASE.includes(k)){state.enemy='';$('slam-enemy').value=''}

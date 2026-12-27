@@ -1,6 +1,6 @@
 /* Simulateur de slam (frappe au sol lourde) : moteur pur, sans DOM. S'appuie sur CodexSimEngine pour lire les mods,
    les fragments et l'échelle des ennemis. Valeurs des effets : wiki.warframe.com, relevées le 26/12/2026.
-   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v56.test.cjs). */
+   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v57.test.cjs). */
 (function(root,factory){
  const node=typeof module==='object'&&module.exports;
  const api=factory(node?require('./simulateur-engine-v50.js'):root.CodexSimEngine);
@@ -114,6 +114,28 @@ function incarnon(en){
  const i=INCARNON[en];
  return i?{base:i.base,evo:i.evo.map(([label,chance,multiplier=0])=>({label,chance,multiplier}))}:null;
 }
+
+/* Cibles proposées : le Thrax d'abord, puis l'ennemi qui a le plus de santé de base dans chaque faction. Fiches du wiki
+   (Module:Enemies/data) relevées le 27/12/2026, noms français du jeu. Écartés : boss, cibles à assassiner, ennemis d'événement ou de
+   quête, véhicules, démolisseurs, et ceux dont une protection à part fausserait le calcul (Juggernaut, Raknoïdes, Chacal, Aérolyste). */
+const foe=(id,label,faction,health,shield,armor,overguard=0,baseLevel=1)=>({id,label,faction,baseLevel,health,shield,armor,overguard});
+const TARGETS=[...E.ENEMIES,
+ foe('manic-bombard-drekar','Bombardier Maniaque Drekar','grineer',1750,0,500),
+ foe('hyekka-kuva','Maître de Hyekka Kuva','kuva',650,0,200),
+ foe('dedicant','Dédicateur Scaldra','scaldra',2000,0,500,22),
+ foe('vertec-aurax','Vertec Aurax','corpus',1500,750,0),
+ foe('arca-kucumatz','Arca Kucumatz Amalgame','amalgam',1500,400,0),
+ foe('boiler','Éclabousseur','infested',1200,0,0,0,12),
+ foe('jugulus-rex','Jugulus Rex Deimos','deimos',2000,0,300),
+ foe('babau','Babau Techrot','techrot',10000,500,0),
+ foe('artilleuse-corrompue','Artilleuse Lourde Corrompue','orokin',700,0,500,0,8),
+ foe('conculyste','Conculyste','sentient',1150,0,150),
+ foe('bonewidow-rebelle','Bonewidow Rebelle','murmur',7500,0,500),
+ foe('diacre-narmer','Diacre Narmer','narmer',5000,0,50),
+ foe('libritor','Anarque Libritor','anarch',325,0,150)
+];
+/** Cible proposée pour une faction ; rien pour une faction sans ennemi, comme « Neutre ». */
+const targetOf=faction=>TARGETS.find(t=>t.faction===faction)||null;
 
 const num=(v,min,max,def)=>{if(v==null||v==='')return def;const n=Number(String(v).replace(',','.').replace(/\s/g,''));return Number.isFinite(n)?Math.min(max,Math.max(min,n)):def};
 const heavySlam=(id,damage,modes)=>E.attacksFor(id,damage,modes).find(a=>a.slam&&a.heavy)||null;
@@ -259,5 +281,5 @@ const usefulMods=(mods,weapon)=>mods.filter(m=>!NEVER.includes(m.en)&&E.compatib
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.
 const RIVEN_STATS=Object.keys(E.RIVEN_STATS).filter(k=>!['range','speed','status'].includes(k));
 
-return {simulate,effects,maxLevel,compareCrit,bestRiven,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR};
+return {TARGETS,targetOf,simulate,effects,maxLevel,compareCrit,bestRiven,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR};
 });
