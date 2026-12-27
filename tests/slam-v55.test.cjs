@@ -95,12 +95,12 @@ test('meilleur Riven : jets possibles en jeu, au moins aussi bon que tout autre 
 });
 test('comparaison des mods critiques, Riven et Incarnon',()=>{
  const mods=S.usefulMods(D.mods,hate),list=S.compareCrit(sheet(),2,mods);
- assert.deepEqual(list.map(x=>x.mod.en).sort(),['Blood Rush','Gladiator Might','Organ Shatter']);assert.equal(list.filter(x=>x.current).length,1);
+ assert.deepEqual(list.map(x=>x.mod.en).sort(),['Blood Rush','Gladiator Might']);assert.equal(list.filter(x=>x.current).length,1);
  assert(list.every((x,i)=>!i||x.result.center.min.damage<=list[i-1].result.center.min.damage));
- assert(!list.some(x=>x.mod.en==='True Steel'),'doublon d’Acier Galvanisé');
+ assert.deepEqual(S.compareCrit(sheet(),0,mods).map(x=>x.mod.en).sort(),['Galvanized Steel','Gladiator Might','Sacrificial Steel']);
+ assert(!mods.some(m=>['True Steel','Organ Shatter','Amalgam Organ Shatter'].includes(m.en)),'mods sans intérêt pour un slam');
  const free=sheet();free.slots[0]=null;const names=(i,x)=>S.compareCrit(x,i,mods).map(c=>c.mod.en);
- assert(names(2,free).includes('Galvanized Steel')&&names(2,free).includes('Organ Shatter'));assert(!names(2,free).some(n=>['True Steel','Amalgam Organ Shatter'].includes(n)));
- free.slots[2]=slot('True Steel');assert(names(2,free).includes('True Steel'),'le mod du build reste affiché');
+ assert(names(2,free).includes('Galvanized Steel'));
  assert(!mods.some(m=>m.en==='Condition Overload'),'bonus par statut écarté');
  assert(!S.RIVEN_STATS.includes('range')&&!S.RIVEN_STATS.includes('speed'));
  for(const en of Object.keys(S.INCARNON))if(en!=='Mk1-Bo')assert(weapon(en),en);

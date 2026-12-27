@@ -39,7 +39,7 @@ const RIVEN='riven',SLOTS=8,LINES=4;
 // L'exemple reprend le tableur de Nony.
 const EXAMPLE={w:'Hate',evo:0,form:false,evobase:false,mods:['Galvanized Steel','Primed Pressure Point','Blood Rush','Seismic Wave',RIVEN,'Focus Energy','North Wind','Primed Fever Strike'],
  riven:[['damage',160],['',''],['',''],['','']],combo:12,frame:'Revenant',helminth:'xata',own:true,strength:349,violet:0,violettau:3,energy:true,
- bonus:['crescendo','tenacious','hatred','anguish'],augs:{},enemy:'thrax-centurion',level:9999,sp:true,auras:1,layer:2,versus:'',faction:'',baseLevel:1,health:0,shield:0,armor:0,overguard:0};
+ bonus:['crescendo','tenacious','hatred','anguish'],augs:{},enemy:'thrax-centurion',level:9999,sp:true,auras:1,layer:0,faction:'',baseLevel:1,health:0,shield:0,armor:0,overguard:0};
 const BASE=['faction','baseLevel','health','shield','armor','overguard'];
 const preset=()=>E.ENEMIES.find(e=>e.id===state.enemy);
 const applyPreset=s=>{const p=E.ENEMIES.find(e=>e.id===s.enemy);if(p)for(const k of BASE)s[k]=p[k]};
@@ -248,7 +248,7 @@ function renderCrit(input,r){
  const tiers=$('slam-tiers');tiers.textContent='';
  tiers.append(table('Dégât de chaque palier',['Palier','Chance','Critique','Dégât au centre'],c.tiers.map(t=>row([tierCell(t.tier),fmt(t.probability*100,1)+' %','×'+fmt(t.multiplier,2),fmt(r.body*t.multiplier)]))));
 }
-/* Barres de comparaison : même échelle pour le build, un autre mod et le meilleur Riven. */
+/* Barres de comparaison : même échelle pour le build, chaque autre mod critique et le meilleur Riven. */
 const PARTS=[['base','Arme',p=>p.base],['evo','Incarnon',p=>p.evo],['crit','Mods',p=>p.mods],['combo','Combo (Coup de Sang)',p=>p.combo],['riven','Riven',p=>p.riven],['power','Arcanes et pouvoirs fixes',p=>p.flat]];
 const TIER_TEXT=t=>t?'palier '+t+' garanti':'aucun palier garanti';
 function renderGauges(now,rows,riven){
@@ -291,10 +291,9 @@ function renderLayer(input){
  const s=$('slam-layer-slot');options(s,state.mods.map((v,i)=>[i,(i+1)+'. '+(slotName(v)||'Emplacement vide')]),state.layer);
  const list=S.compareCrit(input,state.layer,useful),now=S.simulate(input),box=$('slam-layer');box.textContent='';
  // Le Riven déjà posé est remplacé par le meilleur ; sinon il prend l'emplacement testé.
- const others=list.filter(x=>!x.current),pick=others.find(x=>x.mod.en===state.versus)||others[0],at=state.mods.indexOf(RIVEN)<0?state.layer:state.mods.indexOf(RIVEN),riven=S.bestRiven(input,at,window.CODEX_RIVEN);
- options($('slam-layer-mod'),others.length?others.map(x=>[x.mod.en,x.mod.name]):[['','Aucun autre mod critique']],pick?.mod.en||'');
+ const others=list.filter(x=>!x.current),at=state.mods.indexOf(RIVEN)<0?state.layer:state.mods.indexOf(RIVEN),riven=S.bestRiven(input,at,window.CODEX_RIVEN);
  const gone=slotName(state.mods[state.layer]);
- renderGauges(now,[{name:'Ton build',result:now,now:true},pick?{name:pick.mod.name+(gone?' à la place de '+gone:''),result:pick.result}:null,riven?{name:state.mods[at]===RIVEN?'Meilleur Riven, à la place du tien':'Meilleur Riven'+(gone?', à la place de '+gone:''),result:riven.result}:null].filter(Boolean),riven);
+ renderGauges(now,[{name:'Ton build'+(gone?' ('+gone+')':''),result:now,now:true},...others.map(x=>({name:x.mod.name,result:x.result})),riven?{name:state.mods[at]===RIVEN?'Meilleur Riven, à la place du tien':'Meilleur Riven'+(gone?', à la place de '+gone:''),result:riven.result}:null].filter(Boolean),riven);
  const line=(name,r,cls)=>{const d=now.center.min.damage?(r.center.min.damage/now.center.min.damage-1)*100:0;
   return row([name,fmt(r.crit.chance,1)+' %','×'+fmt(r.crit.multiplier,2),String(r.crit.minTier),el('span',{},[fmt(r.center.min.damage),el('small',{text:cls?'build actuel':signed(d)+' %',class:cls?null:d>0?'slam-yes':d<0?'slam-no':null})])],cls)};
  const rows=list.map(x=>line(x.mod.name,x.result,x.current?'is-current':null));
@@ -346,16 +345,16 @@ function update(){
 }
 
 /* ── Démarrage ── */
-const FIELDS={'slam-strength':'strength','slam-violet':'violet','slam-violettau':'violettau','slam-level':'level','slam-faction':'faction','slam-base-level':'baseLevel','slam-health':'health','slam-shield':'shield','slam-armor':'armor','slam-overguard':'overguard','slam-enemy':'enemy','slam-auras':'auras','slam-frame':'frame','slam-combo':'combo','slam-helminth':'helminth','slam-evo':'evo','slam-layer-slot':'layer','slam-layer-mod':'versus'};
+const FIELDS={'slam-strength':'strength','slam-violet':'violet','slam-violettau':'violettau','slam-level':'level','slam-faction':'faction','slam-base-level':'baseLevel','slam-health':'health','slam-shield':'shield','slam-armor':'armor','slam-overguard':'overguard','slam-enemy':'enemy','slam-auras':'auras','slam-frame':'frame','slam-combo':'combo','slam-helminth':'helminth','slam-evo':'evo','slam-layer-slot':'layer'};
 const CHECKS={'slam-form':'form','slam-evobase':'evobase','slam-own':'own','slam-energy':'energy','slam-sp':'sp'};
-const TEXT=['versus','frame','helminth','enemy','faction'];
+const TEXT=['frame','helminth','enemy','faction'];
 function renderAll(){
  options($('slam-weapon'),weapons.map(w=>[w.en,w.name]),state.w);
  options($('slam-frame'),[['','Aucune'],...families.map(f=>[f,f])],state.frame);
  options($('slam-enemy'),[...E.ENEMIES.map(e=>[e.id,e.label]),['','Personnalisée']],state.enemy);
  options($('slam-faction'),Object.entries(E.FACTIONS).map(([k,f])=>[k,f.label]),state.faction);
  renderWeapon();renderSlots();renderRiven();renderAugments();
- for(const [id,k] of Object.entries(FIELDS))if(!['slam-helminth','slam-evo','slam-layer-slot','slam-layer-mod'].includes(id))$(id).value=state[k];
+ for(const [id,k] of Object.entries(FIELDS))if(!['slam-helminth','slam-evo','slam-layer-slot'].includes(id))$(id).value=state[k];
  for(const [id,k] of Object.entries(CHECKS))$(id).checked=state[k];
  $('slam-base').open=!state.enemy; // repliées, sauf pour une cible personnalisée
  update();

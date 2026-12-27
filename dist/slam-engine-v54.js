@@ -219,13 +219,11 @@ function maxLevel(input,edge=false){
  return lo;
 }
 
-// Versions dépassées par une autre du même mod : jamais proposées dans la comparaison, sauf si le build les porte déjà.
-const OUTCLASSED=['True Steel','Amalgam Organ Shatter'];
 const CRIT_KINDS=['critChance','bloodRush','critDamage'];
 /** Le même build avec chaque mod critique possible à la place de l'emplacement index, du plus fort dégât sûr au plus faible. */
 function compareCrit(input,index,mods){
  const slots=(input.slots||[]).slice(),others=slots.filter((s,i)=>i!==index&&s?.mod);
- return mods.filter(mod=>(!OUTCLASSED.includes(mod.en)||slots[index]?.mod?.en===mod.en)&&!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
+ return mods.filter(mod=>!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
   const slot={mod,rank:mod.max,stacks:E.maxStacks(mod)};
   if(!E.slotEffects(slot).some(f=>CRIT_KINDS.includes(f.k)))return null;
   const next=slots.slice();next[index]=slot;
@@ -254,8 +252,10 @@ function bestRiven(input,index,calc){
 }
 
 const USEFUL=['damage','heavyDamage','critChance','bloodRush','critDamage','elem','combined','phys','slam','heavyEff','initialCombo','faction'];
+// Jamais proposés (choix de Nony) : Acier Véritable est dépassé par ses autres versions, Fracas d'Organes accélère la charge lourde, sans effet sur un slam.
+const NEVER=['True Steel','Organ Shatter','Amalgam Organ Shatter'];
 /** Mods de mêlée compatibles dont au moins un effet sert au slam. */
-const usefulMods=(mods,weapon)=>mods.filter(m=>E.compatible(m,weapon)&&E.modLines(m,m.max).some(l=>USEFUL.includes(l.fx?.k==='stack'?l.fx.sk:l.fx?.k)));
+const usefulMods=(mods,weapon)=>mods.filter(m=>!NEVER.includes(m.en)&&E.compatible(m,weapon)&&E.modLines(m,m.max).some(l=>USEFUL.includes(l.fx?.k==='stack'?l.fx.sk:l.fx?.k)));
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.
 const RIVEN_STATS=Object.keys(E.RIVEN_STATS).filter(k=>!['range','speed','status'].includes(k));
 
