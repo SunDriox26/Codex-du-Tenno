@@ -267,3 +267,13 @@
 @media(hover:hover){.picker-chip:hover,.picker-pol:hover{border-color:var(--kuva-b59c64,#b59c64)}}
 @media(pointer:coarse){.picker-chip,.picker-pol,.picker-sort select{min-height:2.75rem}.picker-pol{min-width:2.9rem}}
 @media(max-width:620px){.picker-quick,.picker-pols{flex-wrap:nowrap;overflow-x:auto;margin:0 -.7rem;padding:0 .7rem .2rem;scrollbar-width:none}.picker-chip,.picker-pol{flex:none}.picker-row{display:grid;grid-template-columns:minmax(0,1fr)}.build-picker .picker-sort{justify-content:space-between}}
+/* Prendre et déplacer un mod : la carte suit le pointeur, les emplacements possibles s'éclairent. */
+.mod-card[data-pick-slot]:not(.mod-empty){cursor:grab}
+.mod-dragging,.mod-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.mod-card.is-lifted{opacity:.28}
+.mod-card.is-target{border-color:var(--kuva-b59c64,#b59c64);box-shadow:0 0 0 1px var(--kuva-b59c64,#b59c64)}
+.mod-card.is-drop{border-color:var(--kuva-f6e3a8,#f6e3a8);box-shadow:0 0 0 2px var(--kuva-debf78,#debf78),0 0 18px #debf7855}
+.mod-ghost{position:fixed;inset:0 auto auto 0;margin:0;z-index:60;pointer-events:none;will-change:transform;aspect-ratio:auto;box-shadow:0 0 0 #0000;transition:box-shadow .18s ease-out,scale .18s cubic-bezier(.23,1,.32,1)}
+.mod-ghost.is-up{scale:1.05;box-shadow:0 14px 34px #000c}
+.mod-ghost::backdrop{display:none}
+@media(prefers-reduced-motion:reduce){.mod-ghost{transition:none}.mod-ghost.is-up{scale:1}}
