@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v53.js');
+const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v54.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-6)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const weapon=en=>D.equipment.find(x=>x.en===en&&x.type==='Arme de mêlée');
@@ -83,6 +83,16 @@ test('mods d’augmentation : noms du jeu, valeurs et place dans le calcul',()=>
  near(base('Frost',{'Biting Frost':1}).crit.chance,off.crit.chance); // les Thrax ont de la Garde renforcée
  near(base('Frost',{'Biting Frost':1},{enemy:{...thrax,overguard:0,level:9999}}).crit.chance,off.crit.chance+80);
 });
+test('meilleur Riven : jets possibles en jeu, au moins aussi bon que tout autre Riven à deux bonus',()=>{
+ const C=require('../dist/riven-calcul-v25.js'),input=sheet({auras:1}),t0=performance.now(),b=S.bestRiven(input,4,C);
+ assert(performance.now()-t0<1500);assert(b.stats.length>=3&&b.stats.length<=4);assert.equal(b.stats.filter(s=>s.value<0).length,1);
+ b.stats.forEach((s,i)=>{const g=E.rivenRange(b.stats,i,C);assert(s.value<=Math.max(g.min,g.max)+.06&&s.value>=Math.min(g.min,g.max)-.06,s.stat)});
+ const put=riven=>{const slots=input.slots.slice();slots[4]={riven};return S.simulate({...input,slots}).center.min.damage};
+ near(put(b.stats),b.result.center.min.damage);assert(b.result.center.min.damage>=S.simulate(input).center.min.damage);
+ for(const two of [['critChance','critDamage'],['damage','slam'],['damage','critDamage'],['heat','toxin']]){
+  const l=[...two.map(stat=>({stat,value:1})),{stat:'status',value:-1}],s=l.map((x,i)=>({stat:x.stat,value:E.rivenRange(l,i,C).max}));assert(put(s)<=b.result.center.min.damage*1.001,two.join())}
+ assert.equal(S.bestRiven(input,4,null),null);
+});
 test('comparaison des mods critiques, Riven et Incarnon',()=>{
  const mods=S.usefulMods(D.mods,hate),list=S.compareCrit(sheet(),2,mods);
  assert.deepEqual(list.map(x=>x.mod.en).sort(),['Blood Rush','Gladiator Might','Organ Shatter']);assert.equal(list.filter(x=>x.current).length,1);
@@ -96,8 +106,8 @@ test('comparaison des mods critiques, Riven et Incarnon',()=>{
  for(const en of Object.keys(S.INCARNON))if(en!=='Mk1-Bo')assert(weapon(en),en);
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
- const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v53.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v53.js','slam-v53.js','slam-v51.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v54.js'),'utf8');
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v54.js','slam-v54.js','slam-v52.css','simulateur-v50.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
 });
