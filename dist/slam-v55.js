@@ -237,28 +237,25 @@ function renderResult(input,r){
 }
 
 /* ── Critiques ── */
-const TIER=[['Sans critique','#b8b3a5'],['Jaune','#f0cf4f'],['Orange','#f0953d'],['Rouge','#e8584f']];
-const tierName=n=>n<=3?TIER[n][0]:'Rouge renforcé';
-const tierCell=n=>el('span',{},[el('i',{class:'slam-dot','aria-hidden':'true',style:'--dot:'+TIER[Math.min(3,n)][1]}),'Palier '+n+' · '+tierName(n)]);
 function renderCrit(input,r){
  const box=$('slam-crit'),c=r.crit;box.textContent='';
  box.append(el('p',{class:'slam-crit-head'},[el('strong',{text:fmt(c.chance,1)+' %'}),' de chance critique, multiplicateur ×'+fmt(c.multiplier,3)]));
  const up=c.tiers.find(t=>t.tier!==c.minTier),next=(c.minTier+1)*100-c.chance;
  box.append(el('p',{text:'Chaque tranche de 100 % garantit un palier. Tu as donc toujours au moins le palier '+c.minTier+(up?', et '+fmt(up.probability*100,1)+' % de chance d’atteindre le palier '+up.tier:'')+'. Il manque '+fmt(next,1)+' points pour garantir le palier '+(c.minTier+1)+(c.baseChance?', soit +'+fmt(next/c.baseChance/2*100,1)+' % de chance critique en plus sur un Riven':'')+'. Ton dégât sûr monterait d’un cran.'}));
- const tiers=$('slam-tiers');tiers.textContent='';
- tiers.append(table('Dégât de chaque palier',['Palier','Chance','Critique','Dégât au centre'],c.tiers.map(t=>row([tierCell(t.tier),fmt(t.probability*100,1)+' %','×'+fmt(t.multiplier,2),fmt(r.body*t.multiplier)]))));
 }
 /* Barres de comparaison : même échelle pour le build, chaque autre mod critique et le meilleur Riven. */
 const PARTS=[['base','Arme',p=>p.base],['evo','Incarnon',p=>p.evo],['crit','Mods',p=>p.mods],['combo','Combo (Coup de Sang)',p=>p.combo],['riven','Riven',p=>p.riven],['power','Arcanes et pouvoirs fixes',p=>p.flat]];
 const TIER_TEXT=t=>t?'palier '+t+' garanti':'aucun palier garanti';
+// Paliers garantis gagnés ou perdus par rapport au build.
 function renderGauges(now,rows,riven){
+ const gain=r=>{const d=r.result.crit.minTier-now.crit.minTier;return r.now?null:el('span',{class:'slam-cmp-gain '+(d>0?'slam-yes':d<0?'slam-no':''),text:d?(d>0?'+':'−')+Math.abs(d)+' palier'+(Math.abs(d)>1?'s':''):'même palier'})};
  const box=$('slam-gauges');box.textContent='';
- const line=(r,main,small,track)=>el('div',{class:'slam-cmp'+(r.now?' is-now':'')},[el('p',{class:'slam-cmp-head'},[el('span',{text:r.name}),el('span',{},[el('strong',{text:main}),' '+small])]),track]);
- const mark=(track,pos,cls)=>{const b=el('b',{class:cls});b.style.left=pos+'%';track.append(b)};
+ const line=(r,main,small,track)=>el('div',{class:'slam-cmp'+(r.now?' is-now':'')},[el('p',{class:'slam-cmp-head'},[el('span',{text:r.name}),el('span',{},[el('strong',{text:main}),' '+small+' ',gain(r)])]),track]);
+ const mark=(track,pos)=>{const b=el('b');b.style.left=pos+'%';track.append(b)};
  const track=()=>el('div',{class:'sim-gauge-track','aria-hidden':'true'});
- // 1. Chance critique, graduée par palier.
+ // Chance critique, graduée par palier.
  const top=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r.result.crit.chance))/100-1e-9)),max=top*100,step=Math.max(1,Math.ceil(top/6));
- const crit=el('div',{class:'slam-chart'},el('h4',{text:'Chance critique et paliers'}));
+ const crit=el('div',{class:'slam-chart'});
  for(const r of rows){
   const c=r.result.crit,t=track();let room=c.chance;
   for(const [k,label,of] of PARTS){const v=Math.min(room,Math.max(0,of(c.parts)));if(!(v>0))continue;room-=v;const seg=el('i',{'data-role':k,title:label+' : '+fmt(of(c.parts),1)+' %'});seg.style.width=v/max*100+'%';t.append(seg)}
@@ -270,35 +267,16 @@ function renderGauges(now,rows,riven){
  if(top>3)scale.prepend(el('span',{class:'is-start',text:'Paliers'}));
  const used=PARTS.filter(([,,of])=>rows.some(r=>of(r.result.crit.parts)>0));
  crit.append(scale,el('ul',{class:'slam-legend'},used.map(([k,label,of])=>el('li',{},[el('i',{'data-role':k,'aria-hidden':'true'}),label+' '+fmt(of(now.crit.parts),1)+' %']))));
- // 2. Dégât, en part de ce qu'il faut pour tuer : 100 % = cible morte.
- const part=h=>h.share>0&&Number.isFinite(h.share)?100/h.share:0,far=Math.max(100,...rows.map(r=>part(r.result.center.min))),full=far*1.04;
- const dmg=el('div',{class:'slam-chart'},el('h4',{text:'Dégât sûr, par rapport à ce qu’il faut pour tuer'}));
- for(const r of rows){
-  const h=r.result.center,t=track(),pc=part(h.min),seg=el('i'),luck=el('i',{class:'slam-luck'});
-  seg.style.width=pc/full*100+'%';seg.style.background=TIER[Math.min(3,r.result.crit.minTier)][1];
-  luck.style.width=Math.max(0,Math.min(full,part(h.max))-pc)/full*100+'%';luck.style.color=TIER[Math.min(3,r.result.crit.maxTier)][1];
-  t.append(seg,luck);mark(t,100/full*100,'slam-goal');
-  const d=now.center.min.damage?(h.min.damage/now.center.min.damage-1)*100:0;
-  const n=line(r,fmt(h.min.damage),r.now?'':'('+(signed(d)||'0')+' %)',t);
-  n.append(el('p',{class:'slam-cmp-foot'},[h.min.hits===1?el('span',{class:'slam-yes',text:'Tué à coup sûr'}):el('span',{class:'slam-no',text:'Pas garanti'}),' : '+fmt(pc,pc<10?1:0)+' % de ce qu’il faut']));
-  dmg.append(n);
- }
- dmg.append(el('p',{class:'small',text:'Trait blanc : la cible meurt. Couleur pleine : dégât sûr, dans la couleur de son palier. Partie hachurée : ce qu’un palier de plus ajoute avec de la chance.'}));
- box.append(crit,dmg);
+ box.append(crit);
  if(riven)box.append(el('p',{class:'slam-best','data-role':'riven'},[el('strong',{text:'Meilleur Riven : '}),riven.stats.filter(s=>s.value>0).map(s=>'+'+fmt(s.value,1)+(E.RIVEN_STATS[s.stat].unit?' '+E.RIVEN_STATS[s.stat].unit:'')+' '+E.RIVEN_STATS[s.stat].label).join(', ')+'. C’est le jet maximum au rang 8, avec un malus de statut qui ne gêne pas le slam.']));
 }
 function renderLayer(input){
  const s=$('slam-layer-slot');options(s,state.mods.map((v,i)=>[i,(i+1)+'. '+(slotName(v)||'Emplacement vide')]),state.layer);
- const list=S.compareCrit(input,state.layer,useful),now=S.simulate(input),box=$('slam-layer');box.textContent='';
+ const list=S.compareCrit(input,state.layer,useful),now=S.simulate(input);
  // Le Riven déjà posé est remplacé par le meilleur ; sinon il prend l'emplacement testé.
  const others=list.filter(x=>!x.current),at=state.mods.indexOf(RIVEN)<0?state.layer:state.mods.indexOf(RIVEN),riven=S.bestRiven(input,at,window.CODEX_RIVEN);
  const gone=slotName(state.mods[state.layer]);
  renderGauges(now,[{name:'Ton build'+(gone?' ('+gone+')':''),result:now,now:true},...others.map(x=>({name:x.mod.name,result:x.result})),riven?{name:state.mods[at]===RIVEN?'Meilleur Riven, à la place du tien':'Meilleur Riven'+(gone?', à la place de '+gone:''),result:riven.result}:null].filter(Boolean),riven);
- const line=(name,r,cls)=>{const d=now.center.min.damage?(r.center.min.damage/now.center.min.damage-1)*100:0;
-  return row([name,fmt(r.crit.chance,1)+' %','×'+fmt(r.crit.multiplier,2),String(r.crit.minTier),el('span',{},[fmt(r.center.min.damage),el('small',{text:cls?'build actuel':signed(d)+' %',class:cls?null:d>0?'slam-yes':d<0?'slam-no':null})])],cls)};
- const rows=list.map(x=>line(x.mod.name,x.result,x.current?'is-current':null));
- if(!list.some(x=>x.current))rows.unshift(line(slotName(state.mods[state.layer])||'Vide',now,'is-current'));
- box.append(table('Tous les mods critiques à cet emplacement, classés par dégât sûr',['Mod','Chance','Multi.','Palier sûr','Dégât sûr'],rows));
 }
 
 /* ── Calcul ── */

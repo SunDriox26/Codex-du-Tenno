@@ -133,7 +133,6 @@
 /* Critiques */
 .sim-page .slam-crit-head{margin:0;font-size:1.05rem;color:var(--sim-text)}
 .slam-crit-head strong{font-size:2rem;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--role-crit)}
-.slam-dot{display:inline-block;width:.75rem;height:.75rem;margin-inline-end:.5rem;border-radius:50%;background:var(--dot)}
 
 /* Calcul : chaque étape a la couleur des mods qui la nourrissent. */
 .sim-page .sim-steps .sim-step-text strong{color:var(--role,var(--sim-text))}
@@ -144,17 +143,14 @@
 @media(max-width:480px){.slam-table{font-size:.82rem}.slam-hit.is-main strong{font-size:2rem}}
 @media(prefers-reduced-motion:reduce){.sim-page :is(.slam-slot,.slam-pick){transition:none}}
 
-/* Barres de comparaison : chance critique par palier, puis dégât sûr face à la cible. */
+/* Barres de comparaison : chance critique par palier. */
 .slam-gauges{container:slamgauges/inline-size;margin-top:.4rem}
-.sim-page #critique .slam-chart h4{margin:1.1rem 0 .3rem;font-family:inherit;font-size:.95rem;font-weight:600;letter-spacing:0;color:var(--sim-gold)}
 .slam-cmp{margin-top:.7rem}
 .sim-page .slam-cmp p{margin:0}
 .sim-page .slam-cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .8rem;margin-bottom:.3rem;font-size:.9rem;color:var(--sim-body)}
 .slam-cmp-head strong{color:var(--sim-text);font-variant-numeric:tabular-nums}
 .slam-cmp.is-now .slam-cmp-head>span:first-child{font-weight:600;color:var(--sim-text)}
-.sim-page .slam-cmp-foot{margin-top:.25rem;font-size:.82rem;color:var(--sim-muted)}
-.slam-luck{background:repeating-linear-gradient(135deg,currentColor 0 2px,transparent 2px 6px);opacity:.6}
-.sim-gauge-track .slam-goal{width:3px;box-shadow:0 0 0 2px var(--sim-well)}
+.slam-cmp-gain{margin-inline-start:.6rem}
 .sim-gauge-scale .is-start{transform:none;left:0}
 .slam-legend{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;margin:.5rem 0 0;padding:0;list-style:none;font-size:.84rem;color:var(--sim-body);font-variant-numeric:tabular-nums}
 .slam-legend i{display:inline-block;width:.7rem;height:.7rem;margin-inline-end:.4rem;border-radius:2px}
