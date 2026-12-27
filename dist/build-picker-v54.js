@@ -50,5 +50,10 @@ function order(p){const i=POLS.indexOf(p||'');return i<0?POLS.length:i}
 function rank(r){return r in RARITY?RARITY[r]:4}
 // Nombre de résultats dont seul l'effet correspond (pour l'annoncer à l'écran).
 function byEffect(items,q,text=effects){const terms=norm(q).split(' ').filter(Boolean);if(!terms.length)return 0;return items.filter(m=>{const name=norm(m.name+' '+(m.en||''));return !terms.every(t=>name.includes(t))&&terms.every(t=>(name+' '+norm(text(m))).includes(t))}).length}
-return {POLS,SORTS,ABSENT,released,norm,quick,effects,polarities,filter,byEffect};
+/* Déplacer un mod d'un emplacement à un autre. fits(mod,slot) dit si le mod peut aller dans cet emplacement.
+   Possible si le mod pris y entre et si celui qui s'y trouve peut prendre sa place : les deux s'échangent alors.
+   Le rang suit le mod, la polarité reste à l'emplacement, comme en jeu. */
+function canMove(slots,from,to,fits){const a=slots.find(s=>s.key===from),b=slots.find(s=>s.key===to);return !!(a&&b&&a!==b&&a.mod&&fits(a.mod,b)&&(!b.mod||fits(b.mod,a)))}
+function moveMod(slots,from,to,fits){if(!canMove(slots,from,to,fits))return false;const a=slots.find(s=>s.key===from),b=slots.find(s=>s.key===to);[a.mod,b.mod]=[b.mod||null,a.mod];[a.rank,b.rank]=[b.rank,a.rank];return true}
+return {POLS,SORTS,ABSENT,released,canMove,moveMod,norm,quick,effects,polarities,filter,byEffect};
 });

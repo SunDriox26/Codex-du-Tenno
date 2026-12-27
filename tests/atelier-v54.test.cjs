@@ -184,3 +184,21 @@ test('Choisir un mod : recherche par effet, polarité, tri et mods absents du je
  for(const id of ['build-picker-quick','build-picker-pols','build-picker-sort'])assert(page.includes('id="'+id+'"')&&js.includes("'"+id+"'"),id);
  assert(js.includes('P.released(data.mods)'));
 });
+
+test('Déplacer un mod : échange, rang qui suit, emplacements refusés',()=>{
+ const P=require('../dist/build-picker-v54.js'),fits=(m,s)=>!s.locked&&(m.only?m.only===s.kind:s.kind==='mod'||s.kind==='exilus'&&m.exilus);
+ const A={id:'a'},B={id:'b'},X={id:'x',exilus:true},mk=()=>[{key:'1',kind:'mod',pol:'madurai',mod:A,rank:3},{key:'2',kind:'mod',pol:'',mod:B,rank:5},{key:'3',kind:'mod',pol:'',mod:null,rank:0},{key:'e',kind:'exilus',pol:'naramon',mod:null,rank:0},{key:'a',kind:'aura',pol:'',mod:{id:'au',only:'aura'},rank:5}];
+ let s=mk();assert(P.moveMod(s,'1','2',fits));assert.deepEqual([s[0].mod,s[0].rank,s[1].mod,s[1].rank],[B,5,A,3]);assert.equal(s[0].pol,'madurai','la polarité reste à l\'emplacement');
+ s=mk();assert(P.moveMod(s,'1','3',fits));assert.equal(s[0].mod,null);assert.equal(s[2].mod,A);assert.equal(s[2].rank,3);
+ s=mk();assert(!P.canMove(s,'1','e',fits),'mod non Exilus');assert(!P.canMove(s,'1','1',fits));assert(!P.canMove(s,'3','1',fits),'emplacement vide');assert(!P.canMove(s,'1','a',fits));assert(!P.canMove(s,'a','1',fits));assert(!P.moveMod(s,'1','e',fits));assert.equal(s[0].mod,A);
+ s=mk();s[0].mod=X;assert(P.moveMod(s,'1','e',fits));assert.equal(s[3].mod,X);assert(!P.canMove(s,'2','e',fits),'B ne peut pas aller en Exilus');assert(!P.canMove(s,'e','2',fits),'B ne peut pas prendre la place Exilus');assert(P.canMove(s,'e','3',fits));
+ s=mk();s[3].locked=true;s[0].mod=X;assert(!P.canMove(s,'1','e',fits),'Exilus verrouillé');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
+ assert(page.indexOf('mod-drag-v54.js')<page.indexOf('build-v54.js'));assert(js.includes('CodexModDrag?.bind'));
+});
+
+test('Ordre des blocs : mods, arcanes, fragments, pouvoirs',()=>{
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),at=s=>page.indexOf(s);
+ assert(at('class="section-data build-mods"')<at('id="build-arcane-section"')&&at('id="build-arcane-section"')<at('id="build-shard-section"')&&at('id="build-shard-section"')<at('id="build-ability-section"'));
+ assert(at('id="build-ability-section"')<at('id="build-effect-list"'));
+});
