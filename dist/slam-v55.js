@@ -13,6 +13,24 @@ const el=(tag,props={},kids=[])=>{
  for(const c of [].concat(kids))if(c!=null&&c!==false)n.append(c);
  return n;
 };
+// Un rôle = une couleur, la même dans les mods, les bonus, les critiques et le calcul (voir slam-v53.css).
+const ROLE_OF_CATEGORY={slam:'slam',damage:'damage',crit:'crit',element:'element',physical:'element',combo:'combo',faction:'power'};
+const ROLE_OF_FX={critChance:'crit',critDamage:'crit',flatChance:'crit',flatDamage:'crit',element:'element',physical:'element',damage:'damage'};
+const ROLE_OF_BONUS={crescendo:'combo',hatred:'slam',anguish:'slam',dynaChance:'crit',dynaDamage:'crit'};
+const bonusRole=(id,b)=>ROLE_OF_BONUS[id]||ROLE_OF_FX[b.fx?.[0].k]||'power';
+const picture=src=>{
+ if(!/^(https:\/\/|images\/)/.test(src||''))return null;
+ const img=el('img',{src,alt:'',decoding:'async',loading:'lazy',referrerpolicy:'no-referrer'});
+ img.addEventListener('error',()=>img.remove());return img;
+};
+// Dessin de chaque rôle, visible quand l'illustration du mod manque.
+const ROLE_ICONS={riven:'M12 2.5 18.5 12 12 21.5 5.5 12ZM12 8l2.6 4-2.6 4-2.6-4Z',crit:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM12 2v6M12 16v6M2 12h6M16 12h6',damage:'M20 4l-1 5-9 9-4-4 9-9ZM5 13l6 6M7.5 16.5 4 20',
+ element:'M12 3c4 4.5 6 7.300 6 11a6 6 0 0 1-12 0c0-2 1-3.700 2.500-5 .5 1.500 1.200 2.200 2 2.500C10.200 8.500 10.500 6 12 3Z',slam:'M12 3v11M7.500 9.500 12 14l4.500-4.500M3 19h18M5.500 15 3 19M18.500 15l2.500 4',combo:'M6 12l6-6 6 6M6 19l6-6 6 6',power:'M12 3l8 4.500v9L12 21l-8-4.500v-9Z'};
+const roleIcon=role=>{
+ if(!ROLE_ICONS[role])return null;
+ const ns='http://www.w3.org/2000/svg',svg=doc.createElementNS(ns,'svg'),path=doc.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',ROLE_ICONS[role]);svg.append(path);return svg;
+};
 const byName=(a,b)=>a.name.localeCompare(b.name,'fr');
 const weapons=(data.equipment||[]).filter(w=>w.type==='Arme de mêlée'&&S.heavySlam(w.id,damage,modes)).sort(byName);
 const melee=(data.mods||[]).filter(m=>m.type==='MELEE').sort(byName),modByEn=new Map(melee.map(m=>[m.en,m]));
@@ -21,7 +39,7 @@ const RIVEN='riven',SLOTS=8,LINES=4;
 // L'exemple reprend le tableur de Nony.
 const EXAMPLE={w:'Hate',evo:0,form:false,evobase:false,mods:['Galvanized Steel','Primed Pressure Point','Blood Rush','Seismic Wave',RIVEN,'Focus Energy','North Wind','Primed Fever Strike'],
  riven:[['damage',160],['',''],['',''],['','']],combo:12,frame:'Revenant',helminth:'xata',own:true,strength:349,violet:0,violettau:3,energy:true,
- bonus:['crescendo','tenacious','hatred','anguish'],augs:{},enemy:'thrax-centurion',level:9999,sp:true,auras:1,layer:2,faction:'',baseLevel:1,health:0,shield:0,armor:0,overguard:0};
+ bonus:['crescendo','tenacious','hatred','anguish'],augs:{},enemy:'thrax-centurion',level:9999,sp:true,auras:1,layer:0,faction:'',baseLevel:1,health:0,shield:0,armor:0,overguard:0};
 const BASE=['faction','baseLevel','health','shield','armor','overguard'];
 const preset=()=>E.ENEMIES.find(e=>e.id===state.enemy);
 const applyPreset=s=>{const p=E.ENEMIES.find(e=>e.id===s.enemy);if(p)for(const k of BASE)s[k]=p[k]};
@@ -74,7 +92,7 @@ function renderSlots(){
   const s=el('select',{id:'slam-slot-'+i},[el('option',{value:'',text:'Vide'}),el('option',{value:RIVEN,text:'Riven'})]);
   for(const c of E.CATEGORY_ORDER)if(groups.has(c))s.append(el('optgroup',{label:E.CATEGORY_LABELS[c]},groups.get(c).map(m=>el('option',{value:m.en,text:m.name}))));
   s.value=v;
-  const note=el('small',{id:'slam-slot-note-'+i}),label=el('label',{},['Emplacement '+(i+1),s,note]);
+  const note=el('small',{id:'slam-slot-note-'+i}),art=el('span',{class:'slam-slot-art','aria-hidden':'true'}),kind=el('span',{class:'slam-slot-kind'}),label=el('label',{class:'slam-slot'},[art,el('span',{class:'slam-slot-head'},['Emplacement '+(i+1),kind]),s,note]);
   s.addEventListener('change',()=>{
    if(s.value===RIVEN)state.mods=state.mods.map((x,j)=>j!==i&&x===RIVEN?'':x);
    state.mods[i]=s.value;state.mods.forEach((x,j)=>{$('slam-slot-'+j).value=x});update();
@@ -96,6 +114,7 @@ const maxCombo=()=>{state.combo=E.comboMax(weapon());$('slam-combo').value=Strin
 function renderWeapon(){
  const w=weapon(),a=S.heavySlam(w.id,damage,modes),inc=S.incarnon(w.en);
  if(!inc?.evo[state.evo])state.evo=inc?.evo.length?0:-1;
+ const art=$('slam-weapon-art');art.textContent='';const img=picture(w.image);if(img)art.append(img);
  $('slam-evo-label').hidden=!inc?.evo.length;$('slam-inc').hidden=!inc;
  if(inc?.evo.length)options($('slam-evo'),[[-1,'Aucune'],...inc.evo.map((e,i)=>[i,[e.chance?'+'+fmt(e.chance)+' % critique':'',e.multiplier?'+'+fmt(e.multiplier,1)+' multi. critique':''].filter(Boolean).join(', ')+' ('+e.label+')'])],state.evo);
  $('slam-evobase').closest('label').hidden=!inc?.base;
@@ -148,8 +167,14 @@ function syncAugments(given,strength){
   if(n)n.closest('label').hidden=!c.checked;
  }
 }
+const BONUS_GROUPS=[['melee','Arcane de mêlée',S.GROUP_MAX.melee],['warframe','Arcanes de Warframe',S.GROUP_MAX.warframe],['mods','Mods de Warframe et de compagnon'],['other','École, Opérateur et Voruna']];
+const bonusGroup=b=>b.group||(/^Mod /.test(b.where)?'mods':'other');
 function renderBonus(){
- const box=$('slam-bonus');box.textContent='';
+ const box=$('slam-bonus'),lists=new Map();box.textContent='';
+ for(const [key,title,max] of BONUS_GROUPS){
+  const list=el('div',{class:'slam-bonus-list'});lists.set(key,list);
+  box.append(el('fieldset',{class:'slam-bonus-group'},[el('legend',{},[title,max?el('span',{class:'slam-count',id:'slam-count-'+key}):null]),list]));
+ }
  for(const [id,b] of Object.entries(S.BONUSES)){
   const c=el('input',{type:'checkbox',id:'slam-b-'+id});
   c.addEventListener('change',()=>{
@@ -163,7 +188,7 @@ function renderBonus(){
    }
    update();
   });
-  box.append(el('label',{},[c,el('span',{},[el('b',{text:b.label+(b.en?' ('+b.en+')':'')}),el('small',{text:b.where+' : '+b.text})])]));
+  lists.get(bonusGroup(b)).append(el('label',{class:'slam-pick','data-role':bonusRole(id,b)},[c,el('span',{},[el('b',{text:b.label}),b.en?el('i',{lang:'en',text:b.en}):null,el('small',{text:(b.group?'':b.where+' : ')+b.text})])]));
  }
 }
 function syncBonus(){
@@ -172,6 +197,7 @@ function syncBonus(){
   const c=$('slam-b-'+id),off=(b.power&&S.ownPower(state.frame)!==b.power)||(b.classes&&!b.classes.includes(w.class));
   c.disabled=!!off;c.checked=!off&&state.bonus.includes(id);c.closest('label').classList.toggle('is-off',!!off);
  }
+ for(const [key,max] of Object.entries(S.GROUP_MAX))$('slam-bonus').querySelector('#slam-count-'+key).textContent=state.bonus.filter(id=>S.BONUSES[id].group===key).length+' sur '+max;
 }
 
 /* ── Résultat ── */
@@ -182,7 +208,14 @@ function renderResult(input,r){
  const out=$('slam-out'),en=r.enemy;out.textContent='';
  const target=(preset()?.label||'Cible personnalisée')+' niv. '+fmt(en.level)+(en.steelPath?', Route de l’Acier':'');
  out.append(el('p',{class:'sim-context',text:[weapon().name,'combo ×'+r.combo.effective,target].join(' · ')}));
- const hit=(title,h,main,extra)=>el('div',{class:'slam-hit'+(main?' is-main':'')+(h.min.hits===1?' is-sure':'')},[el('h3',{text:title}),el('strong',{text:fmt(h.min.damage)}),el('p',{},[verdict(h.min)]),el('p',{text:extra})]);
+ // La jauge compare le dégât sûr à la santé effective : le trait marque le seuil à dépasser.
+ const gauge=h=>{
+  if(!(r.ehp>0))return null;
+  const ratio=h.min.damage/r.ehp,scale=Math.max(1,ratio);
+  return el('div',{class:'slam-gauge'},[el('div',{class:'slam-gauge-track','aria-hidden':'true'},[el('i',{style:'width:'+(ratio/scale*100).toFixed(2)+'%'}),el('b',{style:'left:'+(100/scale).toFixed(2)+'%'})]),
+   el('p',{text:fmt(Math.floor(ratio*1000)/10,1)+' % de la santé effective ('+fmt(r.ehp)+')'})]);
+ };
+ const hit=(title,h,main,extra)=>el('div',{class:'slam-hit'+(main?' is-main':'')+(h.min.hits===1?' is-sure':'')},[el('h3',{text:title}),el('div',{class:'slam-hit-head'},[el('strong',{text:fmt(h.min.damage)}),verdict(h.min)]),gauge(h),el('p',{class:'slam-hit-extra',text:extra})]);
  out.append(hit('Dégât sûr (minimum), au centre',r.center,true,'moyen '+fmt(r.center.mean.damage)+' · max '+fmt(r.center.max.damage)));
  out.append(hit('Dégât sûr au bout de la portée (×0,7)',r.edge,false,'moyen '+fmt(r.edge.mean.damage)+' · max '+fmt(r.edge.max.damage)));
  if(r.radius)out.append(el('p',{class:'slam-range',text:'Portée du slam : '+fmt(r.radius.base,1)+' m, jusqu’à '+fmt(r.radius.high,1)+' m si tu tombes d’au moins 15 m.'}));
@@ -192,37 +225,58 @@ function renderResult(input,r){
   return row([n?String(n):'Aucune',fmt(x.ehp),v(x.sure),v(x.sureEdge)],n===chosen?'is-current':null);
  })));
  const lv=n=>n?'niv. '+fmt(n):'aucun';
- out.append(table('Stats finales',['Stat','Valeur'],[
-  row(['Tué à coup sûr jusqu’au',lv(S.maxLevel(input))]),row(['Au bout de la portée, jusqu’au',lv(S.maxLevel(input,true))]),
-  row(['Multiplicateur de dégâts (hors critique)',fmt(r.damageMultiplier)]),row(['Chance critique',fmt(r.crit.chance,1)+' %']),row(['Multiplicateur critique','×'+fmt(r.crit.multiplier,3)]),
-  row(['Puissance de pouvoir',fmt(r.strength,1)+' %']),row(['Garde renforcée',fmt(en.overguard)]),row(['Santé',fmt(en.health)]),row(['Armure',fmt(en.armor)+' (−'+fmt(en.dr*100,1)+' %)'])
- ]));
- const bar=$('slam-bar');bar.textContent='';
+ const stats=(title,list)=>[el('h3',{class:'slam-stats-title',text:title}),el('dl',{class:'slam-stats'},list.map(([k,v,role])=>el('div',{'data-role':role},[el('dt',{text:k}),el('dd',{text:v})])))];
+ out.append(...stats('Stats finales',[
+  ['Tué à coup sûr jusqu’au',lv(S.maxLevel(input))],['Au bout, jusqu’au',lv(S.maxLevel(input,true))],
+  ['Chance critique',fmt(r.crit.chance,1)+' %','crit'],['Multiplicateur critique','×'+fmt(r.crit.multiplier,3),'crit'],
+  ['Multiplicateur de dégâts (hors critique)',fmt(r.damageMultiplier),'damage'],['Puissance de pouvoir',fmt(r.strength,1)+' %','power']
+ ]),...stats('Santé de la cible',[['Garde renforcée',fmt(en.overguard)],['Santé',fmt(en.health)],['Armure',fmt(en.armor)+' (−'+fmt(en.dr*100,1)+' %)']]));
+ const bar=$('slam-bar');bar.textContent='';bar.classList.toggle('is-sure',r.sure);
  bar.append(el('span',{text:'Dégât sûr '+fmt(r.center.min.damage)}),el('span',{text:r.sure?'Tué à coup sûr':'Pas garanti'}));
  $('slam-live').textContent='Dégât sûr '+fmt(r.center.min.damage)+', '+(r.sure?'tué à coup sûr':'pas garanti');
 }
 
 /* ── Critiques ── */
-const TIER=[['Sans critique','#b8b3a5'],['Jaune','#f0cf4f'],['Orange','#f0953d'],['Rouge','#e8584f']];
-const tierName=n=>n<=3?TIER[n][0]:'Rouge renforcé';
-const tierCell=n=>el('span',{},[el('i',{class:'slam-dot','aria-hidden':'true',style:'--dot:'+TIER[Math.min(3,n)][1]}),'Palier '+n+' · '+tierName(n)]);
 function renderCrit(input,r){
- const box=$('slam-crit'),c=r.crit,p=c.parts;box.textContent='';
+ const box=$('slam-crit'),c=r.crit;box.textContent='';
  box.append(el('p',{class:'slam-crit-head'},[el('strong',{text:fmt(c.chance,1)+' %'}),' de chance critique, multiplicateur ×'+fmt(c.multiplier,3)]));
  const up=c.tiers.find(t=>t.tier!==c.minTier),next=(c.minTier+1)*100-c.chance;
- box.append(el('p',{text:'Chaque tranche de 100 % garantit un palier. Tu as donc toujours au moins le palier '+c.minTier+(up?', et '+fmt(up.probability*100,1)+' % de chance d’atteindre le palier '+up.tier:'')+'. Il manque '+fmt(next,1)+' points pour garantir le palier '+(c.minTier+1)+', ce qui monterait ton dégât sûr.'}));
- const parts=[['Base de l’arme',p.base],['Évolution Incarnon',p.evo],['Mods',p.mods],['Riven',p.riven],['Combo (Coup de Sang)',p.combo],['Bonus fixes (arcanes, pouvoirs)',p.flat]].filter(x=>x[1]);
- box.append(table('D’où vient la chance critique',['Source','Points'],parts.map(([t,v])=>row([t,signed(v)+' %']))));
- box.append(table('Dégât de chaque palier',['Palier','Chance','Critique','Dégât au centre'],c.tiers.map(t=>row([tierCell(t.tier),fmt(t.probability*100,1)+' %','×'+fmt(t.multiplier,2),fmt(r.body*t.multiplier)]))));
+ box.append(el('p',{text:'Chaque tranche de 100 % garantit un palier. Tu as donc toujours au moins le palier '+c.minTier+(up?', et '+fmt(up.probability*100,1)+' % de chance d’atteindre le palier '+up.tier:'')+'. Il manque '+fmt(next,1)+' points pour garantir le palier '+(c.minTier+1)+(c.baseChance?', soit +'+fmt(next/c.baseChance/2*100,1)+' % de chance critique en plus sur un Riven':'')+'. Ton dégât sûr monterait d’un cran.'}));
+}
+/* Barres de comparaison : même échelle pour le build, chaque autre mod critique et le meilleur Riven. */
+const PARTS=[['base','Arme',p=>p.base],['evo','Incarnon',p=>p.evo],['crit','Mods',p=>p.mods],['combo','Combo (Coup de Sang)',p=>p.combo],['riven','Riven',p=>p.riven],['power','Arcanes et pouvoirs fixes',p=>p.flat]];
+const TIER_TEXT=t=>t?'palier '+t+' garanti':'aucun palier garanti';
+// Paliers garantis gagnés ou perdus par rapport au build.
+function renderGauges(now,rows,riven){
+ const gain=r=>{const d=r.result.crit.minTier-now.crit.minTier;return r.now?null:el('span',{class:'slam-cmp-gain '+(d>0?'slam-yes':d<0?'slam-no':''),text:d?(d>0?'+':'−')+Math.abs(d)+' palier'+(Math.abs(d)>1?'s':''):'même palier'})};
+ const box=$('slam-gauges');box.textContent='';
+ const line=(r,main,small,track)=>el('div',{class:'slam-cmp'+(r.now?' is-now':'')},[el('p',{class:'slam-cmp-head'},[el('span',{text:r.name}),el('span',{},[el('strong',{text:main}),' '+small+' ',gain(r)])]),track]);
+ const mark=(track,pos)=>{const b=el('b');b.style.left=pos+'%';track.append(b)};
+ const track=()=>el('div',{class:'sim-gauge-track','aria-hidden':'true'});
+ // Chance critique, graduée par palier.
+ const top=Math.max(1,Math.ceil(Math.max(...rows.map(r=>r.result.crit.chance))/100-1e-9)),max=top*100,step=Math.max(1,Math.ceil(top/6));
+ const crit=el('div',{class:'slam-chart'});
+ for(const r of rows){
+  const c=r.result.crit,t=track();let room=c.chance;
+  for(const [k,label,of] of PARTS){const v=Math.min(room,Math.max(0,of(c.parts)));if(!(v>0))continue;room-=v;const seg=el('i',{'data-role':k,title:label+' : '+fmt(of(c.parts),1)+' %'});seg.style.width=v/max*100+'%';t.append(seg)}
+  for(let n=1;n<top;n++)mark(t,n/top*100);
+  crit.append(line(r,fmt(c.chance,1)+' %',TIER_TEXT(c.minTier),t));
+ }
+ const scale=el('div',{class:'sim-gauge-scale','aria-hidden':'true'});
+ for(let n=step;n<=top;n+=step){const s=el('span',{class:n===top?'is-end':null},el('em',{class:'sim-tier-'+Math.min(3,n),text:top>3?String(n):'Palier '+n}));s.style.left=n/top*100+'%';scale.append(s)}
+ if(top>3)scale.prepend(el('span',{class:'is-start',text:'Paliers'}));
+ const used=PARTS.filter(([,,of])=>rows.some(r=>of(r.result.crit.parts)>0));
+ crit.append(scale,el('ul',{class:'slam-legend'},used.map(([k,label,of])=>el('li',{},[el('i',{'data-role':k,'aria-hidden':'true'}),label+' '+fmt(of(now.crit.parts),1)+' %']))));
+ box.append(crit);
+ if(riven)box.append(el('p',{class:'slam-best','data-role':'riven'},[el('strong',{text:'Meilleur Riven : '}),riven.stats.filter(s=>s.value>0).map(s=>'+'+fmt(s.value,1)+(E.RIVEN_STATS[s.stat].unit?' '+E.RIVEN_STATS[s.stat].unit:'')+' '+E.RIVEN_STATS[s.stat].label).join(', ')+'. C’est le jet maximum au rang 8, avec un malus de statut qui ne gêne pas le slam.']));
 }
 function renderLayer(input){
  const s=$('slam-layer-slot');options(s,state.mods.map((v,i)=>[i,(i+1)+'. '+(slotName(v)||'Emplacement vide')]),state.layer);
- const list=S.compareCrit(input,state.layer,useful),now=S.simulate(input),box=$('slam-layer');box.textContent='';
- const line=(name,r,cls)=>{const d=now.center.min.damage?(r.center.min.damage/now.center.min.damage-1)*100:0;
-  return row([name,fmt(r.crit.chance,1)+' %','×'+fmt(r.crit.multiplier,2),String(r.crit.minTier),el('span',{},[fmt(r.center.min.damage),el('small',{text:cls?'build actuel':signed(d)+' %'})])],cls)};
- const rows=list.map(x=>line(x.mod.name,x.result,x.current?'is-current':null));
- if(!list.some(x=>x.current))rows.unshift(line(slotName(state.mods[state.layer])||'Vide',now,'is-current'));
- box.append(table('Classé par dégât sûr',['Mod','Chance','Multi.','Palier sûr','Dégât sûr'],rows));
+ const list=S.compareCrit(input,state.layer,useful),now=S.simulate(input);
+ // Le Riven déjà posé est remplacé par le meilleur ; sinon il prend l'emplacement testé.
+ const others=list.filter(x=>!x.current),at=state.mods.indexOf(RIVEN)<0?state.layer:state.mods.indexOf(RIVEN),riven=S.bestRiven(input,at,window.CODEX_RIVEN);
+ const gone=slotName(state.mods[state.layer]);
+ renderGauges(now,[{name:'Ton build'+(gone?' ('+gone+')':''),result:now,now:true},...others.map(x=>({name:x.mod.name,result:x.result})),riven?{name:state.mods[at]===RIVEN?'Meilleur Riven, à la place du tien':'Meilleur Riven'+(gone?', à la place de '+gone:''),result:riven.result}:null].filter(Boolean),riven);
 }
 
 /* ── Calcul ── */
@@ -230,28 +284,33 @@ function renderSteps(input,r){
  const m=r.multipliers,list=$('slam-steps');list.textContent='';let value=r.base;
  const names=(kinds)=>{const out=[];state.mods.forEach((v,i)=>{const s=slotOf(v);if(s&&E.slotEffects(s).some(f=>kinds.includes(f.k)))out.push(slotName(v))});return [...new Set(out)]};
  const from=(...k)=>[...new Set(r.effects.filter(f=>k.includes(f.k)).map(f=>f.source))];
- const step=(title,factor,why)=>{
+ const step=(title,factor,why,role)=>{
+  const from=why.filter(Boolean),text=el('span',{},from.length?from.flatMap((x,i)=>[i?' · ':'',x==='Riven'?el('em',{class:'slam-riven-name',text:x}):x]):'rien dans ce build');
   if(factor!=null)value*=factor;
-  list.append(el('li',{},[el('div',{class:'sim-step-text'},[el('strong',{text:title}),el('span',{text:why.filter(Boolean).join(' · ')||'rien dans ce build'})]),el('span',{class:'sim-step-factor',text:factor==null?'':'×'+fmt(factor,3)}),el('span',{class:'sim-step-value',text:fmt(value)})]));
+  list.append(el('li',{'data-role':role,class:factor===1?'is-neutral':null},[el('div',{class:'sim-step-text'},[el('strong',{text:title}),text]),el('span',{class:'sim-step-factor',text:factor==null?'':'×'+fmt(factor,3)}),el('span',{class:'sim-step-value',text:fmt(value)})]));
  };
- step('Dégâts de base du slam lourd',null,[Object.entries(r.types).map(([k,v])=>fmt(v)+' '+(E.TYPE_LABELS[k]||k)).join(', ')]);
- step('Éléments',m.elements,[...names(['elem','combined','phys']),...from('element','physical')]);
- step('Bonus de dégâts',m.damage,[...names(['damage','heavyDamage']),...from('damage'),input.form?'forme Incarnon':'']);
- step('Bonus de slam',m.slam,[...names(['slam']),r.totals.sets.nira?'set Nira '+r.totals.sets.nira+' × 150 %':'']);
- step('Combo',m.combo,[input.bonus.crescendo?'Crescendo de Mêlée':r.combo.initial?'combo initial '+fmt(r.combo.initial)+' coups':'']);
- if(m.final!==1)step('Multiplicateurs de pouvoir',m.final,from('final','melee','vuln'));
- if(m.faction!==1)step('Dégâts finaux de faction',m.faction,[...names(['faction']),...from('faction')]);
+ step('Dégâts de base du slam lourd',null,[Object.entries(r.types).map(([k,v])=>fmt(v)+' '+(E.TYPE_LABELS[k]||k)).join(', ')],'base');
+ step('Éléments',m.elements,[...names(['elem','combined','phys']),...from('element','physical')],'element');
+ step('Bonus de dégâts',m.damage,[...names(['damage','heavyDamage']),...from('damage'),input.form?'forme Incarnon':''],'damage');
+ step('Bonus de slam',m.slam,[...names(['slam']),r.totals.sets.nira?'set Nira '+r.totals.sets.nira+' × 150 %':''],'slam');
+ step('Combo',m.combo,[input.bonus.crescendo?'Crescendo de Mêlée':r.combo.initial?'combo initial '+fmt(r.combo.initial)+' coups':''],'combo');
+ if(m.final!==1)step('Multiplicateurs de pouvoir',m.final,from('final','melee','vuln'),'power');
+ if(m.faction!==1)step('Dégâts finaux de faction',m.faction,[...names(['faction']),...from('faction')],'power');
  // Le facteur de correction Thrax n'a pas sa ligne : il est compté avec les faiblesses de la cible.
  const extra=m.extra*m.factor,f=r.enemy.faction,types=[...new Set(r.hits.map(h=>h.type))],mark=(list,x)=>types.filter(t=>list.includes(t)).map(t=>(E.TYPE_LABELS[t]||t)+' '+x);
- if(Math.abs(extra-1)>1e-9)step('Coup supplémentaire et cible',extra,[...from('extraHit'),...mark(f.weak,'×1,5'),...mark(f.resist,'×0,5'),m.factor!==1?'correction Thrax':'']);
- step('Critique garanti (palier '+r.crit.minTier+')',r.crit.min,['1 + '+r.crit.minTier+' × ('+fmt(r.crit.multiplier,3)+' − 1)']);
+ if(Math.abs(extra-1)>1e-9)step('Coup supplémentaire et cible',extra,[...from('extraHit'),...mark(f.weak,'×1,5'),...mark(f.resist,'×0,5'),m.factor!==1?'correction Thrax':''],'power');
+ step('Critique garanti (palier '+r.crit.minTier+')',r.crit.min,['1 + '+r.crit.minTier+' × ('+fmt(r.crit.multiplier,3)+' − 1)'],'crit');
  step('Au bout de la portée',S.EDGE,['un slam lourd garde 70 % de ses dégâts au bord']);
 }
 
 function update(){
  const w=weapon();
  $('slam-riven').hidden=!state.mods.includes(RIVEN);
- state.mods.forEach((v,i)=>{const mod=modByEn.get(v),l=$('slam-slot-'+i).closest('label');l.classList.toggle('is-riven',v===RIVEN);$('slam-slot-note-'+i).textContent=mod?modText(mod):''});
+ state.mods.forEach((v,i)=>{const mod=modByEn.get(v),l=$('slam-slot-'+i).closest('label'),c=mod?E.category(mod):'',art=l.querySelector('.slam-slot-art');
+  l.dataset.role=v===RIVEN?'riven':ROLE_OF_CATEGORY[c]||'';l.classList.toggle('is-empty',!v);
+  l.querySelector('.slam-slot-kind').textContent=v===RIVEN?'Riven':mod?E.CATEGORY_LABELS[c]:'Vide';
+  if(art.dataset.mod!==v){art.dataset.mod=v;art.textContent='';art.append(...[roleIcon(l.dataset.role),picture(mod?.image)].filter(Boolean))}
+  $('slam-slot-note-'+i).textContent=mod?modText(mod):''});
  const dup=state.mods.filter((v,i)=>{const m=modByEn.get(v);return m&&state.mods.slice(0,i).some(x=>modByEn.has(x)&&E.conflicts(modByEn.get(x),m))}).map(slotName);
  $('slam-mod-note').textContent=dup.length?dup.join(', ')+' : en double ou incompatible, compté une seule fois.':'';
  const stats=state.riven.map(([stat,value])=>({stat,value})),filled=stats.filter(s=>s.stat);

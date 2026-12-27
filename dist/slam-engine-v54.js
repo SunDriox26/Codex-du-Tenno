@@ -1,6 +1,6 @@
 /* Simulateur de slam (frappe au sol lourde) : moteur pur, sans DOM. S'appuie sur CodexSimEngine pour lire les mods,
    les fragments et l'échelle des ennemis. Valeurs des effets : wiki.warframe.com, relevées le 26/12/2026.
-   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v53.test.cjs). */
+   Contrôlé sur le tableur de slam fourni par Nony (voir tests/slam-v55.test.cjs). */
 (function(root,factory){
  const node=typeof module==='object'&&module.exports;
  const api=factory(node?require('./simulateur-engine-v50.js'):root.CodexSimEngine);
@@ -219,13 +219,11 @@ function maxLevel(input,edge=false){
  return lo;
 }
 
-// Versions dépassées par une autre du même mod : jamais proposées dans la comparaison, sauf si le build les porte déjà.
-const OUTCLASSED=['True Steel','Amalgam Organ Shatter'];
 const CRIT_KINDS=['critChance','bloodRush','critDamage'];
 /** Le même build avec chaque mod critique possible à la place de l'emplacement index, du plus fort dégât sûr au plus faible. */
 function compareCrit(input,index,mods){
  const slots=(input.slots||[]).slice(),others=slots.filter((s,i)=>i!==index&&s?.mod);
- return mods.filter(mod=>(!OUTCLASSED.includes(mod.en)||slots[index]?.mod?.en===mod.en)&&!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
+ return mods.filter(mod=>!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
   const slot={mod,rank:mod.max,stacks:E.maxStacks(mod)};
   if(!E.slotEffects(slot).some(f=>CRIT_KINDS.includes(f.k)))return null;
   const next=slots.slice();next[index]=slot;
@@ -234,11 +232,32 @@ function compareCrit(input,index,mods){
 }
 
 // Les bonus par type de statut (Surcharge de Condition) sont écartés : la page ne demande pas les statuts de la cible.
+/** Meilleur Riven possible à l'emplacement index : deux ou trois bonus au jet maximum et un malus de statut, sans effet sur un slam.
+ *  Classé par dégât sûr, puis par dégât moyen. calc : CODEX_RIVEN. */
+function bestRiven(input,index,calc){
+ if(!calc)return null;
+ const slots=(input.slots||[]).slice(),run=stats=>{const next=slots.slice();next[index]={riven:stats};return simulate({...input,slots:next})};
+ const roll=keys=>{
+  const lines=[...keys.map(stat=>({stat,value:1})),{stat:'status',value:-1}];
+  return lines.map((l,i)=>{const g=E.rivenRange(lines,i,calc);return g?{stat:l.stat,value:Math.round(Math.max(g.min,g.max)*10)/10}:null}).filter(Boolean);
+ };
+ const base=run([]).center.mean.damage,pool=RIVEN_STATS.filter(k=>run([{stat:k,value:100}]).center.mean.damage>base*(1+1e-9));
+ let best=null;
+ const test=keys=>{
+  const stats=roll(keys),result=run(stats),a=result.center,b=best?.result.center;
+  if(!b||a.min.damage>b.min.damage*(1+1e-9)||(a.min.damage>=b.min.damage*(1-1e-9)&&a.mean.damage>b.mean.damage))best={stats,result};
+ };
+ for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){test([pool[i],pool[j]]);for(let k=j+1;k<pool.length;k++)test([pool[i],pool[j],pool[k]])}
+ return best;
+}
+
 const USEFUL=['damage','heavyDamage','critChance','bloodRush','critDamage','elem','combined','phys','slam','heavyEff','initialCombo','faction'];
+// Jamais proposés (choix de Nony) : Acier Véritable est dépassé par ses autres versions, Fracas d'Organes accélère la charge lourde, sans effet sur un slam.
+const NEVER=['True Steel','Organ Shatter','Amalgam Organ Shatter'];
 /** Mods de mêlée compatibles dont au moins un effet sert au slam. */
-const usefulMods=(mods,weapon)=>mods.filter(m=>E.compatible(m,weapon)&&E.modLines(m,m.max).some(l=>USEFUL.includes(l.fx?.k==='stack'?l.fx.sk:l.fx?.k)));
+const usefulMods=(mods,weapon)=>mods.filter(m=>!NEVER.includes(m.en)&&E.compatible(m,weapon)&&E.modLines(m,m.max).some(l=>USEFUL.includes(l.fx?.k==='stack'?l.fx.sk:l.fx?.k)));
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.
 const RIVEN_STATS=Object.keys(E.RIVEN_STATS).filter(k=>!['range','speed','status'].includes(k));
 
-return {simulate,effects,maxLevel,compareCrit,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR};
+return {simulate,effects,maxLevel,compareCrit,bestRiven,usefulMods,heavySlam,incarnon,ownPower,helminthPowers,replacesOwn,augmentsOf,augmentFx,AUGMENTS,AUGMENT_NOTES,POWERS,BONUSES,GROUP_MAX,INCARNON,RIVEN_STATS,EDGE,HIGH_DROP,AURA,THRAX_FACTOR};
 });

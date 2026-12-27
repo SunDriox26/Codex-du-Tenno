@@ -242,7 +242,7 @@ test('toutes les armes de mêlée du Codex se simulent sans valeur aberrante',()
 
 test('la page charge ses fichiers v50 et tous les éléments que son script utilise',()=>{
  const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v50.js'),'utf8');
- for(const f of ['simulateur-v50.css','simulateur-engine-v50.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v50.js']){
+ for(const f of ['simulateur-v51.css','simulateur-engine-v50.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v50.js']){
   assert(html.includes('"'+f+'"'),f+' absent de la page');assert(fs.existsSync(path.join(dir,f)),f+' introuvable');
  }
  assert(!/simulateur(-engine)?-v49/.test(html));
