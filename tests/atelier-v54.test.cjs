@@ -33,7 +33,7 @@ test('la carte échappe les textes et affiche coût, rang et effets',()=>{
  assert(!h.includes('<b>x'));assert.match(h,/rang 3\/10/);assert.equal((h.match(/class="on"/g)||[]).length,3);
 });
 test('tous les identifiants utilisés par l’Atelier existent dans la page',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v53.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
  for(const [,id] of js.matchAll(/(?:\$|on)\('(build-[\w-]+)'/g))assert(page.includes('id="'+id+'"'),id);
 });
 test('chaque mod a une illustration et une rareté connues',()=>{
@@ -149,6 +149,38 @@ test('Helminth : gardé dans la sauvegarde, retiré s’il n’est plus valable'
  assert.equal(L.unpack(JSON.parse(JSON.stringify(L.pack({Warframe:L.blank(eq('Ember'))}))),allA).loadout.Warframe.helminth,null);
 });
 test('page : la section Pouvoirs et ses scripts sont branchés',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v53.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
  assert(page.includes('id="build-abilities"'));assert(page.includes('id="build-side-abilities"'));assert(Object.values(AD.abilities).every(x=>/^[\w.-]+\.png$/.test(x.i)));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v53.js'));assert(js.includes("'abilities-v53.js'"));
+});
+
+test('Choisir un mod : recherche par effet, polarité, tri et mods absents du jeu',()=>{
+ const P=require('../dist/build-picker-v54.js'),art={};vm.runInNewContext(fs.readFileSync(path.join(dist,'mod-art-v50.js'),'utf8'),{window:art});
+ const rarity=m=>art.CODEX_MOD_ART[m.id]?.[1]||'',frame=P.released(all.mods).filter(m=>m.type==='WARFRAME'&&m.compat==='WARFRAME');
+ // « puissance » trouve Intensité par son effet, et les noms qui correspondent passent devant.
+ const r=P.filter(frame,{q:'puissance',rarity}).map(m=>m.en);
+ assert(r.includes('Intensify')&&r.includes('Blind Rage')&&r.includes('Transient Fortitude'));
+ assert(r.indexOf('Power Drift')<r.indexOf('Intensify'),'nom avant effet');
+ assert(P.byEffect(frame,'puissance')>0&&P.byEffect(frame,'')===0);
+ assert.equal(P.filter(frame,{q:'PUISSANCE de pouvoir'}).length,P.filter(frame,{q:'puissance  pouvoir'}).length);
+ assert(P.filter(frame,{q:'ability strength'}).some(m=>m.en==='Intensify'),'effet en anglais');
+ assert.equal(P.filter(frame,{q:'zzzz'}).length,0);
+ // Polarité : seules celles présentes, dans l'ordre du jeu, et le filtre ne garde qu'elle.
+ const pols=P.polarities(frame);assert.deepEqual([...pols],P.POLS.filter(p=>pols.includes(p)));assert(pols.includes('naramon')&&pols.includes('vazarin'));
+ const nar=P.filter(frame,{pol:'naramon'});assert(nar.length&&nar.every(m=>m.pol==='naramon'));
+ assert(P.filter(frame,{q:'puissance',pol:'madurai'}).every(m=>m.pol==='madurai'));
+ // Tris.
+ const names=P.filter(frame).map(m=>m.name);assert.deepEqual(names,[...names].sort((a,b)=>a.localeCompare(b,'fr')));
+ const dr=P.filter(frame,{sort:'drain'}).map(m=>m.drain+m.max);assert(dr.every((v,i)=>!i||dr[i-1]>=v));
+ const rk=P.filter(frame,{sort:'rank'}).map(m=>m.max);assert(rk.every((v,i)=>!i||rk[i-1]>=v));
+ const po=P.filter(frame,{sort:'pol'}).map(m=>P.POLS.indexOf(m.pol));assert(po.every((v,i)=>!i||po[i-1]<=v));
+ const ra=P.filter(frame,{sort:'rarity',rarity}).map(rarity);assert.equal(ra[0],'l');assert(ra.indexOf('c')>ra.lastIndexOf('r'));
+ assert.equal(P.filter(frame,{sort:'inconnu'}).length,frame.length);
+ // Mods qui n'existent pas en jeu.
+ for(const en of P.ABSENT)assert(!P.released(all.mods.concat(C2.mods)).some(m=>m.en===en),en);
+ assert(all.mods.some(m=>m.en==='Primed Fast Deflection'),'les données de base ne sont pas modifiées');
+ assert(P.released(all.mods).some(m=>m.en==='Primed Chamber')&&P.released(all.mods).some(m=>m.en==='Fast Deflection'));
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v54.js'),'utf8');
+ assert(page.indexOf('build-picker-v54.js')<page.indexOf('build-v54.js'));
+ for(const id of ['build-picker-quick','build-picker-pols','build-picker-sort'])assert(page.includes('id="'+id+'"')&&js.includes("'"+id+"'"),id);
+ assert(js.includes('P.released(data.mods)'));
 });
