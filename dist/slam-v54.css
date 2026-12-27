@@ -1,4 +1,4 @@
-/* Simulateur de slam. S'appuie sur simulateur-v51.css (panneaux, champs, étapes, résultats). */
+/* Simulateur de slam. S'appuie sur simulateur-v52.css (panneaux, champs, étapes, résultats). */
 .sim-page :is(.slam-slots,.slam-riven) :is(select,input),.sim-page .slam-inline :is(input,select){width:100%;min-width:0;min-height:44px;padding:.4rem .6rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
 .slam-riven{display:grid;gap:.6rem}
 .slam-riven-line{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:.2rem .5rem}
@@ -64,9 +64,15 @@
 .slam-slot-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 .6rem;font-size:.82rem;color:var(--sim-muted)}
 .slam-slot-kind{font-weight:600;color:var(--role)}
 .sim-page .is-empty .slam-slot-kind{color:var(--sim-muted);font-weight:400}
-.sim-page .slam-slot[data-role=riven] select{color:var(--role);font-weight:600}
-.sim-page .slam-slot select{border-color:color-mix(in srgb,var(--role) 35%,var(--sim-line))}
-.sim-page .slam-slot select option{color:var(--sim-text);font-weight:400}
+.sim-page .slam-slot{position:relative}
+.sim-page .slam-slot:hover{border-color:color-mix(in srgb,var(--role) 80%,var(--sim-well))}
+.slam-slot-open{min-width:0;min-height:2rem;padding:0;border:0;background:none;color:var(--sim-text);font:inherit;font-weight:600;line-height:1.25;text-align:start;cursor:pointer}
+/* Toute la carte ouvre la fenêtre de choix. */
+.slam-slot-open::after{content:'';position:absolute;inset:0;border-radius:.35rem}
+.slam-slot-open:focus-visible{outline:none}
+.slam-slot-open:focus-visible::after{outline:2px solid var(--sim-gold);outline-offset:2px}
+.is-empty .slam-slot-open{font-weight:400;color:var(--sim-muted)}
+.slam-slot[data-role=riven] .slam-slot-open{color:var(--role)}
 .sim-page .slam-slot small{grid-column:1/-1;font-size:.82rem;line-height:1.4;color:var(--sim-body)}
 .sim-page .slam-slot small:empty{display:none}
 
@@ -157,3 +163,10 @@
 .sim-page .slam-best{margin:.9rem 0 0;padding:.7rem .9rem;border:1px solid color-mix(in srgb,var(--role) 55%,var(--sim-line));border-radius:.3rem;font-size:.9rem;color:var(--sim-body)}
 .slam-best strong{color:var(--role)}
 :is(.slam-chart .sim-gauge-track,.slam-legend) [data-role]{background:var(--role)}
+
+/* Fenêtre de choix d'un mod (cadre et cartes : simulateur-v52.css). */
+.slam-pick-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.sim-page .slam-tile{padding:0;font:inherit;text-align:start}
+.slam-tile .sim-art{background:color-mix(in srgb,var(--role) 22%,#0d0f0c)}
+.slam-tile .sim-art svg{position:absolute;inset:0;width:2.1rem;height:2.1rem;margin:auto;fill:none;stroke:var(--role);stroke-width:1.5;stroke-linejoin:round}
+.sim-page #slam-pick-note{margin:.6rem 0 0}

@@ -106,8 +106,20 @@ test('comparaison des mods critiques, Riven et Incarnon',()=>{
  for(const en of Object.keys(S.INCARNON))if(en!=='Mk1-Bo')assert(weapon(en),en);
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
- const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v55.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v54.js','slam-v55.js','slam-v53.css','simulateur-v51.css'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v56.js'),'utf8');
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v54.js','slam-v56.js','slam-v54.css','simulateur-v52.css','mod-art-v50.js','mod-card-v51.js','build-picker-v55.js','sim-mod-tools-v52.js'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
+});
+test('choix d’un mod : même recherche, même filtre et même tri dans les deux simulateurs',()=>{
+ const run=require('node:vm').runInNewContext,win={CodexModPicker:require('../dist/build-picker-v55.js'),CodexModCard:{rarity:()=>'',polIcon:()=>''}};
+ run(fs.readFileSync(path.join(__dirname,'../dist/sim-mod-tools-v52.js'),'utf8'),{window:win,document:{}});
+ const T=win.CodexModTools,mods=S.usefulMods(T.released(D.mods),hate),en=l=>l.map(m=>m.en);
+ const crit=en(T.filter(mods,{query:'chance critique'}));assert(['Galvanized Steel','Sacrificial Steel','Blood Rush'].every(n=>crit.includes(n))&&!crit.includes('Seismic Wave'));
+ assert(T.filter(mods,{pol:'umbra'}).every(m=>m.pol==='umbra'));
+ const back=mods.slice().reverse();assert.deepEqual(en(T.filter(back,{sort:'use'})),en(back),'ordre conseillé gardé');
+ assert.notDeepEqual(en(T.filter(back,{sort:'name'})),en(back));
+ const drain=T.filter(mods,{sort:'drain'}).map(m=>m.drain+m.max);assert(drain.every((x,i)=>!i||x<=drain[i-1]));
+ for(const page of ['slam','simulateur']){const h=fs.readFileSync(path.join(__dirname,'../dist/'+page+'.html'),'utf8');for(const f of ['build-picker-v55.js','mod-card-v51.js','sim-mod-tools-v52.js'])assert(h.includes('"'+f+'"'),page+' '+f);
+  assert(h.indexOf('build-picker-v55.js')<h.indexOf('sim-mod-tools-v52.js'))}
 });
