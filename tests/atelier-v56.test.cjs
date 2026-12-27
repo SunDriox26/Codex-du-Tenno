@@ -33,7 +33,7 @@ test('la carte échappe les textes et affiche coût, rang et effets',()=>{
  assert(!h.includes('<b>x'));assert.match(h,/rang 3\/10/);assert.equal((h.match(/class="on"/g)||[]).length,3);
 });
 test('tous les identifiants utilisés par l’Atelier existent dans la page',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v56.js'),'utf8');
  for(const [,id] of js.matchAll(/(?:\$|on)\('(build-[\w-]+)'/g))assert(page.includes('id="'+id+'"'),id);
 });
 test('chaque mod a une illustration et une rareté connues',()=>{
@@ -41,7 +41,7 @@ test('chaque mod a une illustration et une rareté connues',()=>{
  for(const m of D.mods){const a=w.CODEX_MOD_ART[m.id];assert(a?.[0],m.en);assert('curl'.includes(a[1]),m.en)}
 });
 const Lw={};vm.runInNewContext(fs.readFileSync(path.join(dist,'companions-v51.js'),'utf8'),{window:Lw});
-const C2=Lw.CODEX_COMPANIONS,RB=require('../dist/riven-build-v52.js'),AB=require('../dist/build-abilities-v53.js'),L=require('../dist/build-loadout-v53.js')(E,RB,AB),all={equipment:[...D.equipment,...C2.equipment],mods:[...D.mods,...C2.mods],arcanes:D.arcanes};
+const C2=Lw.CODEX_COMPANIONS,RB=require('../dist/riven-build-v52.js'),AB=require('../dist/build-abilities-v53.js'),L=require('../dist/build-loadout-v56.js')(E,RB,AB),all={equipment:[...D.equipment,...C2.equipment],mods:[...D.mods,...C2.mods],arcanes:D.arcanes};
 const comp=en=>{const e=C2.equipment.find(x=>x.en===en);assert(e,en);return e},cmod=en=>{const m=C2.mods.find(x=>x.en===en);assert(m,en);return m};
 test('compagnons : données complètes, 10 emplacements, identifiants uniques',()=>{
  assert.equal(new Set(all.equipment.map(e=>e.id)).size,all.equipment.length);assert.equal(new Set(all.mods.map(m=>m.id)).size,all.mods.length);
@@ -116,7 +116,7 @@ test('Riven libre : sauvegarde compacte, relue et remise dans les bornes ; ancie
 test('page : l’éditeur de Riven est branché et ses scripts chargés avant l’Atelier',()=>{
  const page=fs.readFileSync(path.join(dist,'build.html'),'utf8');
  for(const id of ['build-riven','build-riven-open','build-riven-lines','build-riven-preview','build-riven-layout','build-riven-rank'])assert(page.includes('id="'+id+'"'),id);
- assert(page.indexOf('riven-calcul-v25.js')<page.indexOf('riven-build-v52.js')&&page.indexOf('riven-build-v52.js')<page.indexOf('build-loadout-v53.js'));
+ assert(page.indexOf('riven-calcul-v25.js')<page.indexOf('riven-build-v52.js')&&page.indexOf('riven-build-v52.js')<page.indexOf('build-loadout-v56.js'));
  assert(!page.includes('build-riven-effect'));
 });
 
@@ -149,8 +149,8 @@ test('Helminth : gardé dans la sauvegarde, retiré s’il n’est plus valable'
  assert.equal(L.unpack(JSON.parse(JSON.stringify(L.pack({Warframe:L.blank(eq('Ember'))}))),allA).loadout.Warframe.helminth,null);
 });
 test('page : la section Pouvoirs et ses scripts sont branchés',()=>{
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
- assert(page.includes('id="build-abilities"'));assert(page.includes('id="build-side-abilities"'));assert(Object.values(AD.abilities).every(x=>/^[\w.-]+\.png$/.test(x.i)));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v53.js'));assert(js.includes("'abilities-v53.js'"));
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v56.js'),'utf8');
+ assert(page.includes('id="build-abilities"'));assert(page.includes('id="build-side-abilities"'));assert(Object.values(AD.abilities).every(x=>/^[\w.-]+\.png$/.test(x.i)));assert(page.indexOf('build-abilities-v53.js')<page.indexOf('build-loadout-v56.js'));assert(js.includes("'abilities-v53.js'"));
 });
 
 test('Choisir un mod : recherche par effet, polarité, tri et mods absents du jeu',()=>{
@@ -179,8 +179,8 @@ test('Choisir un mod : recherche par effet, polarité, tri et mods absents du je
  for(const en of P.ABSENT)assert(!P.released(all.mods.concat(C2.mods)).some(m=>m.en===en),en);
  assert(all.mods.some(m=>m.en==='Primed Fast Deflection'),'les données de base ne sont pas modifiées');
  assert(P.released(all.mods).some(m=>m.en==='Primed Chamber')&&P.released(all.mods).some(m=>m.en==='Fast Deflection'));
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
- assert(page.indexOf('build-picker-v55.js')<page.indexOf('build-v55.js'));
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v56.js'),'utf8');
+ assert(page.indexOf('build-picker-v55.js')<page.indexOf('build-v56.js'));
  for(const id of ['build-picker-quick','build-picker-pols','build-picker-sort'])assert(page.includes('id="'+id+'"')&&js.includes("'"+id+"'"),id);
  assert(js.includes('P.released(data.mods)'));
 });
@@ -193,12 +193,44 @@ test('Déplacer un mod : échange, rang qui suit, emplacements refusés',()=>{
  s=mk();assert(!P.canMove(s,'1','e',fits),'mod non Exilus');assert(!P.canMove(s,'1','1',fits));assert(!P.canMove(s,'3','1',fits),'emplacement vide');assert(!P.canMove(s,'1','a',fits));assert(!P.canMove(s,'a','1',fits));assert(!P.moveMod(s,'1','e',fits));assert.equal(s[0].mod,A);
  s=mk();s[0].mod=X;assert(P.moveMod(s,'1','e',fits));assert.equal(s[3].mod,X);assert(!P.canMove(s,'2','e',fits),'B ne peut pas aller en Exilus');assert(!P.canMove(s,'e','2',fits),'B ne peut pas prendre la place Exilus');assert(P.canMove(s,'e','3',fits));
  s=mk();s[3].locked=true;s[0].mod=X;assert(!P.canMove(s,'1','e',fits),'Exilus verrouillé');
- const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v55.js'),'utf8');
- assert(page.indexOf('mod-drag-v55.js')<page.indexOf('build-v55.js'));assert(js.includes('CodexModDrag?.bind'));
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v56.js'),'utf8');
+ assert(page.indexOf('mod-drag-v55.js')<page.indexOf('build-v56.js'));assert(js.includes('CodexModDrag?.bind'));
 });
 
 test('Ordre des blocs : mods, arcanes, fragments, pouvoirs',()=>{
  const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),at=s=>page.indexOf(s);
  assert(at('class="section-data build-mods"')<at('id="build-arcane-section"')&&at('id="build-arcane-section"')<at('id="build-shard-section"')&&at('id="build-shard-section"')<at('id="build-ability-section"'));
  assert(at('id="build-ability-section"')<at('id="build-effect-list"'));
+});
+
+test('Armes exaltées : onglets à part, mods de leur catégorie, sans Riven',()=>{
+ const Xw={};vm.runInNewContext(fs.readFileSync(path.join(dist,'exalted-v56.js'),'utf8'),{window:Xw});
+ const X=Xw.CODEX_EXALTED.equipment,d={...all,equipment:[...all.equipment,...X]},by=en=>d.equipment.find(e=>e.en===en),mod=en=>d.mods.find(m=>m.en===en);
+ assert.equal(X.length,34);assert(X.every(e=>e.exalted&&e.owner&&e.image.startsWith('https://cdn.warframestat.us/img/')&&e.max===30&&e.base&&E.TYPE[e.type]));
+ // Chaque arme appartient à une Warframe de l'Atelier.
+ for(const e of X)assert(d.equipment.some(f=>f.type==='Warframe'&&f.en===e.owner),e.owner);
+ assert.deepEqual(L.exaltedOf(d.equipment,by('Titania Prime')).map(e=>e.en).sort(),['Dex Pixia Prime','Diwata Prime']);
+ assert.deepEqual(L.exaltedOf(d.equipment,by('Excalibur Umbra')).map(e=>e.en),['Exalted Umbra Blade']);
+ assert.equal(L.exaltedOf(d.equipment,by('Rhino')).length,0);assert.equal(L.exaltedOf(d.equipment,null).length,0);
+ assert.deepEqual([...L.tabsOf(by('Dex Pixia Prime'))],[...L.EXALTED]);assert.deepEqual([...L.tabsOf(by('Lato'))],['Arme secondaire']);
+ // Mods : ceux de la catégorie, pas ceux des autres, pas de Riven.
+ const dex=by('Dex Pixia Prime'),diw=by('Diwata Prime'),bow=by('Artemis Bow'),blade=by('Exalted Blade'),whip=by('Whipclaw'),talons=by('Garuda Talons');
+ assert(L.compatible(mod('Hornet Strike'),dex,'mod'));assert(!L.compatible(mod('Serration'),dex,'mod'));assert(!L.compatible(mod('Pressure Point'),dex,'mod'));
+ assert(L.compatible(mod('Pressure Point'),diw,'mod'));assert(!L.compatible(mod('Hornet Strike'),diw,'mod'));
+ assert(L.compatible(mod('Serration'),bow,'mod'));assert(L.compatible(mod('Pressure Point'),blade,'mod'));
+ const riven={id:'r',custom:true,riven:true,type:'SECONDARY',compat:dex.en,max:8,drain:10};assert(!L.compatible(riven,dex,'mod'));assert(L.compatible({...riven,compat:'Lato'},by('Lato'),'mod'));
+ // Emplacements : Exilus sauf pseudo-exaltées, posture au choix seulement pour les Serres de Garuda.
+ const kinds=e=>L.slotsFor(e).map(s=>s.kind);
+ assert(kinds(dex).includes('exilus')&&!kinds(dex).includes('stance'));assert(!kinds(whip).includes('exilus'));assert(!kinds(blade).includes('stance'));assert(kinds(talons).includes('stance'));
+ assert.equal(kinds(dex).filter(k=>k==='mod').length,8);
+ // Sauvegarde : les deux armes de Titania dans les deux onglets, avec la Warframe et une vraie secondaire.
+ const lo={Warframe:L.blank(by('Titania Prime')),'Arme secondaire':L.blank(by('Lato')),'Arme exaltée':L.blank(dex),'Arme exaltée 2':L.blank(diw)};
+ lo['Arme exaltée'].slots.find(s=>s.key==='m3').mod=mod('Hornet Strike');lo['Arme exaltée'].slots.find(s=>s.key==='m3').rank=10;lo['Arme exaltée'].reactor=false;
+ const back=L.unpack(JSON.parse(JSON.stringify(L.pack(lo))),d);assert.equal(back.dropped,0);
+ assert.equal(back.loadout['Arme exaltée'].e.en,'Dex Pixia Prime');assert.equal(back.loadout['Arme exaltée 2'].e.en,'Diwata Prime');assert.equal(back.loadout['Arme secondaire'].e.en,'Lato');
+ assert.equal(back.loadout['Arme exaltée'].slots.find(s=>s.key==='m3').mod.en,'Hornet Strike');assert.equal(back.loadout['Arme exaltée'].reactor,true,'catalyseur toujours installé');
+ // Une arme normale ne se range pas dans un onglet exalté.
+ assert.equal(L.unpack({'Arme exaltée':{e:by('Lato').id}},d).dropped,1);
+ const page=fs.readFileSync(path.join(dist,'build.html'),'utf8'),js=fs.readFileSync(path.join(dist,'build-v56.js'),'utf8');
+ assert(js.includes("'exalted-v56.js'"));assert(page.includes('build-loadout-v56.js'));
 });
