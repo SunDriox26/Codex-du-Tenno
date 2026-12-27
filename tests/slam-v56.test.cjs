@@ -120,6 +120,8 @@ test('choix d’un mod : même recherche, même filtre et même tri dans les deu
  const back=mods.slice().reverse();assert.deepEqual(en(T.filter(back,{sort:'use'})),en(back),'ordre conseillé gardé');
  assert.notDeepEqual(en(T.filter(back,{sort:'name'})),en(back));
  const drain=T.filter(mods,{sort:'drain'}).map(m=>m.drain+m.max);assert(drain.every((x,i)=>!i||x<=drain[i-1]));
+ require('../dist/mod-art-v50.js');win.CODEX_MOD_ART=window.CODEX_MOD_ART;
+ for(const m of D.mods.filter(m=>['MELEE','STANCE'].includes(m.type)))assert(T.art(m).startsWith('https://cdn.warframestat.us/img/'),'illustration absente : '+m.name);
  for(const page of ['slam','simulateur']){const h=fs.readFileSync(path.join(__dirname,'../dist/'+page+'.html'),'utf8');for(const f of ['build-picker-v55.js','mod-card-v51.js','sim-mod-tools-v52.js'])assert(h.includes('"'+f+'"'),page+' '+f);
   assert(h.indexOf('build-picker-v55.js')<h.indexOf('sim-mod-tools-v52.js'))}
 });

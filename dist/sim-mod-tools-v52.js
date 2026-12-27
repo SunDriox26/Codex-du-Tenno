@@ -58,5 +58,7 @@ function anchor(picker,card){
  p.left=left+'px';p.top=top+'px';
  p.transformOrigin=(r.left+r.width/2-left)+'px '+(r.top+r.height/2-top)+'px';
 }
-window.CodexModTools={filter,bar,count,anchor,released:P.released};
+/** Illustration seule du mod, comme dans l'Atelier. Le wiki refuse que ses images de cartes s'affichent sur un autre site. */
+function art(mod){const a=(window.CODEX_MOD_ART||{})[mod?.id];return a?'https://cdn.warframestat.us/img/'+encodeURIComponent(a[0]):''}
+window.CodexModTools={art,filter,bar,count,anchor,released:P.released};
 })();

@@ -135,7 +135,7 @@ function renderAttacks(){
 
 /* ── Emplacements ── */
 function art(item,cls){
- const box=el('span',{class:cls,'aria-hidden':'true'}),src=item?.image||'';
+ const full=T.art(item),box=el('span',{class:cls+(full?' is-full':''),'aria-hidden':'true'}),src=full||item?.image||'';
  if(/^(https:\/\/|images\/)/.test(src)){
   const img=el('img',{src,alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',draggable:'false'});
   img.addEventListener('error',()=>img.remove());box.append(img);

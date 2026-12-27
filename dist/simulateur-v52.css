@@ -70,6 +70,8 @@
 .sim-art{position:relative;display:block;flex:none;width:100%;aspect-ratio:5/2;overflow:hidden;background:#0d0f0c;border-bottom:1px solid var(--sim-line-soft)}
 /* Les images sont des cartes de mod entières : on ne garde que l'illustration, en haut de la carte. */
 .sim-art img{position:absolute;left:50%;top:0;width:150%;max-width:none;height:auto;transform:translate(-50%,-7%);pointer-events:none}
+/* Illustration seule : elle remplit le cadre. */
+.sim-art.is-full img{left:0;z-index:1;width:100%;height:100%;object-fit:cover;transform:none}
 .sim-art-riven{background:color-mix(in srgb,var(--sim-riven) 20%,#0d0f0c)}
 .sim-art-icon img{position:static;width:100%;height:100%;padding:.3rem;object-fit:contain;transform:none}
 .sim-slot-body{display:flex;flex:1;flex-direction:column;gap:.15rem;min-width:0;padding:.4rem .5rem .3rem}

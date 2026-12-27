@@ -101,7 +101,7 @@ function tile(mod){
  const at=state.mods.indexOf(mod.en),clash=at<0?conflictAt(mod,view.slot):-1,role=ROLE_OF_CATEGORY[E.category(mod)]||'';
  const text=at>=0?'Équipé, emplacement\u00a0'+(at+1):clash>=0?'Remplace '+slotName(state.mods[clash]):'';
  const b=el('button',{type:'button',class:'sim-tile slam-tile'+(at>=0?' is-on':''),'data-en':mod.en,'data-role':role,'aria-pressed':String(at>=0)},[
-  el('span',{class:'sim-art','aria-hidden':'true'},[roleIcon(role),picture(mod.image)]),
+  el('span',{class:'sim-art is-full','aria-hidden':'true'},[roleIcon(role),picture(T.art(mod))]),
   el('span',{class:'sim-tile-body'},[el('span',{class:'sim-tile-name',text:mod.name}),el('span',{class:'sim-tile-fx',text:modText(mod)}),text?el('span',{class:'sim-tile-state',text}):null])]);
  return b;
 }
@@ -361,7 +361,7 @@ function update(){
   l.dataset.role=v===RIVEN?'riven':ROLE_OF_CATEGORY[c]||'';l.classList.toggle('is-empty',!v);
   open.textContent=slotName(v)||'Choisir un mod';open.setAttribute('aria-label','Emplacement '+(i+1)+' : '+(slotName(v)||'vide')+'. '+(v?'Changer':'Choisir un mod'));
   l.querySelector('.slam-slot-kind').textContent=v===RIVEN?'Riven':mod?E.CATEGORY_LABELS[c]:'Vide';
-  if(art.dataset.mod!==v){art.dataset.mod=v;art.textContent='';art.append(...[roleIcon(l.dataset.role),picture(mod?.image)].filter(Boolean))}
+  if(art.dataset.mod!==v){art.dataset.mod=v;art.textContent='';art.append(...[roleIcon(l.dataset.role),picture(T.art(mod))].filter(Boolean))}
   $('slam-slot-note-'+i).textContent=mod?modText(mod):''});
  const dup=state.mods.filter((v,i)=>{const m=modByEn.get(v);return m&&state.mods.slice(0,i).some(x=>modByEn.has(x)&&E.conflicts(modByEn.get(x),m))}).map(slotName);
  $('slam-mod-note').textContent=dup.length?dup.join(', ')+' : en double ou incompatible, compté une seule fois.':'';
