@@ -355,3 +355,34 @@ html.sim-dragging .sim-slot:not(.is-target,.is-lifted,.sim-copy){opacity:.5}
  .sim-picker .sim-mod-tools[hidden]{display:none}
  .sim-picker .sim-pol{min-width:2.75rem}
 }
+
+/* Mes builds, communs aux deux simulateurs */
+.sim-page .sim-builds{margin:0 0 1rem}
+.sim-builds h2{margin:0}
+.sim-build-form,.sim-build-rename{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem;margin-top:.6rem}
+.sim-build-form label,.sim-build-find{display:flex;flex:1 1 16rem;flex-direction:column;gap:.3rem;min-width:0;max-width:30rem;font-size:.94rem;color:var(--sim-body)}
+.sim-build-find{margin-top:.6rem}
+.sim-page .sim-build-find[hidden],.sim-build-state[hidden]{display:none}
+.sim-builds input{width:100%;min-width:0;min-height:44px;padding:.4rem .7rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-edge);border-radius:.3rem}
+.sim-builds input:focus-visible{outline:2px solid var(--sim-gold);outline-offset:2px}
+.sim-builds input::placeholder{color:var(--sim-muted);opacity:1}
+.sim-page .sim-builds .sim-btn{min-height:44px}
+.sim-page .sim-build-note{margin:.5rem 0 0;color:var(--sim-text)}
+.sim-build-note:not(:has(span:not(:empty))){display:none}
+.sim-page .sim-build-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:.6rem;max-height:19rem;margin:.7rem -3px -3px;padding:3px;overflow:auto;list-style:none;scrollbar-width:thin;scrollbar-color:var(--sim-edge) transparent}
+.sim-build-list>li{display:flex;flex-direction:column;min-width:0;margin:0;border:1px solid var(--sim-line);border-radius:.35rem;background:var(--sim-well);transition:border-color .15s ease-out}
+.sim-build-list>li:hover{border-color:var(--sim-edge)}
+.sim-build-list>li.is-on{border-color:var(--sim-gold);background:color-mix(in srgb,var(--sim-gold) 9%,var(--sim-well))}
+.sim-page .sim-build-list>.sim-build-empty{grid-column:1/-1;border:0;background:none;color:var(--sim-muted);font-size:.92rem}
+.sim-build-open{display:flex;flex:1;flex-direction:column;gap:.15rem;min-width:0;padding:.6rem .75rem .2rem;border:0;background:none;color:var(--sim-text);font:inherit;text-align:start;cursor:pointer}
+.sim-build-open strong{font-weight:600;overflow-wrap:anywhere}
+.sim-build-open:hover strong{color:var(--sim-gold)}
+.sim-build-open small{font-size:.82rem;line-height:1.4;color:var(--sim-muted);font-variant-numeric:tabular-nums}
+.sim-build-open .sim-build-state{color:var(--sim-gold)}
+.sim-build-tools{display:flex;gap:.3rem;padding:0 .35rem .1rem}
+.sim-build-link{min-height:44px;padding:.2rem .4rem;border:0;background:none;color:var(--sim-body);font:inherit;font-size:.86rem;text-decoration:underline;text-decoration-color:var(--sim-edge);text-underline-offset:.25em;cursor:pointer}
+.sim-build-link:hover{color:var(--sim-gold);text-decoration-color:currentColor}
+.sim-builds :is(.sim-build-open,.sim-build-link):focus-visible{outline:2px solid var(--sim-gold);outline-offset:-2px;border-radius:.3rem}
+.sim-build-rename{margin:0;padding:.6rem}
+.sim-build-rename input{flex:1 1 100%}
+@media(prefers-reduced-motion:reduce){.sim-build-list>li{transition:none}}

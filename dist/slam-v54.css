@@ -1,4 +1,4 @@
-/* Simulateur de slam. S'appuie sur simulateur-v52.css (panneaux, champs, étapes, résultats). */
+/* Simulateur de slam. S'appuie sur simulateur-v53.css (panneaux, champs, étapes, résultats). */
 .sim-page :is(.slam-slots,.slam-riven) :is(select,input),.sim-page .slam-inline :is(input,select){width:100%;min-width:0;min-height:44px;padding:.4rem .6rem;font:inherit;font-size:.95rem;color:var(--sim-text);background:var(--sim-well);border:1px solid var(--sim-line);border-radius:.3rem}
 .slam-riven{display:grid;gap:.6rem}
 .slam-riven-line{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:.2rem .5rem}
@@ -163,7 +163,7 @@
 .slam-best strong{color:var(--role)}
 :is(.slam-chart .sim-gauge-track,.slam-legend) [data-role]{background:var(--role)}
 
-/* Fenêtre de choix d'un mod (cadre et cartes : simulateur-v52.css). */
+/* Fenêtre de choix d'un mod (cadre et cartes : simulateur-v53.css). */
 .slam-pick-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .sim-page .slam-tile{padding:0;font:inherit;text-align:start}
 .slam-tile .sim-art{background:color-mix(in srgb,var(--role) 22%,#0d0f0c)}

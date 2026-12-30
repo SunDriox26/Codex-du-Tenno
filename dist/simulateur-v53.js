@@ -47,6 +47,7 @@ const LIB_NOTES={
 };
 const CATS=[['reco','Conseillés'],['all','Tous'],...E.CATEGORY_ORDER.map(c=>[c,E.CATEGORY_LABELS[c]]),['utility',E.CATEGORY_LABELS.utility]];
 // sel : emplacement dont la fenêtre de choix est ouverte. lib et pick : filtres de la liste de la page et de la fenêtre.
+let last=null,builds=null;
 const state={weapon:'',attack:'a0',slots:{},sel:null,lib:{kind:'mod',cat:'reco',query:'',pol:'',sort:'use'},pick:{cat:'reco',query:'',pol:'',sort:'use'}};
 const MOD_KEYS=[...KEYS,'exilus'];
 const flying=new Map();
@@ -704,7 +705,7 @@ function update(){
  $('sim-mod-count').textContent=KEYS.filter(k=>resolve(k)).length+'/'+E.MAX_MODS;
  if(!input){out.textContent='';out.append(el('p',{class:'small',text:'Choisis une arme pour lancer la simulation.'}));return}
  const r=E.simulate(input);
- renderDerived(r,input);render(r,input);renderCrit(input);renderCalc(input);saveHash();
+ renderDerived(r,input);render(r,input);renderCrit(input);renderCalc(input);saveHash();last={r,input};builds?.refresh();
 }
 function focusFk(fk){
  for(const n of doc.querySelectorAll('[data-fk]')){
@@ -776,9 +777,13 @@ function snapshot(){
 }
 function saveHash(){try{const h='#b='+encodeURIComponent(JSON.stringify(snapshot()));if(location.hash!==h)history.replaceState(null,'',h)}catch{}}
 function loadHash(){
+ const m=/^#b=(.+)$/.exec(location.hash||'');if(!m)return false;
+ try{return restore(JSON.parse(decodeURIComponent(m[1])))}catch{return false}
+}
+/** Applique un build enregistré ou partagé. Faux s'il est illisible. */
+function restore(o){
  try{
-  const m=/^#b=(.+)$/.exec(location.hash||'');if(!m)return false;
-  const o=JSON.parse(decodeURIComponent(m[1]));if(!o||typeof o!=='object')return false;
+  if(!o||typeof o!=='object')return false;
   const w=weapons.find(x=>x.en===o.w||x.id===o.w);if(!w)return false;
   state.weapon=w.id;
   if(typeof o.a==='string'&&/^a\d{1,2}$/.test(o.a))state.attack=o.a;
@@ -1048,6 +1053,12 @@ $('sim-reset').addEventListener('click',()=>{
 const toCalc=location.hash==='#calcul';
 if(loadHash()){fillWeapons();renderWeapon();renderAttacks();refresh()}
 else{state.weapon=weapons[0]?.id||'';fillWeapons();if(E.EXAMPLES[0])applyExample(E.EXAMPLES[0]);else{renderWeapon();renderAttacks();refresh()}}
+/* ── Mes builds ── */
+const buildsBox=$('mes-builds');
+if(buildsBox&&window.CodexSimBuilds&&last)builds=window.CodexSimBuilds.mount({box:buildsBox,key:'codex-sim-melee-builds-v1',get:snapshot,
+ set(o){if(!restore(o))return false;state.sel=null;$('sim-search').value='';say('');fillWeapons();renderWeapon();renderAttacks();refresh();return true},
+ describe(){const {r,input}=last;return {name:input._weapon.name+' · '+attackLabel(input._attack),info:'Dégât moyen '+fmt(r.vsEnemy.average)+' · combo ×'+r.combo.effective+' · '+targetName(r.enemy)}}
+});
 // L'adresse devient aussitôt celle du build : on va donc soi-même à l'ancre demandée.
 if(toCalc)requestAnimationFrame(()=>$('calcul').scrollIntoView());
 })();

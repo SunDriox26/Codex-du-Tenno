@@ -241,11 +241,13 @@ function maxLevel(input,edge=false){
  return lo;
 }
 
+// Au choix dans le build (Nony, 30/12), mais pas dans la comparaison : il monte le multiplicateur critique, jamais le palier.
+const NOT_COMPARED=['Organ Shatter'];
 const CRIT_KINDS=['critChance','bloodRush','critDamage'];
 /** Le même build avec chaque mod critique possible à la place de l'emplacement index, du plus fort dégât sûr au plus faible. */
 function compareCrit(input,index,mods){
  const slots=(input.slots||[]).slice(),others=slots.filter((s,i)=>i!==index&&s?.mod);
- return mods.filter(mod=>!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
+ return mods.filter(mod=>!NOT_COMPARED.includes(mod.en)&&!others.some(s=>E.conflicts(s.mod,mod))).map(mod=>{
   const slot={mod,rank:mod.max,stacks:E.maxStacks(mod)};
   if(!E.slotEffects(slot).some(f=>CRIT_KINDS.includes(f.k)))return null;
   const next=slots.slice();next[index]=slot;
@@ -274,8 +276,8 @@ function bestRiven(input,index,calc){
 }
 
 const USEFUL=['damage','heavyDamage','critChance','bloodRush','critDamage','elem','combined','phys','slam','heavyEff','initialCombo','faction'];
-// Jamais proposés (choix de Nony) : Acier Véritable est dépassé par ses autres versions, Fracas d'Organes accélère la charge lourde, sans effet sur un slam.
-const NEVER=['True Steel','Organ Shatter','Amalgam Organ Shatter'];
+// Jamais proposés (choix de Nony) : Acier Véritable est dépassé par ses autres versions, l'Amalgame de Fracas d'Organes échange du critique contre la charge lourde, sans effet sur un slam.
+const NEVER=['True Steel','Amalgam Organ Shatter'];
 /** Mods de mêlée compatibles dont au moins un effet sert au slam. */
 const usefulMods=(mods,weapon)=>mods.filter(m=>!NEVER.includes(m.en)&&E.compatible(m,weapon)&&E.modLines(m,m.max).some(l=>USEFUL.includes(l.fx?.k==='stack'?l.fx.sk:l.fx?.k)));
 // Portée et vitesse d'attaque retirées : elles ne changent pas un slam.

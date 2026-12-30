@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v55.js');
+const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v56.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-6)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const weapon=en=>D.equipment.find(x=>x.en===en&&x.type==='Arme de mêlée');
@@ -98,7 +98,10 @@ test('comparaison des mods critiques, Riven et Incarnon',()=>{
  assert.deepEqual(list.map(x=>x.mod.en).sort(),['Blood Rush','Gladiator Might']);assert.equal(list.filter(x=>x.current).length,1);
  assert(list.every((x,i)=>!i||x.result.center.min.damage<=list[i-1].result.center.min.damage));
  assert.deepEqual(S.compareCrit(sheet(),0,mods).map(x=>x.mod.en).sort(),['Galvanized Steel','Gladiator Might','Sacrificial Steel']);
- assert(!mods.some(m=>['True Steel','Organ Shatter','Amalgam Organ Shatter'].includes(m.en)),'mods sans intérêt pour un slam');
+ assert(!mods.some(m=>['True Steel','Amalgam Organ Shatter'].includes(m.en)),'mods sans intérêt pour un slam');
+ const organ=mods.find(m=>m.en==='Organ Shatter');assert(organ,'Fracas d’Organes au choix');
+ const base=sheet(),slots=base.slots.slice();slots[5]=null;const without=S.simulate({...base,slots});slots[5]={mod:organ,rank:organ.max,stacks:0};const withOrgan=S.simulate({...base,slots});
+ near(withOrgan.crit.multiplier-without.crit.multiplier,2.5*.9);assert.equal(withOrgan.crit.chance,without.crit.chance);assert(withOrgan.center.min.damage>without.center.min.damage);
  const free=sheet();free.slots[0]=null;const names=(i,x)=>S.compareCrit(x,i,mods).map(c=>c.mod.en);
  assert(names(2,free).includes('Galvanized Steel'));
  assert(!mods.some(m=>m.en==='Condition Overload'),'bonus par statut écarté');
@@ -116,8 +119,8 @@ test('cibles : le Thrax puis un ennemi par faction, calculé sans le facteur Thr
  }
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
- const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v57.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v55.js','slam-v57.js','slam-v54.css','simulateur-v52.css','mod-art-v50.js','mod-card-v51.js','build-picker-v55.js','sim-mod-tools-v52.js'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v58.js'),'utf8');
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v56.js','slam-v58.js','slam-v54.css','simulateur-v53.css','mod-art-v50.js','mod-card-v51.js','build-picker-v55.js','sim-mod-tools-v52.js','sim-builds-v53.js'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
 });
@@ -134,4 +137,15 @@ test('choix d’un mod : même recherche, même filtre et même tri dans les deu
  for(const m of D.mods.filter(m=>['MELEE','STANCE'].includes(m.type)))assert(T.art(m).startsWith('https://cdn.warframestat.us/img/'),'illustration absente : '+m.name);
  for(const page of ['slam','simulateur']){const h=fs.readFileSync(path.join(__dirname,'../dist/'+page+'.html'),'utf8');for(const f of ['build-picker-v55.js','mod-card-v51.js','sim-mod-tools-v52.js'])assert(h.includes('"'+f+'"'),page+' '+f);
   assert(h.indexOf('build-picker-v55.js')<h.indexOf('sim-mod-tools-v52.js'))}
+});
+
+test('mes builds : enregistrer, mettre à jour, noms libres, recherche et données abîmées',()=>{
+ const B=require('../dist/sim-builds-v53.js'),b=(id,name,x=1)=>({id,name,at:1,info:'Dégât sûr 78 · Thrax Centurion',data:{x}});
+ let l=B.upsert(B.upsert([],b('a','Hate')),b('b','Révenant slam'));assert.deepEqual(l.map(x=>x.id),['b','a']);
+ l=B.upsert(l,b('c','hate',2));assert.equal(l.length,2);assert.equal(l[0].id,'a');assert.equal(l[0].data.x,2);
+ assert.equal(B.freeName(l,'Hate'),'Hate (2)');assert.equal(B.freeName(l,''),'Mon build');assert(B.freeName(B.upsert([],b('z','x'.repeat(60))),'x'.repeat(60)).length<=60);
+ assert.deepEqual(B.search(l,'revenant thrax').map(x=>x.id),['b']);assert.equal(B.search(l,'').length,2);
+ assert.deepEqual(B.parse('pas du json'),[]);assert.deepEqual(B.parse('{}'),[]);assert.equal(B.parse('[null,{"name":"A"},{"name":"B","data":{}}]').length,1);
+ assert.deepEqual(B.parse(JSON.stringify(l)),l);
+ for(const page of ['slam','simulateur']){const h=fs.readFileSync(path.join(__dirname,'../dist/'+page+'.html'),'utf8');assert(h.includes('id="mes-builds"')&&h.indexOf('sim-builds-v53.js')<h.indexOf(page==='slam'?'slam-v58.js"':'simulateur-v53.js"')&&h.includes('sim-builds-v53.js'),page)}
 });

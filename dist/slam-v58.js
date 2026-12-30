@@ -44,13 +44,17 @@ const BASE=['faction','baseLevel','health','shield','armor','overguard'];
 const preset=()=>S.TARGETS.find(e=>e.id===state.enemy);
 const applyPreset=s=>{const p=S.TARGETS.find(e=>e.id===s.enemy);if(p)for(const k of BASE)s[k]=p[k]};
 applyPreset(EXAMPLE);
-let state=structuredClone(EXAMPLE);
+let state=structuredClone(EXAMPLE),last=null,builds=null;
 const weapon=()=>weapons.find(w=>w.en===state.w)||weapons[0];
 
 /* ── Lien partageable : tout le réglage est dans l'adresse ── */
 function load(){
- try{
-  const m=/^#s=(.+)$/.exec(location.hash);if(!m)return;const o=JSON.parse(decodeURIComponent(m[1]));
+ const m=/^#s=(.+)$/.exec(location.hash);if(!m)return;
+ try{restore(JSON.parse(decodeURIComponent(m[1])))}catch{state=structuredClone(EXAMPLE)}
+}
+/** Applique un réglage enregistré ou partagé. Ce qui manque ou n'existe plus reprend la valeur de l'exemple. */
+function restore(o){
+  state=structuredClone(EXAMPLE);o=structuredClone(o);
   for(const [k,v] of Object.entries(EXAMPLE))if(k in o&&typeof o[k]===typeof v&&Array.isArray(o[k])===Array.isArray(v))state[k]=o[k];
   if(!weapons.some(w=>w.en===state.w))state.w=EXAMPLE.w;
   state.mods=Array.from({length:SLOTS},(_,i)=>state.mods[i]===RIVEN||modByEn.has(state.mods[i])?state.mods[i]:'');
@@ -62,7 +66,6 @@ function load(){
   // Une cible connue reprend sa fiche ; sinon les valeurs du lien sont gardées.
   if(preset())applyPreset(state);else state.enemy='';
   if(!Object.hasOwn(E.FACTIONS,state.faction))state.faction=EXAMPLE.faction;
- }catch{state=structuredClone(EXAMPLE)}
 }
 const save=()=>{try{history.replaceState(null,'','#s='+encodeURIComponent(JSON.stringify(state)))}catch{}};
 
@@ -372,7 +375,7 @@ function update(){
  let input=readInput();const fx=S.effects(input);renderPowers(fx.strength);syncAugments(fx.given,fx.strength);input=readInput();
  const sh=E.shardCritDamage(input.shards);$('slam-shard-note').textContent=sh.count>5?'Cinq fragments au maximum : le bonus est ignoré.':'+'+fmt(sh.total,1)+' % de dégâts critiques';
  const r=S.simulate(input);
- renderResult(input,r);renderCrit(input,r);renderLayer(input);renderSteps(input,r);save();
+ renderResult(input,r);renderCrit(input,r);renderLayer(input);renderSteps(input,r);save();last=r;builds?.refresh();
 }
 
 /* ── Démarrage ── */
@@ -403,4 +406,12 @@ for(const [id,k] of Object.entries(FIELDS))$(id).addEventListener($(id).tagName=
 for(const [id,k] of Object.entries(CHECKS))$(id).addEventListener('change',e=>{state[k]=e.target.checked;update()});
 $('slam-reset').addEventListener('click',()=>{state=structuredClone(EXAMPLE);renderAll()});
 load();renderBonus();renderAll();
+
+/* ── Mes builds ── L'emplacement comparé (layer) n'est qu'un choix d'affichage : il n'est pas enregistré. */
+const buildsBox=$('mes-builds');
+if(buildsBox&&window.CodexSimBuilds)builds=window.CodexSimBuilds.mount({box:buildsBox,key:'codex-sim-slam-builds-v1',
+ get(){const {layer,...rest}=state;return structuredClone(rest)},
+ set(o){try{restore(o);renderAll();return true}catch{state=structuredClone(EXAMPLE);renderAll();return false}},
+ describe(){return {name:[weapon().name,state.frame].filter(Boolean).join(' · '),info:'Dégât sûr '+fmt(last.center.min.damage)+' · combo ×'+last.combo.effective+' · '+(preset()?.label||'Cible personnalisée')+' niv. '+fmt(last.enemy.level)}}
+});
 })();
