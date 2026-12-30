@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 require('../dist/build-data-v27.js');require('../dist/weapon-damage-v24.js');require('../dist/crit-modes-v37.js');
-const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v55.js');
+const E=require('../dist/simulateur-engine-v50.js'),S=require('../dist/slam-engine-v56.js');
 const D=window.CODEX_BUILD_DATA,W=window.CODEX_WEAPON_DAMAGE,M=window.CODEX_CRIT_MODES.modes;
 const near=(x,v,eps=1e-6)=>assert(Math.abs(x-v)<=eps*Math.max(1,Math.abs(v)),`${x} ≠ ${v}`);
 const weapon=en=>D.equipment.find(x=>x.en===en&&x.type==='Arme de mêlée');
@@ -98,7 +98,10 @@ test('comparaison des mods critiques, Riven et Incarnon',()=>{
  assert.deepEqual(list.map(x=>x.mod.en).sort(),['Blood Rush','Gladiator Might']);assert.equal(list.filter(x=>x.current).length,1);
  assert(list.every((x,i)=>!i||x.result.center.min.damage<=list[i-1].result.center.min.damage));
  assert.deepEqual(S.compareCrit(sheet(),0,mods).map(x=>x.mod.en).sort(),['Galvanized Steel','Gladiator Might','Sacrificial Steel']);
- assert(!mods.some(m=>['True Steel','Organ Shatter','Amalgam Organ Shatter'].includes(m.en)),'mods sans intérêt pour un slam');
+ assert(!mods.some(m=>['True Steel','Amalgam Organ Shatter'].includes(m.en)),'mods sans intérêt pour un slam');
+ const organ=mods.find(m=>m.en==='Organ Shatter');assert(organ,'Fracas d’Organes au choix');
+ const base=sheet(),slots=base.slots.slice();slots[5]=null;const without=S.simulate({...base,slots});slots[5]={mod:organ,rank:organ.max,stacks:0};const withOrgan=S.simulate({...base,slots});
+ near(withOrgan.crit.multiplier-without.crit.multiplier,2.5*.9);assert.equal(withOrgan.crit.chance,without.crit.chance);assert(withOrgan.center.min.damage>without.center.min.damage);
  const free=sheet();free.slots[0]=null;const names=(i,x)=>S.compareCrit(x,i,mods).map(c=>c.mod.en);
  assert(names(2,free).includes('Galvanized Steel'));
  assert(!mods.some(m=>m.en==='Condition Overload'),'bonus par statut écarté');
@@ -117,7 +120,7 @@ test('cibles : le Thrax puis un ennemi par faction, calculé sans le facteur Thr
 });
 test('la page charge ses fichiers et possède les éléments utilisés',()=>{
  const dist=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'slam.html'),'utf8'),js=fs.readFileSync(path.join(dist,'slam-v57.js'),'utf8');
- for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v55.js','slam-v57.js','slam-v54.css','simulateur-v52.css','mod-art-v50.js','mod-card-v51.js','build-picker-v55.js','sim-mod-tools-v52.js'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
+ for(const f of ['build-data-v27.js','weapon-damage-v24.js','crit-modes-v37.js','riven-calcul-v25.js','simulateur-engine-v50.js','slam-engine-v56.js','slam-v57.js','slam-v54.css','simulateur-v52.css','mod-art-v50.js','mod-card-v51.js','build-picker-v55.js','sim-mod-tools-v52.js'])assert(html.includes('"'+f+'"')&&fs.existsSync(path.join(dist,f)),f);
  for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(html.includes('id="'+id+'"'),id);
  assert(html.includes('href="/simulateur"'));assert(fs.readFileSync(path.join(dist,'simulateur.html'),'utf8').includes('href="/slam"'));
 });
