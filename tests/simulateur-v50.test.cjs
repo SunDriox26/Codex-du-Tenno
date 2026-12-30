@@ -241,12 +241,12 @@ test('toutes les armes de mêlée du Codex se simulent sans valeur aberrante',()
 });
 
 test('la page charge ses fichiers v50 et tous les éléments que son script utilise',()=>{
- const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v52.js'),'utf8');
- for(const f of ['simulateur-v52.css','simulateur-engine-v50.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v52.js']){
+ const dir=path.join(__dirname,'../dist'),html=fs.readFileSync(path.join(dir,'simulateur.html'),'utf8'),js=fs.readFileSync(path.join(dir,'simulateur-v53.js'),'utf8');
+ for(const f of ['simulateur-v53.css','simulateur-engine-v50.js','build-data-v27.js','crit-modes-v37.js','weapon-damage-v24.js','riven-calcul-v25.js','simulateur-v53.js']){
   assert(html.includes('"'+f+'"'),f+' absent de la page');assert(fs.existsSync(path.join(dir,f)),f+' introuvable');
  }
  assert(!/simulateur(-engine)?-v49/.test(html));
- assert(html.indexOf('simulateur-engine-v50.js')<html.indexOf('simulateur-v52.js"'),'le moteur doit être chargé avant l’interface');
+ assert(html.indexOf('simulateur-engine-v50.js')<html.indexOf('simulateur-v53.js"'),'le moteur doit être chargé avant l’interface');
  const ids=new Set([...js.matchAll(/\$\('(sim-[a-z0-9-]+)'\)/g)].map(m=>m[1]));
  const list=name=>{const m=new RegExp('const '+name+'=\\[([^\\]]*)\\]').exec(js);assert(m,name);return [...m[1].matchAll(/'([^']+)'/g)].map(x=>'sim-'+x[1])};
  for(const id of [...list('fields'),...list('checks'),'sim-nira-0','sim-nira-1','sim-nira-2'])ids.add(id);
@@ -256,7 +256,7 @@ test('la page charge ses fichiers v50 et tous les éléments que son script util
 });
 
 test('le script d’interface ne casse pas sans page',()=>{
- assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v52.js')];require('../dist/simulateur-v52.js')});
+ assert.doesNotThrow(()=>{delete require.cache[require.resolve('../dist/simulateur-v53.js')];require('../dist/simulateur-v53.js')});
 });
 
 test('un même mod ne compte pas deux fois entre emplacement normal et Exilus',()=>{
