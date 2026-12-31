@@ -220,3 +220,11 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fichiers renommés : `app-v44.js`, `interface-v48.css`. Le test de l'accueil attend maintenant `premiers-pas.html` comme cinquième tuile.
 - Sources de la page : wiki.warframe.com (Vor's Prize, Junction, Mastery Rank, Orokin Reactor) lus le 31/12. Vérifié : 201 tests ; pages vues à 390 px et 1366 px.
 - À relire : les conseils de la page (choix d'Excalibur par défaut, mods de départ) sont des avis, à ajuster par les joueurs de l'équipe.
+
+## 2026-12-31 — Claude — Petits défauts restants de l'audit
+- Simulateurs : nouveau `sim-limits-v59.js`, chargé par `/simulateur` et `/slam`. Une valeur hors des bornes `min`/`max` d'un champ numérique est ramenée à la borne et un message le dit sous le champ. La place du panneau « Mes builds » est réservée, ce qui supprime le saut de page au chargement de `/simulateur` (décalage mesuré : 0,26 avant, 0,006 après, sans build enregistré). Barres de combo à 24 px de large sur téléphone.
+- Signalement (`report-v42.js`) : si aucun nom ne correspond, la recherche propose les fiches au nom proche (une lettre d'écart dès 4 lettres, deux dès 8). Le compteur annonce « 10 minimum ».
+- Fiche inconnue (`app-v45.js`) : titre « Fiche introuvable », onglet renommé, liens utiles.
+- Fil d'Ariane souligné (`interface-v49.css`).
+- `vercel.json` : en-têtes `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` et `Permissions-Policy` sur toutes les réponses. Pas de CSP pour l'instant : les pages chargent des images de plusieurs sites, il faudra la préparer en mode observation.
+- Vérifié : 202 tests ; contrôle dans Chromium à 390 px. Non traité : images de mods bloquées par le wiki sur Modifications et Collections, mise à jour de `@vercel/blob` (à tester avec un vrai profil), poids des pages (voir la proposition de découpage plus haut).

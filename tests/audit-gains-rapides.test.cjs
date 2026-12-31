@@ -60,7 +60,7 @@ test('le simulateur de slam est dans le menu et dans Outils',()=>{
 
 test('une cadence nulle n’est pas affichée et Réinitialiser vide la recherche',()=>{
   assert(read('weapon-fiche-v38.js').includes('numeric(base.fireRate)&&base.fireRate>0'));
-  assert(/resetFilters\.onclick=\(\)=>\{input\.value='';/.test(read('app-v44.js')));
+  assert(/resetFilters\.onclick=\(\)=>\{input\.value='';/.test(read('app-v45.js')));
   const conf=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vercel.json'),'utf8'));
   assert.equal(conf.trailingSlash,false);
 });
@@ -77,12 +77,12 @@ test('Premiers pas : page reliée au menu, à l’accueil et à la recherche',()
   const g=ctx.window.FICHES.find(r=>r.id==='guide-v59-premiers-pas');
   assert.equal(g.guidePage,'premiers-pas.html');
   for(const mot of ['premiers pas','débuter','nouveau joueur','commencer','tutoriel'])assert(g.searchAliases.includes(mot),mot);
-  assert(read('app-v44.js').includes("'premiers-pas.html'].includes(r.guidePage)"));
+  assert(read('app-v45.js').includes("'premiers-pas.html'].includes(r.guidePage)"));
   for(const f of pages){const s=read(f);if(s.includes('src="guide-index-v38.js"'))assert(s.includes('src="guide-index-v59.js"'),f);}
 });
 
 test('fiches de ressources : le lieu de farm du guide associé passe en tête',()=>{
-  const app=read('app-v44.js');
+  const app=read('app-v45.js');
   assert(app.includes('html+=weaponFront.html;html+=farmFirst(r,group);'));
   const src=app.slice(app.indexOf('function farmBlock'),app.indexOf('function farmFirst'));
   const farmBlock=new Function(src+';return farmBlock')();
@@ -90,4 +90,17 @@ test('fiches de ressources : le lieu de farm du guide associé passe en tête',(
   assert.equal(farmBlock('### Farm\nligne\n## Autre\nx'),'ligne');
   assert.equal(farmBlock('### Farmer autrement\nx'),'');
   assert.equal(farmBlock('## Rien\nx'),'');
+});
+
+test('petits défauts : signalement tolérant, limites des simulateurs, fiche inconnue, en-têtes',()=>{
+  const rep=read('report-v42.js');
+  const near=new Function(rep.slice(rep.indexOf('function near'),rep.indexOf('let chosen'))+';return {near,fuzzy}')();
+  assert(near.fuzzy('exalibur',['excalibur']));assert(near.fuzzy('orokn',['orokin']));
+  assert(!near.fuzzy('ash',['ask']),'trois lettres : pas de tolérance');assert(!near.fuzzy('zzzzqq',['excalibur']));
+  assert(read('signalement.html').includes('src="report-v42.js"')&&read('signalement.html').includes('(10 minimum)'));
+  for(const f of ['simulateur.html','slam.html'])assert(read(f).includes('src="sim-limits-v59.js" defer'),f);
+  assert(read('app-v45.js').includes('<h1>Fiche introuvable</h1>'));
+  const conf=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vercel.json'),'utf8'));
+  const all=conf.headers.find(h=>h.source==='/(.*)').headers.map(h=>h.key);
+  for(const k of ['X-Content-Type-Options','Referrer-Policy','X-Frame-Options'])assert(all.includes(k),k);
 });
