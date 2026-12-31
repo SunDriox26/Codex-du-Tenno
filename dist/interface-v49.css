@@ -1,4 +1,4 @@
-/* Interface V46 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
+/* Interface V49 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
    Surcouche chargée en dernier ; ne remplace aucune règle des versions précédentes. */
 
 /* --- Accueil : héros compact, la recherche suit directement --- */
@@ -107,3 +107,48 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
   .mechanics-pathways.is-collapsible .mechanics-pathways-grid{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.pathways-toggle svg{transition:none!important}}
+
+/* --- Pied de page : lien vers les mentions légales --- */
+.footer-copyright .footer-legal{display:inline-block;padding:6px 0;color:var(--ivory,#f6f1e7);text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}
+.footer-copyright .footer-legal:hover{color:var(--gold,#dcbb75)}
+.footer-copyright .footer-legal:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:3px}
+
+/* --- Mentions légales et page introuvable --- */
+.legal-page .section-data,.not-found .section-data{max-width:75ch}
+.legal-page h3{margin:1.6rem 0 .4rem;font:600 1rem/1.4 system-ui,sans-serif;color:var(--ivory,#f6f1e7)}
+.legal-page ul{padding-left:1.2rem}
+.legal-page li{margin:.5rem 0}
+.not-found-search label{display:block;margin-bottom:8px;color:var(--muted,#b7b1a6);font-size:.9375rem}
+.not-found-row{display:flex;gap:10px;flex-wrap:wrap}
+.not-found-row input{flex:1 1 220px;min-width:0;min-height:44px;padding:10px 14px;background:var(--bg,#0e1010);color:var(--ivory,#f6f1e7);border:1px solid var(--kuva-89754b,#89754b);font:inherit}
+.not-found-row input:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:3px}
+.not-found-go{min-height:44px;padding:10px 20px;background:none;border:1px solid var(--gold,#dcbb75);color:var(--gold,#dcbb75);font:600 .9375rem system-ui,sans-serif;cursor:pointer}
+.not-found-go:hover,.not-found-go:focus-visible{background:var(--gold,#dcbb75);color:#101211}
+.not-found-links{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:22px 0 14px;padding:0}
+.not-found-links a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:.18em}
+
+/* --- Premiers pas : sommaire des étapes, et « Où farmer » en tête des fiches de ressources --- */
+.first-steps .section-data{max-width:75ch}
+.first-steps-toc ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 6px;padding:0;counter-reset:etape}
+.first-steps-toc li{counter-increment:etape}
+.first-steps-toc a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line,#37352e);color:var(--ivory,#f6f1e7);text-decoration:none;font-size:.9375rem}
+.first-steps-toc a::before{content:counter(etape);color:var(--gold,#dcbb75);font-weight:600;font-variant-numeric:tabular-nums}
+.first-steps-toc a:hover,.first-steps-toc a:focus-visible{border-color:var(--gold,#dcbb75);color:var(--gold,#dcbb75)}
+.first-steps .guide-v37-step{scroll-margin-top:5rem}
+.first-steps li{margin:.5rem 0}
+.farm-first{border-color:var(--kuva-89754b,#89754b)}
+.farm-first .guide-content>:first-child{margin-top:0}
+
+/* --- Audit, petits défauts --- */
+/* Fil d'Ariane : les liens se distinguent du texte autrement que par la couleur. */
+.breadcrumb a{text-decoration:underline;text-underline-offset:.18em}
+/* Simulateurs : la place du panneau « Mes builds » est réservée avant son affichage. */
+.sim-builds{min-height:198px}
+@media(max-width:560px){.sim-builds{min-height:225px}}
+@media(max-width:480px){.sim-builds{min-height:279px}}
+@media(max-width:380px){.sim-builds{min-height:302px}}
+/* Barres de combo : au moins 24 px de large au doigt. */
+@media(max-width:480px){.sim-combo-plot{margin-left:-8px;margin-right:2.2rem}.sim-combo-plot button{min-width:24px}}
+.sim-limit-note{display:block;margin-top:4px;color:var(--gold,#dcbb75);font-size:.8125rem}
+.fiche-missing ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:14px 0 0;padding:0}
+.fiche-missing a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:.18em}

@@ -205,6 +205,30 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - 30/12, simulateur de slam (demande de Nony), fichier `slam-engine-v56.js` : Fracas d'Organes (+90 % de dégâts critiques) est de nouveau au choix dans les emplacements. Il reste hors des barres de paliers, car il ne change pas la chance critique (`NOT_COMPARED`). Sa version Amalgame et Acier Véritable restent retirés.
 - 30/12, simulateurs de mêlée et de slam (demande de Nony) : panneau « Mes builds » en haut des deux pages (enregistrer, ouvrir, mettre à jour, renommer, supprimer avec annulation, recherche à partir de 6 builds). Code commun `sim-builds-v53.js`, sans dépendance. Stockage dans le navigateur comme l'Atelier : clés `codex-sim-slam-builds-v1` et `codex-sim-melee-builds-v1`, rien n'est envoyé au serveur. Fichiers renommés : `slam-v58.js`, `simulateur-v53.js`, `simulateur-v53.css`.
 
+## 2026-12-31 — Claude — Corrections rapides de l'audit du 31/12
+- Fait (demande de Nony, après l'audit complet du site) : le lien Discord des 29 pages est maintenant une invitation (`discord.gg/chByAB6kS9`, fournie par Nony) au lieu d'une adresse de salon. Chaque page a sa propre description, une adresse canonique sans `.html` et des balises Open Graph avec l'image `apercu-codex.png` (1200 × 630). `fiche` et `build-public` n'ont pas d'adresse canonique, car elle dépend du paramètre.
+- Nouvelles pages : `mentions-legales.html` (éditeurs sous pseudonyme, hébergeur, données gardées, droits, crédits), liée dans le pied de toutes les pages, et `404.html` en français. Cette dernière écrit ses adresses avec un `/` devant pour se charger depuis n'importe quel chemin. Nouveaux fichiers `robots.txt` et `sitemap.xml` (pages fixes seulement, pas encore les fiches).
+- `vercel.json` : `trailingSlash: false`, pour que `/arsenal/` renvoie vers `/arsenal` au lieu d'afficher une page sans style.
+- Petites corrections : « Simulateur de slam » dans le menu et dans Outils ; « Réinitialiser les filtres » vide aussi le texte cherché ; une cadence de tir nulle n'est plus affichée (Lanka).
+- Fichiers renommés pour le cache : `app-v43.js`, `weapon-fiche-v38.js`, `interface-v47.css`. Tests adaptés : quatre anciens tests acceptent le `/` de la page 404, l'adresse canonique et `app-v43.js` ; nouveau `tests/audit-gains-rapides.test.cjs`.
+- Vérifié : 199 tests ; nouvelles pages vues à 390 px et 1366 px. Non vérifié : l'invitation Discord elle-même (réseau fermé ici) et l'aperçu réel dans Discord, à contrôler après publication.
+- À relire par l'autre IA et par les propriétaires : le texte des mentions légales, en particulier l'adresse de Vercel, et le choix de ne publier que les pseudonymes. Toute nouvelle page doit reprendre le bloc de balises de l'en-tête et le lien du pied de page ; le test le vérifie.
+
+## 2026-12-31 — Claude — Débutants et farm (suite de l'audit)
+- Fait (demande de Nony) : nouvelle page `premiers-pas.html` (choix de la Warframe, Le Trophée de Vor, carte stellaire, maîtrise, premiers mods, ressources, erreurs à éviter). Elle est dans le menu, remplace la cible de la tuile « Débuter ici » de l'accueil, figure dans le sitemap et se trouve par la recherche (`guide-index-v59.js`, chargé après `guide-index-v38.js` ; mots « débuter », « commencer », « nouveau joueur », « tutoriel »…).
+- Fiches de ressources : quand un guide de farm est rattaché à la fiche (bloc replié en bas), son passage « Où farmer » ou « Farm » est repris juste sous le titre (`farmBlock` et `farmFirst` dans `app-v44.js`). Sur téléphone, il passe d'environ 2 300 px à 700 px pour la Cellule Orokin. Le lien « Guide de farm complet » ouvre le bloc du bas. « 0 source(s) de butin » devient « Pas de taux chiffré ».
+- Fichiers renommés : `app-v44.js`, `interface-v48.css`. Le test de l'accueil attend maintenant `premiers-pas.html` comme cinquième tuile.
+- Sources de la page : wiki.warframe.com (Vor's Prize, Junction, Mastery Rank, Orokin Reactor) lus le 31/12. Vérifié : 201 tests ; pages vues à 390 px et 1366 px.
+- À relire : les conseils de la page (choix d'Excalibur par défaut, mods de départ) sont des avis, à ajuster par les joueurs de l'équipe.
+
+## 2026-12-31 — Claude — Petits défauts restants de l'audit
+- Simulateurs : nouveau `sim-limits-v59.js`, chargé par `/simulateur` et `/slam`. Une valeur hors des bornes `min`/`max` d'un champ numérique est ramenée à la borne et un message le dit sous le champ. La place du panneau « Mes builds » est réservée, ce qui supprime le saut de page au chargement de `/simulateur` (décalage mesuré : 0,26 avant, 0,006 après, sans build enregistré). Barres de combo à 24 px de large sur téléphone.
+- Signalement (`report-v42.js`) : si aucun nom ne correspond, la recherche propose les fiches au nom proche (une lettre d'écart dès 4 lettres, deux dès 8). Le compteur annonce « 10 minimum ».
+- Fiche inconnue (`app-v45.js`) : titre « Fiche introuvable », onglet renommé, liens utiles.
+- Fil d'Ariane souligné (`interface-v49.css`).
+- `vercel.json` : en-têtes `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` et `Permissions-Policy` sur toutes les réponses. Pas de CSP pour l'instant : les pages chargent des images de plusieurs sites, il faudra la préparer en mode observation.
+- Vérifié : 202 tests ; contrôle dans Chromium à 390 px. Non traité : images de mods bloquées par le wiki sur Modifications et Collections, mise à jour de `@vercel/blob` (à tester avec un vrai profil), poids des pages (voir la proposition de découpage plus haut).
+
 ## 2026-12-31 — Claude — Brief de la partie admin (rien n'est codé)
 - Fait (demande de Nony) : `docs/BRIEF-ADMIN.md` décrit une partie admin pour modifier textes, ordre des blocs et fiches depuis le site. Aucun fichier du site ne change.
 - **À faire par ChatGPT** : lire le brief en entier, répondre ici aux questions du § 9, puis faire le lot 1 (droits, stockage, API, tests) dans une PR à part. Si le partage du travail ne convient pas, l'écrire ici avant de coder.

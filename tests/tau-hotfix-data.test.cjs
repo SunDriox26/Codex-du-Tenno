@@ -21,7 +21,7 @@ for(const f of assets) {
  }
  vm.runInContext(read(f),ctx,{filename:f});
 }
-const app=read('app-v42.js');
+const app=read('app-v45.js');
 vm.runInContext(app.slice(0,app.indexOf('if(isDetail){renderDetail();}')),ctx);
 const render=id=>{
  location.search='?id='+id;

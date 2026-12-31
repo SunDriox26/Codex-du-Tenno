@@ -1,0 +1,4 @@
+/* Guide « Premiers pas » : trouvable par la recherche du Codex. */
+window.FICHES=[...(window.FICHES||[]).filter(r=>r.id!=='guide-v59-premiers-pas'),
+ {id:'guide-v59-premiers-pas',name:'Premiers pas dans Warframe',en:'Getting started',cat:1,type:'Guide',family:'Guides de progression',guide:true,guidePage:'premiers-pas.html',guideText:'Tes premières heures de jeu, dans l’ordre : choisir ta Warframe, finir Le Trophée de Vor, ouvrir la carte stellaire, monter ton équipement, poser tes premiers mods, ramasser les ressources et éviter les erreurs.',searchAliases:['premiers pas','premier pas','débuter','débutant','débutants','commencer','par où commencer','nouveau joueur','nouveaux joueurs','tutoriel','guide du débutant','bien débuter','début du jeu','jouer','première warframe excalibur mag volt jonction carte stellaire'],sourceParts:1}
+];
