@@ -1,4 +1,4 @@
-/* Interface V46 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
+/* Interface V47 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
    Surcouche chargée en dernier ; ne remplace aucune règle des versions précédentes. */
 
 /* --- Accueil : héros compact, la recherche suit directement --- */
@@ -107,3 +107,22 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
   .mechanics-pathways.is-collapsible .mechanics-pathways-grid{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.pathways-toggle svg{transition:none!important}}
+
+/* --- Pied de page : lien vers les mentions légales --- */
+.footer-copyright .footer-legal{display:inline-block;padding:6px 0;color:var(--ivory,#f6f1e7);text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}
+.footer-copyright .footer-legal:hover{color:var(--gold,#dcbb75)}
+.footer-copyright .footer-legal:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:3px}
+
+/* --- Mentions légales et page introuvable --- */
+.legal-page .section-data,.not-found .section-data{max-width:75ch}
+.legal-page h3{margin:1.6rem 0 .4rem;font:600 1rem/1.4 system-ui,sans-serif;color:var(--ivory,#f6f1e7)}
+.legal-page ul{padding-left:1.2rem}
+.legal-page li{margin:.5rem 0}
+.not-found-search label{display:block;margin-bottom:8px;color:var(--muted,#b7b1a6);font-size:.9375rem}
+.not-found-row{display:flex;gap:10px;flex-wrap:wrap}
+.not-found-row input{flex:1 1 220px;min-width:0;min-height:44px;padding:10px 14px;background:var(--bg,#0e1010);color:var(--ivory,#f6f1e7);border:1px solid var(--kuva-89754b,#89754b);font:inherit}
+.not-found-row input:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:3px}
+.not-found-go{min-height:44px;padding:10px 20px;background:none;border:1px solid var(--gold,#dcbb75);color:var(--gold,#dcbb75);font:600 .9375rem system-ui,sans-serif;cursor:pointer}
+.not-found-go:hover,.not-found-go:focus-visible{background:var(--gold,#dcbb75);color:#101211}
+.not-found-links{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:22px 0 14px;padding:0}
+.not-found-links a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:.18em}

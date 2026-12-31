@@ -81,7 +81,7 @@
       res+='<p class="small">Les statistiques changent selon le niveau de charge. Les valeurs sont présentées par tir pour ne pas mélanger les modes.</p><dl class="weapon-stat-grid">'+tag('Maîtrise requise',numberText(mastery))+tag('Type de tir',modes[stats.trigger]||'Non renseigné')+'</dl>';
     }else if(stats){
       res+='<dl class="weapon-stat-grid">'+tag('Chance critique',percent(base.criticalChance))+tag('Multiplicateur critique',mult(base.criticalMultiplier))+tag('Chance de statut',percent(base.procChance))+tag('Dégâts de base',numberText(base.totalDamage))+tag('Maîtrise requise',numberText(mastery));
-      if(numeric(base.fireRate))res+=tag(melee?'Vitesse d’attaque':'Cadence de tir',numberText(base.fireRate,melee?'':' tirs/s'));
+      if(numeric(base.fireRate)&&base.fireRate>0)res+=tag(melee?'Vitesse d’attaque':'Cadence de tir',numberText(base.fireRate,melee?'':' tirs/s'));
       if(base.trigger)res+=tag('Type de tir',modes[base.trigger]||base.trigger);
       if(numeric(base.magazineSize))res+=tag('Chargeur',numberText(base.magazineSize));
       if(numeric(base.reloadTime)&&base.magazineSize>0)res+=tag('Rechargement',numberText(base.reloadTime,' s'));

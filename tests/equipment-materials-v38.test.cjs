@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const nodes=new Map();
 const element=id=>{if(!nodes.has(id))nodes.set(id,{style:{},querySelectorAll:()=>[]});return nodes.get(id)};
 const w=vm.createContext({window:{addEventListener(){}},document:{body:{dataset:{page:'detail'}},getElementById:element,querySelectorAll:()=>[]},URL,URLSearchParams,location:{origin:'https://codexdutenno.vercel.app',pathname:'/fiche.html',search:'',hash:''}});
-for(const name of ['catalog-v33','ingredients-v33','fiches-v30','craft-groups-v33','warframe-stats-v32','warframe-editorial-v33','public-builds-v33','warframe-augments-v34','element-atlas-v35','discovery-cards-v37','weapon-stats','weapon-damage-v24','weapon-fiche-v37'])vm.runInContext(fs.readFileSync('dist/'+name+'.js','utf8'),w);
+for(const name of ['catalog-v33','ingredients-v33','fiches-v30','craft-groups-v33','warframe-stats-v32','warframe-editorial-v33','public-builds-v33','warframe-augments-v34','element-atlas-v35','discovery-cards-v37','weapon-stats','weapon-damage-v24','weapon-fiche-v38'])vm.runInContext(fs.readFileSync('dist/'+name+'.js','utf8'),w);
 const raw=fs.readFileSync('dist/app.js','utf8');const app=raw.slice(0,raw.indexOf('if(isDetail){renderDetail();}'));
 assert(app.length>5000);
 vm.runInContext(app,w);

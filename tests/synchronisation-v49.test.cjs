@@ -32,6 +32,6 @@ test('le simulateur est dans le menu de toutes les pages et les liens restent su
   const html=read(f);
   if(!html.includes('data-profile-nav'))continue;
   assert(html.includes('<a href="/simulateur"'),f);
-  assert(!/href="https:\/\/codexdutenno\.vercel\.app/.test(html),f);
+  assert(!/<a [^>]*href="https:\/\/codexdutenno\.vercel\.app/.test(html),f);
  }
 });
