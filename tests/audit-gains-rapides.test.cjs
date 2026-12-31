@@ -60,7 +60,34 @@ test('le simulateur de slam est dans le menu et dans Outils',()=>{
 
 test('une cadence nulle n’est pas affichée et Réinitialiser vide la recherche',()=>{
   assert(read('weapon-fiche-v38.js').includes('numeric(base.fireRate)&&base.fireRate>0'));
-  assert(/resetFilters\.onclick=\(\)=>\{input\.value='';/.test(read('app-v43.js')));
+  assert(/resetFilters\.onclick=\(\)=>\{input\.value='';/.test(read('app-v44.js')));
   const conf=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vercel.json'),'utf8'));
   assert.equal(conf.trailingSlash,false);
+});
+
+test('Premiers pas : page reliée au menu, à l’accueil et à la recherche',()=>{
+  assert(pages.includes('premiers-pas.html'));
+  for(const f of pages)assert(/<a href="\/?premiers-pas\.html"[^>]*>Premiers pas<\/a>/.test(read(f)),f);
+  assert(read('index.html').includes('<a class="discovery-tile" href="premiers-pas.html">'));
+  const h=read('premiers-pas.html');
+  for(const m of h.matchAll(/href="([a-z-]+\.html)[#"?]/g))assert(pages.includes(m[1]),'page absente : '+m[1]);
+  const ctx={window:{FICHES:[]}};new Function('window',read('catalog-v41.js')+';'+read('fiches-v41.js')+';'+read('guide-index-v59.js'))(ctx.window);
+  const ids=new Set([...ctx.window.CODEX,...ctx.window.FICHES].map(r=>r.id));
+  for(const m of h.matchAll(/fiche\.html\?id=([a-z0-9-]+)/g))assert(ids.has(m[1]),'fiche absente : '+m[1]);
+  const g=ctx.window.FICHES.find(r=>r.id==='guide-v59-premiers-pas');
+  assert.equal(g.guidePage,'premiers-pas.html');
+  for(const mot of ['premiers pas','débuter','nouveau joueur','commencer','tutoriel'])assert(g.searchAliases.includes(mot),mot);
+  assert(read('app-v44.js').includes("'premiers-pas.html'].includes(r.guidePage)"));
+  for(const f of pages){const s=read(f);if(s.includes('src="guide-index-v38.js"'))assert(s.includes('src="guide-index-v59.js"'),f);}
+});
+
+test('fiches de ressources : le lieu de farm du guide associé passe en tête',()=>{
+  const app=read('app-v44.js');
+  assert(app.includes('html+=weaponFront.html;html+=farmFirst(r,group);'));
+  const src=app.slice(app.indexOf('function farmBlock'),app.indexOf('function farmFirst'));
+  const farmBlock=new Function(src+';return farmBlock')();
+  assert.equal(farmBlock('## Titre\n### 🎯 Où farmer ?\n• A\n• B\n### 📚 Sources\nx'),'• A\n• B');
+  assert.equal(farmBlock('### Farm\nligne\n## Autre\nx'),'ligne');
+  assert.equal(farmBlock('### Farmer autrement\nx'),'');
+  assert.equal(farmBlock('## Rien\nx'),'');
 });

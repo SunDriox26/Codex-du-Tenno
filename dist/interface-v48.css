@@ -1,4 +1,4 @@
-/* Interface V47 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
+/* Interface V48 : recherche en tête d'accueil, champ de recherche propre, fiches compactes sur mobile.
    Surcouche chargée en dernier ; ne remplace aucune règle des versions précédentes. */
 
 /* --- Accueil : héros compact, la recherche suit directement --- */
@@ -126,3 +126,15 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
 .not-found-go:hover,.not-found-go:focus-visible{background:var(--gold,#dcbb75);color:#101211}
 .not-found-links{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:22px 0 14px;padding:0}
 .not-found-links a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:.18em}
+
+/* --- Premiers pas : sommaire des étapes, et « Où farmer » en tête des fiches de ressources --- */
+.first-steps .section-data{max-width:75ch}
+.first-steps-toc ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 6px;padding:0;counter-reset:etape}
+.first-steps-toc li{counter-increment:etape}
+.first-steps-toc a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line,#37352e);color:var(--ivory,#f6f1e7);text-decoration:none;font-size:.9375rem}
+.first-steps-toc a::before{content:counter(etape);color:var(--gold,#dcbb75);font-weight:600;font-variant-numeric:tabular-nums}
+.first-steps-toc a:hover,.first-steps-toc a:focus-visible{border-color:var(--gold,#dcbb75);color:var(--gold,#dcbb75)}
+.first-steps .guide-v37-step{scroll-margin-top:5rem}
+.first-steps li{margin:.5rem 0}
+.farm-first{border-color:var(--kuva-89754b,#89754b)}
+.farm-first .guide-content>:first-child{margin-top:0}

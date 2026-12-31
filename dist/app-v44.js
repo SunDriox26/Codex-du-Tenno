@@ -16,7 +16,7 @@ const allowedPaths=new Set(['/', '/index.html','/fiche.html','/maitrise.html','/
 for(const path of [...allowedPaths])if(path.endsWith('.html'))allowedPaths.add(path.slice(0,-5));
 function safeBack(raw){if(!raw||raw.length>1800)return null;try{const u=new URL(raw,location.origin);if(u.origin!==location.origin||!allowedPaths.has(u.pathname))return null;if(!['','#results','#recherche','#archives','#paliers','#equipements','#liste','#mods-augmentation','#mechanics-pathways'].includes(u.hash)&&!/^#augmentation-item-[\w-]+$/.test(u.hash)&&!/^#element-[a-z]+$/.test(u.hash)&&u.hash!=='#ordre-des-mods')u.hash='';return u.pathname+u.search+u.hash}catch{return null}}
 let listingAddress=null;
-function url(r){/* guideHrefV37 */const canonical=canonicalId(r.id);if(canonical!==r.id)r=byId.get(canonical)||r;if(['arbitrages.html','shield-gate.html','progression-incarnon.html','armes-a-conserver.html','amplificateurs.html'].includes(r.guidePage))return r.guidePage;const origin=listingAddress||safeBack(location.pathname+location.search+location.hash);const q=new URLSearchParams({id:r.id});if(origin&&origin.length<=1700)q.set('back',origin);return 'fiche.html?'+q.toString()}
+function url(r){/* guideHrefV37 */const canonical=canonicalId(r.id);if(canonical!==r.id)r=byId.get(canonical)||r;if(['arbitrages.html','shield-gate.html','progression-incarnon.html','armes-a-conserver.html','amplificateurs.html','premiers-pas.html'].includes(r.guidePage))return r.guidePage;const origin=listingAddress||safeBack(location.pathname+location.search+location.hash);const q=new URLSearchParams({id:r.id});if(origin&&origin.length<=1700)q.set('back',origin);return 'fiche.html?'+q.toString()}
 
 const qty=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:4});
 const officialSrc='https://content.warframe.com/PublicExport/Manifest/ExportRecipes_en.json!00_IjkQrzzS88rNZeJpH6sHrQ';
@@ -174,7 +174,7 @@ function craftDropList(r){
  const rankDrop=d=>priority[window.CodexRelicStatus?.dropStatus(d,r)?.kind]??0;
  const drops=[...(r.drops||[])].sort((a,b)=>rankDrop(a)-rankDrop(b));
  const note=warframePartNote(r);
- if(!drops.length)return note||'<p class="small">Aucun taux de butin renseigné dans ce relevé.</p>';
+ if(!drops.length)return note||'<p class="small">Pas de taux de butin chiffré dans nos données. L’objet reste obtenable.</p>';
  const head=list(drops.slice(0,3),d=>craftDropRow(d,r));
  return head+(drops.length>3?'<details class="craft-more"><summary>Afficher les '+qty(drops.length-3)+' autres sources de butin</summary>'+list(drops.slice(3),d=>craftDropRow(d,r))+'</details>':'')+note;
 }
@@ -221,7 +221,7 @@ function craftGroupHTML(group){
    (parent.drops?.length?'<div class="craft-parent-drops"><h4>Obtention de l’objet complet</h4>'+craftDropList(parent)+'</div>':'')+
    (parts.length?'<h4>Schéma et pièces à obtenir · '+qty(parts.length)+'</h4><div class="craft-pieces">'+parts.map(part=>{
     const short=part.name.includes(' — ')?part.name.split(' — ').at(-1):part.name;
-    return '<article class="craft-piece" id="piece-'+esc(part.id)+'"><div class="craft-piece-heading">'+imageHTML(part)+'<div><h5>'+esc(short)+'</h5><p class="small">'+qty(part.drops?.length||0)+' source(s) de butin</p></div></div>'+craftDropList(part)+craftRecipe(part,group)+'</article>';
+    return '<article class="craft-piece" id="piece-'+esc(part.id)+'"><div class="craft-piece-heading">'+imageHTML(part)+'<div><h5>'+esc(short)+'</h5><p class="small">'+(part.drops?.length?qty(part.drops.length)+' source(s) de butin':'Pas de taux chiffré')+'</p></div></div>'+craftDropList(part)+craftRecipe(part,group)+'</article>';
    }).join('')+'</div>':'')+craftRecipe(parent,group)+'</article>';
  }).join('')+'<p class="small"><a href="'+esc(officialSrc)+'" target="_blank" rel="noopener noreferrer">Recettes officielles</a> · <a href="https://www.warframe.com/droptables" target="_blank" rel="noopener noreferrer">Tables de butin officielles</a> · <a href="'+esc(communitySrc)+'" target="_blank" rel="noopener noreferrer">Catalogue de référence</a>.</p>');
 }
@@ -372,6 +372,26 @@ function auditTechnical(r){
  const sourceRows=[...ids].filter(Boolean).map(id=>byId.get(id)).filter(x=>x&&!x.guide&&x.id!==r.id);
  return sourceRows.map(x=>'<details class="section-data" '+(r.type==='Mod'&&x.drops?.length?'open ':'')+'id="donnees-'+esc(x.id)+'"><summary><strong>Données du jeu : '+esc(x.name)+'</strong></summary>'+(!r.image?imageHTML(x):'')+(JSON.stringify(r.modCard?.stats||[])!==JSON.stringify(x.modCard?.stats||[])?frenchModStats(x):'')+weaponAugmentDetails(x)+relicItemBadge(x)+(x.drops?.length?'<h3>Obtention et taux de butin</h3>'+list(x.drops,d=>craftDropRow(d,x)):'<p class="small">Aucun taux de butin chiffré dans ce relevé.</p>')+(x.warframePartNote?warframePartNote(x):'')+(x.official?'<h3>Fabrication</h3><p>Coût : '+qty(x.official.credits)+' crédits · Quantité : '+qty(x.official.qty)+'</p>'+list(publicRecipeRows(x.official.ingredients,x,null,equipmentRecipeLimited(x)),ingredientRow):x.recipe?.length?'<h3>Composants de référence</h3>'+list(publicRecipeRows(x.recipe,x,null,equipmentRecipeLimited(x)),ingredientRow):'')+'</details>').join('');
 }
+// Fiches de ressources : le lieu de farm du guide associé est repris sous le titre,
+// pour ne pas le laisser tout en bas dans un bloc replié.
+function farmBlock(raw){
+ const lines=String(raw||'').split('\n'),start=lines.findIndex(l=>/^#{2,3}\s*[^\p{L}#]*(?:Où farmer|Farm)(?![\p{L}])/iu.test(l));
+ if(start<0)return '';
+ const depth=lines[start].match(/^#+/)[0].length;let end=lines.length;
+ for(let i=start+1;i<lines.length;i++){const m=lines[i].match(/^(#+)\s/);if(m&&m[1].length<=depth){end=i;break;}}
+ return lines.slice(start+1,end).join('\n').trim();
+}
+function farmFirst(r,group){
+ if(r.cat!==0)return '';
+ const known=new Set([r.id,...(group?.editorial||[]).map(x=>x.id)]);
+ for(const x of (audit.sections?.[r.id]||[])){
+  if(known.has(x.id))continue;
+  const g=byId.get(x.id),block=farmBlock(g?.guideText);
+  if(block)return '<section class="section-data farm-first" id="ou-farmer"><h2>Où farmer</h2><div class="guide-content">'+guideHTML(block)+'</div><p class="small"><a href="#'+esc(x.anchor||('complement-'+x.id))+'" data-farm-guide>Guide de farm complet, plus bas</a></p></section>';
+ }
+ return '';
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{const a=e.target?.closest?.('[data-farm-guide]');if(!a)return;const d=document.getElementById(a.getAttribute('href').slice(1));if(d&&d.tagName==='DETAILS')d.open=true;});
 function auditComplement(r,group){
  const known=new Set([r.id,...(group?.editorial||[]).map(x=>x.id)]),rows=(audit.sections?.[r.id]||[]).filter(x=>!known.has(x.id));
  let out=rows.map(x=>{const g=byId.get(x.id);if(!g?.guideText)return '';return '<details class="section-data" '+(x.open||requestedAuditSection===x.id?'open ':'')+'id="'+esc(x.anchor||('complement-'+x.id))+'"><summary><strong>'+esc(x.title||g.name)+'</strong></summary>'+galleryHTML(g)+section('Complément documentaire','<div class="guide-content">'+editorialContent(g)+'</div>')+'</details>';}).join('');
@@ -381,7 +401,7 @@ function auditComplement(r,group){
 function renderDetail(){const params=new URLSearchParams(location.search),requestedId=params.get('id'),resolvedId=canonicalId(requestedId),auditTarget=byId.get(resolvedId),retiredAugment=warframeAugments.redirects?.[params.get('id')]||atlas.redirects?.[params.get('id')];if(retiredAugment){if(retiredAugment.listing){location.replace(retiredAugment.listing);return;}const q=new URLSearchParams({id:retiredAugment.pageId});const b=safeBack(params.get('back'));if(b)q.set('back',b);location.replace('fiche.html?'+q.toString()+'#'+encodeURIComponent(retiredAugment.anchor||'mods-augmentation'));return;}const original=auditTarget||byId.get(requestedId),group=original&&craftByMember.get(original.id),isPart=original&&craftParts.has(original.id),r=group&&!isPart?byId.get(group.id):original;const saved=safeBack(params.get('back'));const ret=$('return-link');if(saved){ret.href=saved;ret.textContent=(/^\/build-public(?:\.html)?(?:[?#]|$)/.test(saved))?'Retour au build':(/^\/fiche(?:\.html)?(?:[?#]|$)/.test(saved))?'Retour à la fiche précédente':'Retour aux résultats';}else if(r){ret.href=slugs[r.cat]+'.html';ret.textContent='Retour à '+categories[r.cat];}if(!r){const report=$('report-fiche');if(report){report.hidden=true;report.style.display='none';}const retired=window.CODEX_RETIRED?.[params.get('id')];if(retired){const explanation=retired.kind==='arcane-group'?'Les anciens dossiers ont été remplacés par des fiches individuelles. <a href="modifications.html?type=Arcane#results">Voir toutes les arcanes</a>.':retired.kind==='unreleased'?'Cette entrée correspond à une arcane non disponible en jeu, non publiée dans le catalogue.':'Cette entrée technique ou redondante ne correspond pas à une fiche utile pour les joueurs.';$('detail').innerHTML='<div class="empty"><h1>Fiche retirée du catalogue</h1><p>'+explanation+'</p>'+guideLinks(retired.targets)+'<p><a href="index.html#recherche">Retour à la recherche</a></p></div>';}else $('detail').innerHTML='<div class="empty">Fiche introuvable. <a href="index.html#recherche">Retour à la recherche</a>.</div>';return}
 if(r.guidePage&&r.id!==requestedId&&r.guidePage==='amplificateurs.html'){location.replace(r.guidePage);return;}const reportLink=$('report-fiche');const reportURL='signalement.html?'+new URLSearchParams({id:r.reportTargetId||r.id});if(reportLink){reportLink.href=reportURL;reportLink.hidden=false;}const frameComparison=group&&!isPart&&isWarframeGroup(group);const heading=frameComparison?warframeName(group):group&&!isPart&&group.variants.length===1?group.parents[0].name:r.name;document.title=window.CodexCards.title(heading)+' | Le Codex du Tenno';$('back-cat').textContent=categories[r.cat];$('back-cat').href=slugs[r.cat]+'.html';
 let html='<section class="page-head detail-header'+(frameComparison?' wf-page-head':'')+'">'+(frameComparison?'':imageHTML(r,true))+'<div class="detail-title"><p class="eyebrow">'+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</p><h1>'+window.CodexCards.icon(r.cat)+esc(window.CodexCards.title(heading))+'</h1>'+(r.name!==r.en?referenceNames(r):'<p class="sub">'+esc(r.type)+'</p>')+frenchModStats(r)+'</div></section>';
-const weaponFront=renderWeaponFront(r,group,isPart);html+=weaponFront.html;
+const weaponFront=renderWeaponFront(r,group,isPart);html+=weaponFront.html;html+=farmFirst(r,group);
 if(group&&!isPart&&!r.arcaneDetail){
  html+=frameComparison?warframeCompareHTML(group)+warframeAugmentTable(group):craftGroupHTML(group);
  for(const item of group.parents){html+=arcaneEffects(item);html+=weaponAugmentLinks(item);}
