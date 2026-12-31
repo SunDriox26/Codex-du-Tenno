@@ -14,7 +14,7 @@ for(const name of pages){
  for(const [,id,b] of page.matchAll(/build-public\.html\?guide=([\w-]+)&amp;build=([\w-]+)/g))assert.ok(PUBLIC_CODEX_BUILDS.guides[id]?.builds.some(x=>x.id===b),name+' missing build '+id+'/'+b);
  assert.equal(FICHES.filter(x=>x.guidePage===name).length,1);
 }
-assert.match(index,/guide-index-v37-a\.js[\s\S]*guide-index-v37-de\.js[\s\S]*app-v(?:38(?:-1)?|4[123])\.js/);
+assert.match(index,/guide-index-v37-a\.js[\s\S]*guide-index-v37-de\.js[\s\S]*app-v(?:38(?:-1)?|4[1234])\.js/);
 const ids=['item-1413','item-1042','item-1949','item-3534','item-840','item-1905','item-1589','item-2425'];
 const mods=Object.fromEntries(CODEX_BUILD_DATA.mods.filter(x=>ids.includes(x.fiche)).map(x=>[x.fiche,x]));
 const base=CODEX_BUILD_DATA.equipment.find(x=>x.name==='Paris');assert.equal(base.max,30);assert.ok(base.polarities.includes('naramon'));

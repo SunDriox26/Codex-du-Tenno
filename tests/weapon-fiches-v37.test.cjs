@@ -43,6 +43,6 @@ assert.equal(weapons.length,623);
 const exact=new Map(window.CODEX.filter(a.isWeapon).map(r=>[r.type+'\0'+r.en,r]));
 assert(weapons.every(w=>a.find(exact.get(w.type+'\0'+w.en))?.key===w.key));
 const labels=read('fiche.html');
-assert(labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v35.js')||labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v38-1.js')||labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v41.js')||labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v43.js'));
+assert(labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v35.js')||labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v38-1.js')||labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v41.js')||labels.indexOf('weapon-fiche-v38.js')<labels.indexOf('app-v44.js'));
 assert(read('weapon-fiche-v37.css').includes('@media(max-width:640px)'));
 console.log('Step 4: Nataruk modes and stats, reordered builds, short labels, raw/catalog URL parity, Braton, Kitgun fallback, 623 exact joins and mobile breakpoints checked.');

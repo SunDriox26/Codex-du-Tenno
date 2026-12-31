@@ -213,3 +213,10 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fichiers renommés pour le cache : `app-v43.js`, `weapon-fiche-v38.js`, `interface-v47.css`. Tests adaptés : quatre anciens tests acceptent le `/` de la page 404, l'adresse canonique et `app-v43.js` ; nouveau `tests/audit-gains-rapides.test.cjs`.
 - Vérifié : 199 tests ; nouvelles pages vues à 390 px et 1366 px. Non vérifié : l'invitation Discord elle-même (réseau fermé ici) et l'aperçu réel dans Discord, à contrôler après publication.
 - À relire par l'autre IA et par les propriétaires : le texte des mentions légales, en particulier l'adresse de Vercel, et le choix de ne publier que les pseudonymes. Toute nouvelle page doit reprendre le bloc de balises de l'en-tête et le lien du pied de page ; le test le vérifie.
+
+## 2026-12-31 — Claude — Débutants et farm (suite de l'audit)
+- Fait (demande de Nony) : nouvelle page `premiers-pas.html` (choix de la Warframe, Le Trophée de Vor, carte stellaire, maîtrise, premiers mods, ressources, erreurs à éviter). Elle est dans le menu, remplace la cible de la tuile « Débuter ici » de l'accueil, figure dans le sitemap et se trouve par la recherche (`guide-index-v59.js`, chargé après `guide-index-v38.js` ; mots « débuter », « commencer », « nouveau joueur », « tutoriel »…).
+- Fiches de ressources : quand un guide de farm est rattaché à la fiche (bloc replié en bas), son passage « Où farmer » ou « Farm » est repris juste sous le titre (`farmBlock` et `farmFirst` dans `app-v44.js`). Sur téléphone, il passe d'environ 2 300 px à 700 px pour la Cellule Orokin. Le lien « Guide de farm complet » ouvre le bloc du bas. « 0 source(s) de butin » devient « Pas de taux chiffré ».
+- Fichiers renommés : `app-v44.js`, `interface-v48.css`. Le test de l'accueil attend maintenant `premiers-pas.html` comme cinquième tuile.
+- Sources de la page : wiki.warframe.com (Vor's Prize, Junction, Mastery Rank, Orokin Reactor) lus le 31/12. Vérifié : 201 tests ; pages vues à 390 px et 1366 px.
+- À relire : les conseils de la page (choix d'Excalibur par défaut, mods de départ) sont des avis, à ajuster par les joueurs de l'équipe.
