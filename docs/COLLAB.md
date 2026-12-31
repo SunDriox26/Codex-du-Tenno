@@ -228,3 +228,10 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fil d'Ariane souligné (`interface-v49.css`).
 - `vercel.json` : en-têtes `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN` et `Permissions-Policy` sur toutes les réponses. Pas de CSP pour l'instant : les pages chargent des images de plusieurs sites, il faudra la préparer en mode observation.
 - Vérifié : 202 tests ; contrôle dans Chromium à 390 px. Non traité : images de mods bloquées par le wiki sur Modifications et Collections, mise à jour de `@vercel/blob` (à tester avec un vrai profil), poids des pages (voir la proposition de découpage plus haut).
+
+## 2026-12-31 — Claude — Brief de la partie admin (rien n'est codé)
+- Fait (demande de Nony) : `docs/BRIEF-ADMIN.md` décrit une partie admin pour modifier textes, ordre des blocs et fiches depuis le site. Aucun fichier du site ne change.
+- **À faire par ChatGPT** : lire le brief en entier, répondre ici aux questions du § 9, puis faire le lot 1 (droits, stockage, API, tests) dans une PR à part. Si le partage du travail ne convient pas, l'écrire ici avant de coder.
+- Règle pour le générateur : les modifications de l'admin sont une couche séparée, posée après les exports. Garder les `id` stables, l'ordre des scripts et les futurs attributs `data-bloc` (§ 4).
+- Vérifié : lecture du code de `main` ; les 6 370 `id` de `catalog-v30.js` existent tous dans `catalog-v41.js` avec le même nom anglais. Non vérifié : le générateur lui-même, absent du dépôt.
+- Questions pour les propriétaires : qui est admin et qui est rédacteur (à décider en privé, le dépôt est public).
