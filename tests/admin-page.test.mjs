@@ -19,7 +19,7 @@ test('accueil : chaque repère existe une fois et le serveur l’accepte',()=>{
 test('la couche admin est posée avant les données et l’application',()=>{
   const at=s=>{const i=index.indexOf(s);assert(i>0,s);return i;};
   assert(at('src="/api/site-content?format=js"')<at('src="admin-apply-v60.js"'));
-  assert(at('src="admin-apply-v60.js"')<at('src="app-v45.js"'));assert(at('</main>')<at('src="admin-apply-v60.js"'));
+  assert(at('src="admin-apply-v60.js"')<index.search(/src="app-v\d+\.js"/));assert(at('</main>')<at('src="admin-apply-v60.js"'));
 });
 test('ordre : un bloc non cité reste à la fin, un nom inconnu est ignoré',()=>{
   assert.deepEqual(Apply.sequence(['a','b','c'],['c','inconnu','c']),['c','a','b']);
