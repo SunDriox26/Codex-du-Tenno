@@ -129,7 +129,7 @@ function renderEquipment(){
 }
 function changeRank(r){rank=Math.max(0,Math.min(max,r));page=1;$('equip-query').value='';filters();renderRank();renderEquipment();}
 $('rank-select').innerHTML=Array.from({length:max+1},(_,r)=>'<option value="'+r+'">'+esc(rankCode(r)+' — '+rankName(r))+'</option>').join('');
-$('rank-buttons').innerHTML=Array.from({length:max+1},(_,r)=>'<button type="button" data-rank="'+r+'" aria-pressed="false" aria-label="'+esc(rankCode(r)+' '+rankName(r))+'" class="'+(r===30?'rank-special':r>30?'rank-legendary':'')+'">'+esc(r<=30?String(r):'L'+(r-30))+'</button>').join('');
+$('rank-buttons').innerHTML=Array.from({length:max+1},(_,r)=>'<button type="button" data-rank="'+r+'" aria-pressed="false" aria-label="'+esc(r<=30?rankCode(r)+' '+rankName(r):'L'+(r-30)+', rang '+rankName(r))+'" class="'+(r===30?'rank-special':r>30?'rank-legendary':'')+'">'+esc(r<=30?String(r):'L'+(r-30))+'</button>').join('');
 $('rank-buttons').addEventListener('click',e=>{const b=e.target.closest('button[data-rank]');if(b)changeRank(Number(b.dataset.rank));});
 $('rank-select').addEventListener('change',()=>changeRank(Number($('rank-select').value)));
 $('rank-prev').onclick=()=>changeRank(rank-1);$('rank-next').onclick=()=>changeRank(rank+1);

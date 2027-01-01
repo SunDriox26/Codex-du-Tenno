@@ -44,7 +44,7 @@ test('document and interactive rendering: labels, fallbacks and filter',()=>{
   box.children=d.chains.map(()=>({hidden:false,open:false}));
   let onhash;
   const loc={hash:''};
-  vm.runInNewContext(fs.readFileSync(path.join(dist,'armes-a-conserver-v38.js'),'utf8'),{window:{WEAPON_KEEP_GUIDE:d,addEventListener:(_,cb)=>{onhash=cb;}},document:{getElementById:get,querySelectorAll:()=>[]},URLSearchParams,location:loc});
+  vm.runInNewContext(fs.readFileSync(path.join(dist,'armes-a-conserver-v61.js'),'utf8'),{window:{WEAPON_KEEP_GUIDE:d,addEventListener:(_,cb)=>{onhash=cb;}},document:{getElementById:get,querySelectorAll:()=>[]},URLSearchParams,location:loc});
   assert.match(box.innerHTML,/Voir les branches complètes/);
   assert.match(box.innerHTML,/×2/);
   assert.match(box.innerHTML,/Cernos Proboscis/);
