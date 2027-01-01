@@ -1,0 +1,84 @@
+/* Page d'administration : outil interne, mêmes couleurs que le Codex. */
+.admin-page{max-width:1500px}
+.admin-page .page-head{margin-bottom:16px}
+.admin-page .page-head h1{font-size:2.25rem}
+.admin-gate{max-width:60ch}
+.admin-gate .profile-primary{margin-top:8px}
+.admin-app[hidden],.admin-gate[hidden],.admin-page [hidden]{display:none!important}
+.admin-bar{position:sticky;top:86px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;margin-bottom:16px;background:var(--kuva-1d1e19,#1d1e19);border:1px solid var(--kuva-474235,#474235)}
+.admin-status{flex:1 1 260px;min-width:0}
+.admin-status strong{display:block;font-weight:650}
+.admin-status strong[data-state=dirty]{color:var(--kuva-f0d48b,#f0d48b)}
+.admin-status strong[data-state=live]{color:#a9d3a0}
+.admin-status span{color:var(--kuva-d0cbc0,#d0cbc0);font-size:.875rem}
+.admin-button,.admin-restore,.admin-switch button{min-height:44px;padding:8px 14px;border:1px solid var(--kuva-6f5c35,#6f5c35);background:transparent;color:var(--ivory);font:inherit;font-size:.9375rem}
+.admin-button:hover:not(:disabled),.admin-restore:hover:not(:disabled),.admin-switch button:hover{border-color:var(--gold);background:var(--kuva-252218,#252218)}
+.admin-page button:disabled{opacity:.45;cursor:default}
+.admin-bar .profile-primary{width:auto}
+.admin-message{flex:1 0 100%;margin:0;font-size:.9375rem;max-width:80ch}
+.admin-message:empty{display:none}
+.admin-message[data-state=error],.admin-error{color:#ffb4a6}
+.admin-message[data-state=success]{color:#a9d3a0}
+.admin-columns{display:grid;grid-template-columns:minmax(340px,460px) minmax(0,1fr);gap:20px;align-items:start}
+.admin-edit h2,.admin-preview h2{font:650 1.125rem/1.3 system-ui,sans-serif;margin:0 0 6px}
+.admin-edit section+section{margin-top:28px}
+.admin-edit section>.small{margin:0 0 12px}
+.admin-block,.admin-hero{background:var(--paper);border:1px solid var(--line);padding:12px 14px;margin:0 0 10px}
+.admin-list{list-style:none;padding:0;margin:0}
+.admin-block h3,.admin-hero h3{font:650 1rem/1.3 system-ui,sans-serif;flex:1;min-width:0}
+.admin-hero .small{margin:2px 0 6px}
+.admin-block-head{display:flex;align-items:center;gap:4px}
+.admin-block.is-hidden h3{color:var(--muted);text-decoration:line-through}
+.admin-block.is-dragging{border-color:var(--gold);background:var(--kuva-252218,#252218);box-shadow:0 10px 24px #0008}
+.admin-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid transparent;background:none;color:var(--kuva-d0cbc0,#d0cbc0)}
+.admin-icon:hover:not(:disabled){color:var(--gold);border-color:var(--line)}
+.admin-grip{cursor:grab;touch-action:none;margin-left:-10px;width:36px}
+.admin-grip:active{cursor:grabbing}
+.admin-visible{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9375rem;color:var(--kuva-d0cbc0,#d0cbc0)}
+.admin-visible input{width:20px;height:20px;accent-color:var(--gold);margin:0}
+.admin-texts summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--gold);font-size:.9375rem}
+.admin-texts summary::before{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px}
+.admin-texts[open] summary::before{transform:rotate(45deg)}
+.admin-field{margin:6px 0 14px}
+.admin-field label{display:block;font-size:.875rem;margin-bottom:4px;color:var(--kuva-d0cbc0,#d0cbc0)}
+.admin-field textarea{display:block;width:100%;min-height:44px;padding:9px 11px;resize:none;overflow:hidden;background:var(--bg);color:var(--ivory);border:1px solid var(--kuva-6f5c35,#6f5c35);font:inherit;line-height:1.5;caret-color:var(--gold)}
+.admin-field textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.admin-field textarea[aria-invalid=true]{border-color:#ffb4a6}
+.admin-field-foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:2px 0 0;min-height:24px;font-size:.8125rem;color:var(--muted)}
+.admin-error:empty,.admin-hint:empty{display:none}
+.admin-count{margin-left:auto;font-variant-numeric:tabular-nums}
+.admin-reset{border:0;background:none;color:var(--gold);padding:6px 0;font-size:.8125rem;text-decoration:underline;text-underline-offset:3px}
+.admin-history li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;min-height:60px;border-top:1px solid var(--line);font-size:.9375rem;color:var(--kuva-d0cbc0,#d0cbc0)}
+.admin-history li>span:first-child{flex:1 1 180px}
+.admin-history strong{display:block;color:var(--ivory);font-weight:600}
+.admin-live-tag{color:#a9d3a0;font-size:.875rem}
+.admin-preview{position:sticky;top:204px}
+.admin-preview-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.admin-preview-head p{flex-basis:100%;margin:0}
+.admin-switch{display:inline-flex}
+.admin-switch button+button{margin-left:-1px}
+.admin-switch button[aria-pressed=true]{background:var(--kuva-30291d,#30291d);border-color:var(--gold);color:var(--gold);position:relative}
+.admin-preview-box{position:relative;overflow:hidden;height:calc(100vh - 280px);min-height:380px;border:1px solid var(--kuva-474235,#474235);background:var(--bg)}
+.admin-preview-box iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+.admin-preview-wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--muted)}
+.admin-views{display:none}
+.admin-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px}
+.admin-dialog-actions .profile-primary{width:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:960px){
+  .admin-columns{display:block}
+  .admin-views{display:flex;margin-bottom:14px}
+  .admin-views button{flex:1}
+  .admin-app[data-view=edit] .admin-preview,.admin-app[data-view=apercu] .admin-edit{display:none}
+  .admin-preview{position:static}
+  .admin-preview-box{height:70vh}
+}
+@media(max-width:760px){
+  .admin-page .page-head h1{font-size:1.875rem}
+  /* Au téléphone, enregistrer et publier restent sous le pouce. */
+  .admin-app{display:flex;flex-direction:column}
+  .admin-bar{order:9;top:auto;bottom:0;margin:16px 0 0;padding:10px 12px}
+  .admin-status{flex-basis:100%}
+  .admin-bar button{flex:1 1 110px;padding:8px;font-size:.9375rem;line-height:1.25}
+  .admin-status span{display:none}
+}
