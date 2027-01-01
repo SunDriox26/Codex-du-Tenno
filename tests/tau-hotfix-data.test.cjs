@@ -21,19 +21,23 @@ for(const f of assets) {
  }
  vm.runInContext(read(f),ctx,{filename:f});
 }
-const app=read('app-v45.js');
+const app=read('app-v46.js');
 vm.runInContext(app.slice(0,app.indexOf('if(isDetail){renderDetail();}')),ctx);
+vm.runInContext(read('mod-sources-data.js'),ctx);
+// Les tableaux d'obtention des mods sont remplis après l'affichage : on fait ici le même remplissage.
+const fill=html=>html.replace(/<div class="mod-sources" data-mod="([^"]*)" data-view="(\w+)">.*?<\/div>/g,(_,en,view)=>ctx.window.CodexModSources.render(ctx.window.CODEX_MOD_SOURCES,en,view));
 const render=id=>{
  location.search='?id='+id;
  location.redirected=null;element('detail').innerHTML='';
  vm.runInContext('renderDetail()',ctx);
- return element('detail').innerHTML;
+ return fill(element('detail').innerHTML);
 };
 const record=id=>ctx.window.CODEX.find(r=>r.id===id);
 const plain=text=>text.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
 
 test('the Tau overlay preserves all catalogue and fiche IDs and existing redirects',()=>{
- assert.equal(ctx.window.CODEX.map(r=>r.id).join(','),snapshot.catalogueIds);
+ // mod-fixes-v60.js ajoute ensuite quelques mods absents de l'export, tous en « mod-… ».
+ assert.equal(ctx.window.CODEX.map(r=>r.id).filter(id=>!id.startsWith('mod-')).join(','),snapshot.catalogueIds);
  assert.equal(ctx.window.FICHES.map(r=>r.id).join(','),snapshot.ficheIds);
  assert.equal(JSON.stringify(ctx.window.CODEX_CONSOLIDATIONS.redirects),snapshot.redirects);
 });

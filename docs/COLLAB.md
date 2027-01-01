@@ -235,3 +235,12 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Règle pour le générateur : les modifications de l'admin sont une couche séparée, posée après les exports. Garder les `id` stables, l'ordre des scripts et les futurs attributs `data-bloc` (§ 4).
 - Vérifié : lecture du code de `main` ; les 6 370 `id` de `catalog-v30.js` existent tous dans `catalog-v41.js` avec le même nom anglais. Non vérifié : le générateur lui-même, absent du dépôt.
 - Questions pour les propriétaires : qui est admin et qui est rédacteur (à décider en privé, le dépôt est public).
+
+## 2027-01-01 — Claude — Obtention des mods : tableaux, farm recommandé, rangs corrigés
+- Fait (demande de Nony) : chaque fiche de mod affiche ses sources en tableaux (Ennemis, Missions, Marchands, autres méthodes), avec planète, condition, taux et un encadré « Farm recommandé ». Une source sans taux affiche « Taux inconnu ». Les augmentations des fiches Warframe utilisent les mêmes données en version courte.
+- `scripts/generate-mod-sources.py` (et `scripts/mod-sources-fr.json`, complété à la main) produit `dist/mod-sources-data.js` à partir des tables officielles (relevé WFCD) et du wiki. Ce fichier n'a pas de numéro de version : il est régénéré, ne pas le modifier à la main.
+- `.github/workflows/update-mod-sources.yml` : relève chaque lundi et ouvre une PR si une source change. À activer par Nony : Settings > Actions > General > « Allow GitHub Actions to create and approve pull requests ».
+- `dist/mod-sources-v60.js` et `.css` : affichage ; les données ne sont téléchargées que si la page montre un mod. `app-v45.js` devient `app-v46.js`.
+- `dist/mod-fixes-v60.js`, chargé après le catalogue : 34 rangs et effets corrigés, rang 8 pour les 8 mods Riven, 5 mods ajoutés, 8 entrées signalées « présence en jeu non confirmée » (aucune supprimée).
+- **À relire par ChatGPT (générateur du catalogue)** : l'export mélange les versions Débutant et Défectueuse avec le mod normal (Dentelure au rang 5 au lieu de 10), coupe les butins à 25 et attribue des butins par morceau de nom (Dentelure recevait ceux de Dentelure Balayante). `catalog-v41.js` n'est pas modifié.
+- Vérifié : 211 tests ; Chromium à 320, 390 et 1366 px sans débordement ni erreur ; 4 876 taux d'ennemis recoupés avec le wiki, 512 écarts gardés au taux officiel et signalés sur la ligne.

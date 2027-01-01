@@ -21,6 +21,6 @@ test('chaque lien d’icône mène à une entrée existante',()=>{
  for(const id of [AFF,MR])for(const x of w.FICHES.find(r=>r.id===id).gameIcons.items){assert(x.image?fs.existsSync(path.join(dist,x.image.src)):x.id,x.name);for(const k of [x.id,x.href])if(k)assert(ids.has(k),k);}
 });
 test('le script est chargé entre les données et l’application',()=>{
- for(const f of fs.readdirSync(dist).filter(f=>f.endsWith('.html'))){const h=read(f);if(!h.includes('src="app-v45.js"')||!h.includes('src="fiches-v41.js"'))continue;
-  const at=h.indexOf('src="mechanics-enrich-v50.js"');assert(at>h.indexOf('src="fiches-v41.js"')&&at<h.indexOf('src="app-v45.js"'),f);}
+ for(const f of fs.readdirSync(dist).filter(f=>f.endsWith('.html'))){const h=read(f);if(!h.includes('src="app-v46.js"')||!h.includes('src="fiches-v41.js"'))continue;
+  const at=h.indexOf('src="mechanics-enrich-v50.js"');assert(at>h.indexOf('src="fiches-v41.js"')&&at<h.indexOf('src="app-v46.js"'),f);}
 });
