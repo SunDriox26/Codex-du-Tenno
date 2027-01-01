@@ -34,3 +34,12 @@ test('page admin : hors des moteurs, sans donnée privée ni injection de HTML',
   assert.doesNotMatch(read('admin-v60.js'),/innerHTML|insertAdjacentHTML|document\.write/);
   assert.match(read('profil.html'),/id="profile-admin"[^>]*href="admin\.html" hidden/);
 });
+test('envoi en cours : l’éditeur est verrouillé jusqu’à la réponse, conflit compris',()=>{
+  const js=read('admin-v60.js');
+  assert(js.includes('edit.inert=busy'));assert(js.includes('if(busy)return;busy=true;'));
+  assert.match(js,/function reveal\(key\)\{\s*if\(busy\)return;/);
+  // En cas de 409, le verrou tient pendant la relecture du brouillon.
+  const conflict=js.slice(js.indexOf('e.status===409'));
+  assert(conflict.indexOf('receive(await api(),keep)')<conflict.indexOf('busy=false'));
+  assert(!js.slice(js.indexOf('async function run'),js.indexOf('e.status===409')).includes('catch(e){busy=false'));
+});

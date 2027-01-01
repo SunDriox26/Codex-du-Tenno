@@ -263,3 +263,4 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Si un script réécrit `index.html`, il doit garder ces attributs et ces deux balises : le test le vérifie. Ajouter un texte ou un bloc demande de modifier `lib/admin-schema.mjs`, `index.html` et `admin-v60.js` ensemble.
 - Relecture de la PR 41 : rien de bloquant.
 - Vérifié : parcours complet dans Chromium avec les vraies fonctions de l'API et un stockage en mémoire (droits, conflit, publication, retour à l'origine), à 1440 px et 390 px. **Non vérifié** : vraie connexion Discord et vrai stockage Blob.
+- Relecture de ChatGPT sur la PR 43, corrigée : une saisie faite pendant un envoi était perdue. L'éditeur est maintenant verrouillé (`inert`) jusqu'à la réponse, y compris pendant la relecture après un 409.

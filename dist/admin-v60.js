@@ -69,6 +69,8 @@ function preview(){
  try{if(ready&&w?.CodexAdminApply)w.CodexAdminApply.apply(w.document,asContent(local));}catch{}
 }
 function refresh(){
+ // Pendant un envoi, rien ne se modifie : la réponse du serveur remplace l'écran.
+ const edit=document.querySelector('.admin-edit');edit.inert=busy;edit.setAttribute('aria-busy',String(busy));
  const dirty=!!changes(),bad=problems(),admin=role==='admin',pending=revision!==published;
  $('admin-state').textContent=dirty?'Modifications non enregistrées':pending?'Brouillon enregistré, pas encore en ligne':'Tout est en ligne';
  $('admin-state').dataset.state=dirty?'dirty':pending?'pending':'live';
@@ -165,14 +167,14 @@ async function run(work,done){
  if(busy)return;busy=true;say('Enregistrement…');refresh();
  try{await work();busy=false;render(opened());say(done,'success');}
  catch(e){
-  busy=false;
   if(e.status===409){
+   // Toujours verrouillé pendant la relecture du brouillon.
    const keep=changes();
-   try{receive(await api(),keep);render(opened());say('Le brouillon a été modifié entre-temps'+(base.by?' par '+base.by:'')+'. Il est à jour ici et tes modifications non enregistrées sont conservées. Relis, puis recommence.','error');}
-   catch(x){refresh();say(x.message,'error');}
+   try{receive(await api(),keep);busy=false;render(opened());say('Le brouillon a été modifié entre-temps'+(base.by?' par '+base.by:'')+'. Il est à jour ici et tes modifications non enregistrées sont conservées. Relis, puis recommence.','error');}
+   catch(x){busy=false;refresh();say(x.message,'error');}
    return;
   }
-  refresh();
+  busy=false;refresh();
   say(e.status===401?'Ta session a expiré. Reconnecte-toi dans un autre onglet depuis la page Profil, puis recommence : tes modifications restent ici.':e.message,'error');
  }
 }
@@ -192,6 +194,7 @@ function scale(){const box=$('admin-preview-box'),w=box.clientWidth,h=box.client
 for(const b of document.querySelectorAll('[data-width]'))b.addEventListener('click',()=>{width=Number(b.dataset.width);document.querySelectorAll('[data-width]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));scale();});
 new ResizeObserver(scale).observe($('admin-preview-box'));
 function reveal(key){
+ if(busy)return;
  const f=document.querySelector('.admin-field[data-key="'+CSS.escape(key)+'"]');if(!f)return;
  show('edit');f.closest('details').open=true;const t=f.querySelector('textarea');grow(t);t.focus({preventScroll:true});f.scrollIntoView({block:'center'});
 }
