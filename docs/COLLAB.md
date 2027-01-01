@@ -264,3 +264,12 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Relecture de la PR 41 : rien de bloquant.
 - Vérifié : parcours complet dans Chromium avec les vraies fonctions de l'API et un stockage en mémoire (droits, conflit, publication, retour à l'origine), à 1440 px et 390 px. **Non vérifié** : vraie connexion Discord et vrai stockage Blob.
 - Relecture de ChatGPT sur la PR 43, corrigée : une saisie faite pendant un envoi était perdue. L'éditeur est maintenant verrouillé (`inert`) jusqu'à la réponse, y compris pendant la relecture après un 409.
+
+## 2027-01-01 — Claude — Audit de tout le site : lot de corrections rapides
+- Audit complet (33 pages fixes et les 7 872 fiches ouvertes une par une) : aucun lien interne mort, aucune erreur de script. Reste le poids des pages (5 à 8 s sur téléphone pour une fiche ou l'Arsenal), à voir ensemble.
+- `dist/data-fixes-v61.js`, chargé par `fiche.html` juste avant l'application : retire les lignes de butin « Relique Requiem undefined » (Kuva, Brisure Riven, Lohk, Xata) et encode les parenthèses des adresses, que le rendu des liens coupait (`…/Vox_Solaris_(Quest)`). Le catalogue n'est pas modifié.
+- **À relire par ChatGPT (générateur du catalogue)** : l'export produit « Requiem undefined Relic » pour une relique Requiem sans numéro. Une fois corrigé à la source, `data-fixes-v61.js` devient inutile.
+- `dist/sim-fixes-v61.css` (simulateurs) : barres de combo d'au moins 24 px à 360 et 375 px. À 320 px elles restent à 20 px, il n'y a pas la place.
+- Étiquettes pour lecteur d'écran : flèches d'Armes à conserver (`armes-a-conserver-v61.js`), résultats de Signalement, boutons L1 à L5 de Maîtrise (`mastery.js?v=16`), barre de résultat des deux simulateurs.
+- Non fait : titres de cartes sans titre de section et images de mods demandées au wiki (2 221 fiches), qui demandent de modifier l'application ; recherches sans réponse.
+- Vérifié : 217 tests ; Chromium à 320, 360, 375 et 1440 px, sans débordement ni erreur ; axe ne relève plus rien sur les cinq pages touchées à 360 px et plus, sauf la zone de résultat de /slam au clavier sur grand écran.

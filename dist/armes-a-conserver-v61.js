@@ -20,7 +20,7 @@
     const branch=!output&&usage.get(id)>1?' <small>'+esc(usage.get(id))+' débouchés</small>':'';
     return '<a class="keep-weapon'+(output?' keep-target':'')+'" href="fiche.html?'+esc(qs.toString())+'"><span class="keep-image" aria-hidden="true">'+img+'</span><span class="keep-weapon-text"><strong>'+esc(n.name)+'</strong>'+branch+'</span>'+(qty>1?'<span class="keep-qty" aria-label="'+qty+' exemplaires">×'+qty+'</span>':'')+'</a>';
   }
-  const arrow='<span class="keep-arrow" aria-label="sert à fabriquer"><svg aria-hidden="true" width="36" height="26" viewBox="0 0 36 26"><path d="M3 13 H30 M23 6 L30 13 L23 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  const arrow='<span class="keep-arrow" role="img" aria-label="sert à fabriquer"><svg aria-hidden="true" width="36" height="26" viewBox="0 0 36 26"><path d="M3 13 H30 M23 6 L30 13 L23 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   function recipeHTML(s) {
     return '<li class="keep-recipe"><ul class="keep-inputs" aria-label="Armes consommées">'+s.ingredients.map(i=>'<li>'+card(i.source,i.qty)+'</li>').join('')+'</ul>'+arrow+card(s.target,s.yield,true)+'</li>';
   }
