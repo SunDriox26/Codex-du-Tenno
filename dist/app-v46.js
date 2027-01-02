@@ -659,8 +659,9 @@ const weaponCardStats=new Map((window.CODEX_WEAPON_STATS?.weapons||[]).flatMap(w
 function renderResultCard(r){
  const group=craftByMember.get(r.id),guide=r.guideText?r:group?.editorial?.find(x=>x.cat===4)||byId.get(r.relatedGuideIds?.[0]);
  const weapon=weaponCardStats.get(norm(r.en))||weaponCardStats.get(norm(r.name))||weaponCardStats.get(norm(group?.parents?.[0]?.en));
- const c=window.CodexCards,place=window.CodexAcquisition?.card(r,craftParts.has(r.id)?null:group,byId)||'';
- return '<a class="entry" href="'+esc(url(r))+'">'+imageHTML(r)+'<span class="meta">'+c.icon(r.cat)+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</span><h3>'+esc(c.title(r.name))+'</h3><p class="entry-summary">'+esc(c.summary(r,guide,weapon,r.cat===4&&Boolean(place)))+'</p>'+(place?'<p class="entry-obtain"><span>Où l’obtenir</span> '+esc(place)+'</p>':'')+(r.type==='Relique'?relicItemBadge(r):'')+'</a>';
+ // Sur une carte, seulement le lieu d'obtention (deux lignes, comme la description d'avant). Un Arcane garde aussi son effet.
+ const c=window.CodexCards,effect=r.type==='Arcane',place=window.CodexAcquisition?.card(r,craftParts.has(r.id)?null:group,byId)||'';
+ return '<a class="entry" href="'+esc(url(r))+'">'+imageHTML(r)+'<span class="meta">'+c.icon(r.cat)+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</span><h3>'+esc(c.title(r.name))+'</h3>'+(!place||effect?'<p class="entry-summary">'+esc(c.summary(r,guide,weapon))+'</p>':'')+(place?'<p class="entry-summary"><span class="entry-obtain">Où l’obtenir :</span> '+esc(place)+'</p>':'')+(r.type==='Relique'?relicItemBadge(r):'')+'</a>';
 }
 // The suggestion list consists of regular links, accessible by finger, tab and arrows.
 // Titre de niveau 2 lu par les lecteurs d'écran : les cartes sont des titres de niveau 3.

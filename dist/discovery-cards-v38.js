@@ -8,19 +8,18 @@
  function icon(cat){return '<svg class="codex-cat-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(glyphs[cat]||glyphs[1])+'</svg>'}
  function clip(s,n=135){s=clean(s);if(s.length<=n)return s;return s.slice(0,n+1).replace(/\s+\S*$/,'').replace(/[.,;: ]+$/,'')+'…'}
  function field(text,names){for(const line of String(text||'').split('\n')){const m=line.match(/^\s*(?:\*\*)?([^:\n]{2,55})\s*:\s*(?:\*\*)?\s*(.*)$/);if(m&&names.test(clean(m[1]))&&clean(m[2]))return clean(m[2]);}return '';}
- function summary(r,related,weapon,placed){
+ function summary(r,related,weapon){
   const g=related||r,text=g.guideText||r.guideText||'',effect=r.arcaneEffect?.stats?.join(' ')||r.modCard?.stats?.join(' ');
   if(r.arcaneEffect&&effect)return clip(effect);
   if(r.modCard&&effect)return clip(effect);
-  // « placed » : la carte affiche déjà sa ligne « Où l'obtenir », inutile de le répéter ici.
-  const acquisition=placed?'':field(text,/^(Obtention|Acquisition|Où (le |la )?farmer)$/i);
+  const acquisition=field(text,/^(Obtention|Acquisition|Où (le |la )?farmer)$/i);
   const stats=field(text,/^Statistiques sans mods$/i);
   if(weapon){const crit=stats.match(/(?:tir parfait\s+)?([\d.,]+)\s*%\s*critique/i)?.[1]||((weapon.criticalChance??null)!==null?Math.round(weapon.criticalChance*10000)/100:null);return clip([/^Arc\b/i.test(stats)?'Arc':r.type,crit!==null&&crit!==undefined?crit+' % crit':null,acquisition].filter(Boolean).join(' · '));}
   const role=field(text,/^(Rôle|Type|Effet|Principe|Objectif|Fonctionnement|Utilité|Dégâts)$/i);
   const body=r.body?.[0]?.[1];if(body)return clip(body);
   if(role&&role.length>12)return clip(role);
   if(acquisition)return clip(acquisition);
-  const sentence=String(text).split('\n').map(l=>({raw:l,plain:clean(l)})).find(l=>l.plain.length>24&&!/^\s*(?:#|\*\*[^*]+\*\*\s*$|[•-]\s*)/.test(l.raw)&&!/^Sources|^Vérifié|^Usage officiel|^Statistiques|^\*\*/i.test(l.plain)&&!l.raw.includes('https://')&&!(placed&&/^Obtention|réputation|^Vendeur/i.test(l.plain)));
+  const sentence=String(text).split('\n').map(l=>({raw:l,plain:clean(l)})).find(l=>l.plain.length>24&&!/^\s*(?:#|\*\*[^*]+\*\*\s*$|[•-]\s*)/.test(l.raw)&&!/^Sources|^Vérifié|^Usage officiel|^Statistiques|^\*\*/i.test(l.plain)&&!l.raw.includes('https://'));
   if(sentence)return clip(sentence.plain);
   if(role)return clip(role);
   const detail=[r.type,r.mr!=null?'PM '+r.mr:null,r.partCount? r.partCount+' pièces':null,r.drops?.length?r.drops.length+' sources de butin':null,r.official||r.recipe?.length?'Fabrication disponible':null].filter(Boolean);

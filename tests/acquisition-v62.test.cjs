@@ -29,6 +29,9 @@ test('un marchand est suivi de son lieu, et un objet sans source confirmée le d
  assert.match(html,/Cetus \(Terre\), rang Étranger/);assert.doesNotMatch(html,/100 %/);
  assert.match(ask('return CodexAcquisition.block({id:"x",name:"Essai",en:"Test",type:"Objet",drops:[]},null,byId)'),/Méthode non confirmée/);
 });
-test('les cartes préparées à la publication portent déjà la ligne « Où l’obtenir »',()=>{
- const html=renderList(dist,'arsenal');assert.ok((html.match(/class="entry-obtain"/g)||[]).length>=20);
+test('une carte n’affiche que le lieu d’obtention ; un Arcane garde aussi son effet',()=>{
+ const cards=(page,search='')=>{const q=open(dist,page);q.location.search=search;q.runApp();return q.element('results').innerHTML.split('<a class="entry"').slice(1);};
+ const lines=html=>(html.match(/class="entry-summary"/g)||[]).length;
+ for(const html of [...cards('arsenal','?type=Warframe'),...cards('modifications','?type=Mod'),...cards('farm','?type=Relique')]){assert.match(html,/class="entry-obtain">Où l’obtenir :<\/span> [^<]{3}/);assert.equal(lines(html),1);}
+ const arcanes=cards('modifications','?type=Arcane');assert.equal(arcanes.length,24);for(const html of arcanes){assert.match(html,/class="entry-obtain"/);assert.equal(lines(html),2);}
 });

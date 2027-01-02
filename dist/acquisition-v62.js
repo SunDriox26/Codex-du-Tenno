@@ -21,7 +21,7 @@
   if(RELIC.test(fr))return fr.replace(/\s*\([^)]*\)$/,'');
   const seller=spot(SELLERS,en);
   if(seller){const [who,...rank]=fr.replace(/, Complete The .*/,'').split(', ');return cap(who.replace("Kahl's Garrison (Chipper)",'Chipper'))+', '+seller+(rank.length?', rang '+cap(rank.join(', ')):'');}
-  const text=fr.replace('Éris Mortem','Éris').replace(/ Proxima \//,' Proxima/').replace(/(\S)\/(?=\S)/,'$1, ').replace(/,? Rotation (\w)\b/,', rotation $1').replace(/ \(Caches\)/g,' (caches à trouver)').replace('Sans fin: Échelon','Le Circuit, palier').replace('Sans fin: Récompenses répétées','Le Circuit, récompenses répétées').replace(/ \(Niveau\s+(\d+) - (\d+)(?: WF1999)?(?: (.*?))?\)/,(m,x,y,z)=>' ('+(z?z[0].toLowerCase()+z.slice(1)+', ':'')+'niveau '+(x===y?x:x+' à '+y)+')').replace(/ \(niveau 0 à 100\)/,'').replace(/ and /,' et ').replace(/^Extended (.*?Granum)/,'$1 prolongé').replace(/Sister Of Parvos \(Ascension Mode ?(.*)\)/,(m,x)=>'Sœur de Parvos, Ascension (Jupiter)'+(x?', '+x:'')).replace(' Silver ',' argent ').replace(' Gold ',' or ').replace(/ Récompenses\b/,'').replace(/^Ravenous Néant Angel/,'Ange du Néant vorace').replace(/Néant Storm/,'Tempête du Néant').replace(/Albrecht's Laboratories \(entrati Lab Mise/,'Laboratoires d’Albrecht (Mise').replace(/\((?:zariman |WF1999 )?Mise à prix/,'(mise à prix').replace(' / ',', ').replace(/(\S): /,'$1 : ').replace(/ {2,}/g,' ');
+  const text=fr.replace('Éris Mortem','Éris').replace(/ Proxima \//,' Proxima/').replace(/(\S)\/(?=\S)/,'$1, ').replace(/,? Rotation (\w)\b/,', rotation $1').replace(/ \(Caches\)/g,' (caches à trouver)').replace('Sans fin: Échelon','Le Circuit, palier').replace('Endless: Repeated Rewards (Le Circuit)','Le Circuit, récompenses répétées').replace('Sans fin: Récompenses répétées','Le Circuit, récompenses répétées').replace(/ \(Niveau\s+(\d+) - (\d+)(?: WF1999)?(?: (.*?))?\)/,(m,x,y,z)=>' ('+(z?z[0].toLowerCase()+z.slice(1)+', ':'')+'niveau '+(x===y?x:x+' à '+y)+')').replace(/ \(niveau 0 à 100\)/,'').replace(/ and /,' et ').replace(/^Extended (.*?Granum)/,'$1 prolongé').replace(/Sister Of Parvos \(Ascension Mode ?(.*)\)/,(m,x)=>'Sœur de Parvos, Ascension (Jupiter)'+(x?', '+x:'')).replace(' Silver ',' argent ').replace(' Gold ',' or ').replace(/ Récompenses\b/,'').replace(/^Ravenous Néant Angel/,'Ange du Néant vorace').replace(/Néant Storm/,'Tempête du Néant').replace(/Albrecht's Laboratories \(entrati Lab Mise/,'Laboratoires d’Albrecht (Mise').replace(/\((?:zariman |WF1999 )?Mise à prix/,'(mise à prix').replace(' / ',', ').replace(/(\S): /,'$1 : ').replace(/ {2,}/g,' ');
   const where=spot(SPOTS,en)||root.CODEX_ACQUISITION?.p?.[fr]||'';
   return where&&!text.includes(where)?text+', '+where:text;
  };
@@ -66,14 +66,23 @@
   const m=String(r.guideText||'').match(/(?:^|\n)#+\s*🎯\s*(?:Où chercher ?\?|Farm)[^\n]*\n+([^\n]+)/u),text=m?m[1].replace(/^\s*[•-]\s*/,'').replace(/\*\*/g,'').trim():'';
   return text.length>130?text.slice(0,131).replace(/\s+\S*$/,'')+'…':text;
  }
+ // Version courte : deux lignes maximum sur un téléphone. Le détail complet est en haut de la fiche.
+ function brief(t){
+  t=t.replace(/ : schéma à recopier une fois la recherche terminée$/,'').replace(/^Vaultée : elle ne tombe plus.*/,'échange ou Varzia').replace(/ \((?:offre tournante|rotation hebdomadaire)\)$/,'');
+  if(t.length>60)t=t.replace(/\((mise à prix|caveau)[^)]*\)/i,'($1)').replace(/, rotation [A-C]\b/,'');
+  if(t.length>60)t=t.replace(/(dans un relais|Relais), salle d[^:,]*?(?= ?[:,]|$)/,'$1').replace(/, rang [^:,]*?(?= ?[:,]|$)/,'');
+  if(t.length>85)t=t.replace(/, dernier passage.*/,'').replace(/\. (?=\p{Lu}).*/u,'').replace(/ \([^()]{25,}\)/,'').replace(/ : arme portée par la \S+, à vaincre/,' : arme à lui prendre');
+  return t&&t[0].toUpperCase()+t.slice(1);
+ }
+ const card=(r,group,byId)=>brief(pick(r,group,byId));
  /* Une seule phrase pour la carte : là où on va jouer, sinon le marchand. */
- function card(r,group,byId){
+ function pick(r,group,byId){
   if(r.guide&&!group&&!texts(r).length)return guided(r);
   const all=variants(r,group,byId),main=all.find(v=>v.methods.length||v.pieces.length);if(!main)return '';
   const relics=main.pieces.filter(p=>p.relic);
   if(relics.length&&(isPrime(main.r)||!main.methods.length)){
    const farm=[...new Set(relics.filter(p=>p.open).flatMap(p=>p.names.slice(0,1)))];
-   return farm.length===0?'Reliques vaultées : échange entre joueurs ou Résurgence Prime (Varzia)':'Reliques '+farm.slice(0,4).join(', ')+(farm.length>4?'…':'')+(relics.some(p=>!p.open)?' ; autres pièces vaultées':'');
+   return farm.length===0?'reliques vaultées, échange ou Varzia':'Reliques '+farm.slice(0,4).join(', ')+(farm.length>4?'…':'')+(relics.some(p=>!p.open)?' ; autres pièces vaultées':'');
   }
   const spots=new Map((main.methods.length&&!READY.test(main.methods[0])&&main.pieces.every(p=>p.name==='Schéma')?[]:main.pieces).map(p=>[p.text.split(' (')[0],p.text.replace(/ : [\d.,]+\s%$/,'')])),places=[...spots.values()];
   if(places.length&&!/^Dojo/.test(main.methods[0]||''))return 'Pièces : '+places[0]+(places.length>1?' et '+(places.length-1)+' autre'+(places.length>2?'s lieux':' lieu'):'');
