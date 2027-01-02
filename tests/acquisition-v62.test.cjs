@@ -37,3 +37,19 @@ test('une carte n’affiche que le lieu d’obtention, plus l’effet d’un mod
  const sentinel=cards('arsenal','?type='+encodeURIComponent('Arme de sentinelle'));assert.ok(sentinel.length>10);assert.ok(sentinel.filter(html=>/entry-summary">[\d,]+ % crit · dégâts critiques ×[\d,]+<\/p><p class="entry-summary"><span class="entry-obtain"/.test(html)).length>=sentinel.length-2);
  for(const html of cards('arsenal','?q=Vitrica'))assert.doesNotMatch(html,/% crit/);
 });
+test('Résurgence Prime : Varzia précède les reliques historiques et ne se confond pas avec le farm',()=>{
+ const s=block('codex-1581507415646543952'),h=block('codex-1581501059086557215');
+ assert.match(s,/Châssis<\/dt><dd>Résurgence Prime \(Varzia, Aya\) : Lith S20/);
+ assert.match(h,/Systèmes<\/dt><dd>Résurgence Prime \(Varzia, Aya\) : Néo H5/);
+ assert.match(h,/Schéma<\/dt><dd>Résurgence Prime \(Varzia, Aya\) : Méso E8/);
+ for(const name of ['Lith S20','Meso E8','Neo H5']){const html=block(idOf(name));assert.match(html,/chez Varzia au Bazar de Maroo \(Mars\), contre de l’Aya/);assert.doesNotMatch(html,/Vaultée/);}
+});
+test('un relevé expiré ne transforme jamais une disponibilité inconnue en vaultée',()=>{
+ const current=p.evaluate('Date.now()');try{
+ p.evaluate('Date.now=()=>Date.parse("2027-01-08T00:00:00Z")');
+ const x=ask('const r=CODEX.find(x=>x.type==="Relique"&&x.en==="Lith S20");return CodexAcquisition.block(r,null,byId)');
+ assert.match(x,/À vérifier/);assert.doesNotMatch(x,/Vaultée/);
+ const y=ask('const r=CODEX.find(x=>x.type==="Relique"&&x.en==="Axi A24");return CodexAcquisition.entry(r)');
+ assert.match(y.methods[0],/À vérifier/);assert.match(y.methods[1],/Dernier relevé/);
+ }finally{p.evaluate('Date.now=()=>'+current);}
+});
