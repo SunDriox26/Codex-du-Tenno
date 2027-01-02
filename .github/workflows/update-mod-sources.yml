@@ -1,5 +1,5 @@
 # Chaque lundi, relit les tables de butin officielles et le wiki, puis propose une
-# pull request si une source d'obtention de mod a changé. Rien n'est publié sans relecture.
+# pull request si une source d'obtention a changé. Rien n'est publié sans relecture.
 # Réglage nécessaire : Settings > Actions > General > « Allow GitHub Actions to create and approve pull requests ».
 name: Actualiser les sources des mods
 
@@ -33,16 +33,17 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet lupa==2.9
           "$RUNNER_TEMP/venv/bin/python" scripts/generate-mod-sources.py "$RUNNER_TEMP/sources" --fetch | tee "$RUNNER_TEMP/rapport.txt"
+          "$RUNNER_TEMP/venv/bin/python" scripts/generate-acquisition.py "$RUNNER_TEMP/obtention" --fetch | tee -a "$RUNNER_TEMP/rapport.txt"
       - run: npm test
       - name: Proposer la mise à jour
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- dist/mod-sources-data.js; then echo "Rien à proposer."; exit 0; fi
+          if git diff --quiet -- dist/mod-sources-data.js dist/acquisition-data.js; then echo "Rien à proposer."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c auto/sources-mods
-          git commit -m "Sources des mods : taux actualisés" -- dist/mod-sources-data.js
+          git commit -m "Sources des mods : taux actualisés" -- dist/mod-sources-data.js dist/acquisition-data.js
           git push --force origin auto/sources-mods
           if [ -z "$(gh pr list --head auto/sources-mods --state open --json number --jq '.[].number')" ]; then
             { echo "Relevé automatique des tables de butin officielles et du wiki."; echo; echo '```'; cut -c1-1500 "$RUNNER_TEMP/rapport.txt"; echo '```'; } > "$RUNNER_TEMP/corps.md"

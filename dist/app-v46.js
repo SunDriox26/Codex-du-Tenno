@@ -193,12 +193,13 @@ function craftDropRow(d,r){
 function warframePartNote(r){return r.warframePartNote?'<p class="small">'+esc(r.warframePartNote)+'</p>'+(r.warframePartSources?.length?'<p class="small">'+r.warframePartSources.map((u,i)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Source '+(i+1)+'</a>').join(' · ')+'</p>':''):'';}
 // Mods : tableaux d'obtention de mod-sources-v60.js, remplis après l'affichage de la fiche.
 const modSources=(r,view)=>r.type==='Mod'&&r.en&&window.CodexModSources?window.CodexModSources.holder(r,view):'';
+function craftWays(r){const ways=window.CodexAcquisition?.texts(r)||[];return ways.length?'<ul class="obtain-list">'+ways.slice(0,3).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<p class="small">Lieu non confirmé par les tables officielles.</p>';}
 function craftDropList(r){
  const priority={legends:0,farm:0,resurgence:1,unknown:2,vault:3};
  const rankDrop=d=>priority[window.CodexRelicStatus?.dropStatus(d,r)?.kind]??0;
  const drops=[...(r.drops||[])].sort((a,b)=>rankDrop(a)-rankDrop(b));
  const note=warframePartNote(r);
- if(!drops.length)return note||'<p class="small">Pas de taux de butin chiffré dans nos données. L’objet reste obtenable.</p>';
+ if(!drops.length)return note||craftWays(r);
  const head=list(drops.slice(0,3),d=>craftDropRow(d,r));
  return head+(drops.length>3?'<details class="craft-more"><summary>Afficher les '+qty(drops.length-3)+' autres sources de butin</summary>'+list(drops.slice(3),d=>craftDropRow(d,r))+'</details>':'')+note;
 }
@@ -245,7 +246,7 @@ function craftGroupHTML(group){
    (parent.drops?.length?'<div class="craft-parent-drops"><h4>Obtention de l’objet complet</h4>'+craftDropList(parent)+'</div>':'')+
    (parts.length?'<h4>Schéma et pièces à obtenir · '+qty(parts.length)+'</h4><div class="craft-pieces">'+parts.map(part=>{
     const short=part.name.includes(' — ')?part.name.split(' — ').at(-1):part.name;
-    return '<article class="craft-piece" id="piece-'+esc(part.id)+'"><div class="craft-piece-heading">'+imageHTML(part)+'<div><h5>'+esc(short)+'</h5><p class="small">'+(part.drops?.length?qty(part.drops.length)+' source(s) de butin':'Pas de taux chiffré')+'</p></div></div>'+craftDropList(part)+craftRecipe(part,group)+'</article>';
+    return '<article class="craft-piece" id="piece-'+esc(part.id)+'"><div class="craft-piece-heading">'+imageHTML(part)+'<div><h5>'+esc(short)+'</h5><p class="small">'+(part.drops?.length?qty(part.drops.length)+' source(s) de butin':'Sans tirage au hasard')+'</p></div></div>'+craftDropList(part)+craftRecipe(part,group)+'</article>';
    }).join('')+'</div>':'')+craftRecipe(parent,group)+'</article>';
  }).join('')+'<p class="small"><a href="'+esc(officialSrc)+'" target="_blank" rel="noopener noreferrer">Recettes officielles</a> · <a href="https://www.warframe.com/droptables" target="_blank" rel="noopener noreferrer">Tables de butin officielles</a> · <a href="'+esc(communitySrc)+'" target="_blank" rel="noopener noreferrer">Catalogue de référence</a>.</p>');
 }
@@ -425,7 +426,9 @@ function auditComplement(r,group){
 function renderDetail(){const params=new URLSearchParams(location.search),requestedId=params.get('id'),resolvedId=canonicalId(requestedId),auditTarget=byId.get(resolvedId),retiredAugment=warframeAugments.redirects?.[params.get('id')]||atlas.redirects?.[params.get('id')];if(retiredAugment){if(retiredAugment.listing){location.replace(retiredAugment.listing);return;}const q=new URLSearchParams({id:retiredAugment.pageId});const b=safeBack(params.get('back'));if(b)q.set('back',b);location.replace('fiche.html?'+q.toString()+'#'+encodeURIComponent(retiredAugment.anchor||'mods-augmentation'));return;}const original=auditTarget||byId.get(requestedId),group=original&&craftByMember.get(original.id),isPart=original&&craftParts.has(original.id),r=group&&!isPart?byId.get(group.id):original;const saved=safeBack(params.get('back'));const ret=$('return-link');if(saved){ret.href=saved;ret.textContent=(/^\/build-public(?:\.html)?(?:[?#]|$)/.test(saved))?'Retour au build':(/^\/fiche(?:\.html)?(?:[?#]|$)/.test(saved))?'Retour à la fiche précédente':'Retour aux résultats';}else if(r){ret.href=slugs[r.cat]+'.html';ret.textContent='Retour à '+categories[r.cat];}if(!r){const report=$('report-fiche');if(report){report.hidden=true;report.style.display='none';}const retired=window.CODEX_RETIRED?.[params.get('id')];if(retired){const explanation=retired.kind==='arcane-group'?'Les anciens dossiers ont été remplacés par des fiches individuelles. <a href="modifications.html?type=Arcane#results">Voir toutes les arcanes</a>.':retired.kind==='unreleased'?'Cette entrée correspond à une arcane non disponible en jeu, non publiée dans le catalogue.':'Cette entrée technique ou redondante ne correspond pas à une fiche utile pour les joueurs.';$('detail').innerHTML='<div class="empty"><h1>Fiche retirée du catalogue</h1><p>'+explanation+'</p>'+guideLinks(retired.targets)+'<p><a href="index.html#recherche">Retour à la recherche</a></p></div>';}else {document.title='Fiche introuvable | Le Codex du Tenno';$('detail').innerHTML='<div class="empty fiche-missing"><h1>Fiche introuvable</h1><p>Cette fiche n’existe pas, ou son adresse a changé.</p><ul><li><a href="index.html#recherche">Chercher dans le Codex</a></li><li><a href="arsenal.html">Arsenal</a></li><li><a href="ressources.html">Ressources</a></li><li><a href="farm.html">Farm</a></li></ul></div>';}return}
 if(r.guidePage&&r.id!==requestedId&&r.guidePage==='amplificateurs.html'){location.replace(r.guidePage);return;}const reportLink=$('report-fiche');const reportURL='signalement.html?'+new URLSearchParams({id:r.reportTargetId||r.id});if(reportLink){reportLink.href=reportURL;reportLink.hidden=false;}const frameComparison=group&&!isPart&&isWarframeGroup(group);const heading=frameComparison?warframeName(group):group&&!isPart&&group.variants.length===1?group.parents[0].name:r.name;document.title=window.CodexCards.title(heading)+' | Le Codex du Tenno';$('back-cat').textContent=categories[r.cat];$('back-cat').href=slugs[r.cat]+'.html';
 let html='<section class="page-head detail-header'+(frameComparison?' wf-page-head':'')+'">'+(frameComparison?'':imageHTML(r,true))+'<div class="detail-title"><p class="eyebrow">'+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</p><h1>'+window.CodexCards.icon(r.cat)+esc(window.CodexCards.title(heading))+'</h1>'+(r.name!==r.en?referenceNames(r):'<p class="sub">'+esc(r.type)+'</p>')+frenchModStats(r)+'</div></section>';
-const weaponFront=renderWeaponFront(r,group,isPart);html+=weaponFront.html;html+=farmFirst(r,group);
+const weaponFront=renderWeaponFront(r,group,isPart),farming=farmFirst(r,group);
+// « Où farmer » (guide complet) dit déjà tout : pas de second bloc au-dessus.
+const obtain=farming?'':window.CodexAcquisition?.block(r,isPart?null:group,byId)||'';html+=obtain+weaponFront.html+farming;
 if(group&&!isPart&&!r.arcaneDetail){
  html+=frameComparison?warframeCompareHTML(group)+warframeAugmentTable(group):craftGroupHTML(group);
  for(const item of group.parents){html+=arcaneEffects(item);html+=weaponAugmentLinks(item);}
@@ -459,7 +462,7 @@ else{if(group&&isPart)html+=section('Fiche complète de l’équipement','<p>Ret
 if(r.warframePartNote)html+=section('Méthode d’obtention',warframePartNote(r));
 if(r.modUnconfirmed)html+='<p class="notice">Présence en jeu non confirmée : ce mod est introuvable dans la liste actuelle des mods du jeu et du wiki. La fiche est conservée en attendant une vérification.</p>';
 if(modSources(r))html+=section('Obtention du mod',modSources(r));
-else html+=section('Obtention et taux de butin',r.drops?.length?'<p class="small">Taux par tirage, parfois arrondis. Noms français privilégiés ; noms de référence disponibles pour la vérification.</p>'+list(r.drops,d=>craftDropRow(d,r)):(r.warframePartNote?'<p>Consulte la méthode d’obtention ci-dessus ; aucun taux aléatoire n’est renseigné.</p>':'<p>Aucun taux de drop disponible dans ce relevé. Cela ne signifie pas que l’objet est impossible à obtenir.</p>'));
+else html+=section('Obtention et taux de butin',r.drops?.length?'<p class="small">Taux par tirage, parfois arrondis. Noms français privilégiés ; noms de référence disponibles pour la vérification.</p>'+list(r.drops,d=>craftDropRow(d,r)):(r.warframePartNote?'<p>Consulte la méthode d’obtention ci-dessus ; aucun taux aléatoire n’est renseigné.</p>':(window.CodexAcquisition?.texts(r).length?'<p>Aucun tirage au hasard connu pour cet objet : suis la méthode indiquée en haut de la fiche.</p>':'<p>Aucun taux de butin dans les tables officielles.</p>')));
 const limited=equipmentRecipeLimited(r), referenced=publicRecipeRows(r.recipe,r,group,limited);
 if(r.official){let o=r.official;const visible=publicRecipeRows(o.ingredients,r,group,limited);html+=section('Fabrication — export officiel','<p>Coût : <strong>'+qty(o.credits)+' crédits</strong> · Quantité produite : <strong>'+qty(o.qty)+'</strong></p>'+(r.buildSeconds?'<p>Durée : '+qty(r.buildSeconds/3600)+' h</p>':'')+'<p>Schéma '+(o.reusable?'réutilisable':'consommé')+'. Quantités pour une fabrication.</p>'+(visible.length?list(visible,ingredientRow):''))}
 if(r.official&&referenced.some(([n])=>/Schéma/i.test(n)))html+=section('Schéma et composants référencés','<p class="small">Sélectionne le nom d’une pièce pour consulter ses sources d’obtention si elles sont renseignées. Les quantités de fabrication de référence restent celles de l’export officiel ci-dessus.</p>'+list(referenced,ingredientRow));
@@ -656,8 +659,8 @@ const weaponCardStats=new Map((window.CODEX_WEAPON_STATS?.weapons||[]).flatMap(w
 function renderResultCard(r){
  const group=craftByMember.get(r.id),guide=r.guideText?r:group?.editorial?.find(x=>x.cat===4)||byId.get(r.relatedGuideIds?.[0]);
  const weapon=weaponCardStats.get(norm(r.en))||weaponCardStats.get(norm(r.name))||weaponCardStats.get(norm(group?.parents?.[0]?.en));
- const c=window.CodexCards;
- return '<a class="entry" href="'+esc(url(r))+'">'+imageHTML(r)+'<span class="meta">'+c.icon(r.cat)+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</span><h3>'+esc(c.title(r.name))+'</h3><p class="entry-summary">'+esc(c.summary(r,guide,weapon))+'</p>'+(r.type==='Relique'?relicItemBadge(r):'')+'</a>';
+ const c=window.CodexCards,place=window.CodexAcquisition?.card(r,craftParts.has(r.id)?null:group,byId)||'';
+ return '<a class="entry" href="'+esc(url(r))+'">'+imageHTML(r)+'<span class="meta">'+c.icon(r.cat)+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</span><h3>'+esc(c.title(r.name))+'</h3><p class="entry-summary">'+esc(c.summary(r,guide,weapon,r.cat===4&&Boolean(place)))+'</p>'+(place?'<p class="entry-obtain"><span>Où l’obtenir</span> '+esc(place)+'</p>':'')+(r.type==='Relique'?relicItemBadge(r):'')+'</a>';
 }
 // The suggestion list consists of regular links, accessible by finger, tab and arrows.
 // Titre de niveau 2 lu par les lecteurs d'écran : les cartes sont des titres de niveau 3.

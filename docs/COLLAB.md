@@ -310,3 +310,11 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - **Outils / Guides** : `outils.html` garde les calculateurs, `guides.html` (nouvelle page, 29e dans `/admin`) reprend les guides. Le menu a 4 groupes : Explorer, Outils, Guides, Communauté. Une tuile « Guides » masquée d'origine est ajoutée à l'accueil.
 - À garder si un script régénère les pages : ce menu, le bloc `#recherche` et l'attribut `hidden` de `.family-control`. Test : `tests/navigation-v63.test.cjs`.
 - **Non vérifié** : vraie connexion Discord (favoris essayés avec un faux profil).
+
+## 2027-01-02 — Claude — Où obtenir chaque objet, sous-catégories en double (demande de Nony)
+- **Sous-catégories** : celles qui répètent le type choisi ou mènent à une fiche déjà listée (« Composants », « Farm des armes »…) ne sont plus proposées (`usefulFamilies` dans `app-v46.js`).
+- **« Où l'obtenir »** : une ligne sur chaque carte, un bloc en haut de chaque fiche (planète, mission et rotation, marchand et lieu, relique de chaque pièce). Affichage : `acquisition-v62.js`. Données : `acquisition-data.js`, fabriqué par `python3 scripts/generate-acquisition.py DOSSIER --fetch` (module Python `lupa`), jamais à la main.
+- Sources : export du jeu (Marché, Dojo, marchands, syndicats, quêtes), tables de butin officielles via WFCD, wiki. Textes faits main : `scripts/acquisition-fr.json`. `catalog-v41.js` et `fiches-v41.js` ne sont pas modifiés.
+- Sans source confirmée, la fiche l'écrit (« Méthode non confirmée »). Ne pas inventer de lieu.
+- L'action du lundi (`update-mod-sources.yml`) régénère aussi ce fichier et propose la mise à jour en pull request.
+- Une nouvelle page qui liste des fiches doit charger `acquisition-data.js` puis `acquisition-v62.js` avant `app-v46.js`. Test : `tests/acquisition-v62.test.cjs`.

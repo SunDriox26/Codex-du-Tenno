@@ -201,3 +201,20 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
 /* --- Pages Outils et Guides : titres rattachés à leurs tuiles --- */
 body:is([data-page=tools],[data-page=guides]) .section{padding-top:28px;padding-bottom:20px}
 body:is([data-page=tools],[data-page=guides]) .section .discovery-grid{margin-top:14px}
+
+/* Où l'obtenir : une ligne sur chaque carte, un bloc en haut de chaque fiche */
+.results .entry p.entry-obtain{margin:0;color:var(--kuva-ddcfb3,#ddcfb3);font-size:.875rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.entry-obtain span{font-weight:700;color:var(--kuva-e4c783,#e4c783)}
+.entry-obtain span::after{content:" :"}
+.obtain{border-color:var(--kuva-89754b,#89754b)}
+.obtain-many{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 32px}
+.obtain-item{min-width:0}
+.obtain-item h3,.obtain-item h4{margin:0 0 8px}
+.obtain-list{margin:0;padding-left:1.2em}
+.obtain-list li{margin:0 0 6px;line-height:1.5;overflow-wrap:anywhere}
+.obtain-item .obtain-pieces-title{margin-top:16px;font-size:1rem}
+.obtain-pieces{margin:0}
+.obtain-pieces>div{display:grid;grid-template-columns:minmax(96px,9rem) 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--kuva-6b5b3e,#6b5b3e)}
+.obtain-pieces dt{font-weight:400}
+@media(max-width:600px){.obtain-pieces>div{grid-template-columns:minmax(0,6.5rem) 1fr}}
+.obtain-pieces dd{margin:0;line-height:1.5;overflow-wrap:anywhere}

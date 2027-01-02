@@ -1,0 +1,816 @@
+{
+ "fiches": {
+  "Adramalium": [
+   "Minage, Puy de Cambion (Deimos) : filons jaunes"
+  ],
+  "Bapholite": [
+   "Minage, Puy de Cambion (Deimos) : filons jaunes",
+   "Caveaux d’Isolement (Deimos) : conteneurs des salles bonus"
+  ],
+  "Namalon": [
+   "Minage, Puy de Cambion (Deimos) : filons jaunes",
+   "Caveaux d’Isolement (Deimos) : conteneurs des salles bonus"
+  ],
+  "Thaumica": [
+   "Minage, Puy de Cambion (Deimos) : filons jaunes",
+   "Obélisques Requiem du Puy de Cambion (Deimos)"
+  ],
+  "Dagonic": [
+   "Minage, Puy de Cambion (Deimos) : filons bleus",
+   "Caveaux d’Isolement (Deimos) : conteneurs des salles bonus"
+  ],
+  "Heciphron": [
+   "Minage, Puy de Cambion (Deimos) : filons bleus"
+  ],
+  "Embolos": [
+   "Minage, Puy de Cambion (Deimos) : filons turquoise, avec le Tailleur Nosam Avancé ou la Perceuse à Plasma Sunpoint"
+  ],
+  "Necrathene": [
+   "Minage, Puy de Cambion (Deimos) : filons turquoise",
+   "Obélisques Requiem du Puy de Cambion (Deimos)"
+  ],
+  "Tiametrite": [
+   "Minage, Puy de Cambion (Deimos) : filons turquoise",
+   "Caveaux d’Isolement (Deimos) : conteneurs des salles bonus"
+  ],
+  "Amarast": [
+   "Minage, Vallée Orbis (Vénus) : filons bleus",
+   "Conteneurs de la Vallée Orbis (Vénus), plus rare"
+  ],
+  "Noctrul": [
+   "Minage, Vallée Orbis (Vénus) : filons bleus",
+   "Conteneurs de la Vallée Orbis (Vénus), plus rare"
+  ],
+  "Phasmin": [
+   "Minage, Vallée Orbis (Vénus) : filons bleus",
+   "Conteneurs de la Vallée Orbis (Vénus), plus rare"
+  ],
+  "Axidite": [
+   "Minage, Vallée Orbis (Vénus) : filons rouges"
+  ],
+  "Hesperon": [
+   "Minage, Vallée Orbis (Vénus) : filons rouges",
+   "Conteneurs de la Vallée Orbis (Vénus), plus rare"
+  ],
+  "Travoride": [
+   "Minage, Vallée Orbis (Vénus) : filons rouges",
+   "Conteneurs de la Vallée Orbis (Vénus), plus rare"
+  ],
+  "Venerol": [
+   "Minage, Vallée Orbis (Vénus) : filons rouges",
+   "Conteneurs de la Vallée Orbis (Vénus), plus rare"
+  ],
+  "Coprun": [
+   "Minage, Plaines d’Eidolon (Terre) : filons rouges"
+  ],
+  "Sunlight Dragonlily": [
+   "Plante de la Terre, le jour seulement : E Prime, Mantle ou Cervantes (forêts Grineer)"
+  ],
+  "Moonlight Dragonlily": [
+   "Plante de la Terre, la nuit seulement : E Prime, Mantle ou Cervantes (forêts Grineer)"
+  ],
+  "Sunlight Jadeleaf": [
+   "Plante de la Terre, le jour seulement : E Prime, Mantle ou Cervantes (forêts Grineer)"
+  ],
+  "Moonlight Jadeleaf": [
+   "Plante de la Terre, la nuit seulement : E Prime, Mantle ou Cervantes (forêts Grineer)"
+  ],
+  "Sunlight Threshcone": [
+   "Plante de la Terre, le jour seulement : E Prime, Mantle ou Cervantes (forêts Grineer)"
+  ],
+  "Moonlight Threshcone": [
+   "Plante de la Terre, la nuit seulement : E Prime, Mantle ou Cervantes (forêts Grineer)"
+  ],
+  "Frostleaf": [
+   "Plante des avant-postes Corpus : Venera ou E Gate ou Linea (Vénus), Galatea (Neptune), Regna (Pluton)"
+  ],
+  "Lunar Pitcher": [
+   "Plante de la Lune (Lua) : Copernicus"
+  ],
+  "Ruk's Claw": [
+   "Plante des colonies Grineer de Mars : Ara ou Hellas"
+  ],
+  "Dusklight Sarracenia": [
+   "Plante des chantiers Grineer, surtout sur Cérès, dans les flaques toxiques"
+  ],
+  "Vestan Moss": [
+   "Plante des astéroïdes Grineer : M Prime ou Caloris (Mercure), Draco (Cérès)"
+  ],
+  "Daughter Token": [
+   "Échange de produits de poisson auprès de la Fille, Necralisk (Deimos)",
+   "Ramassés au hasard dans le Puy de Cambion (Deimos)"
+  ],
+  "Father Token": [
+   "Échange de ressources du Puy de Cambion auprès du Père, Necralisk (Deimos)",
+   "Ramassés au hasard dans le Puy de Cambion (Deimos)"
+  ],
+  "Mother Token": [
+   "Mises à prix de la Mère, Necralisk (Deimos)",
+   "Ramassés au hasard dans le Puy de Cambion (Deimos)"
+  ],
+  "Son Token": [
+   "Échange d’étiquettes de conservation auprès du Fils, Necralisk (Deimos)",
+   "Ramassés au hasard dans le Puy de Cambion (Deimos)"
+  ],
+  "Otak Token": [
+   "Échange de gemmes et minerais auprès d’Otak, Necralisk (Deimos)",
+   "Ramassés au hasard dans le Puy de Cambion (Deimos)"
+  ],
+  "Grandmother Token": [
+   "Échange des jetons des autres membres de la famille auprès de la Grand-mère, Necralisk (Deimos)",
+   "Ramassés au hasard dans le Puy de Cambion (Deimos)"
+  ],
+  "35mm Film": [
+   "Höllvanie : à ramasser dans toutes les missions (trésor de l’Hexagone)"
+  ],
+  "Universal Amniotika": [
+   "Fornax (système Tau) : caisses des missions et mises à prix liées au Collecteur 90-BF"
+  ],
+  "Hydraulystic Fluid": [
+   "Fornax (système Tau) : caisses des missions et mises à prix liées à l’Ancien Jardin Carmin"
+  ],
+  "Lastbloom Signet": [
+   "Fornax (système Tau) : piles de jetons des missions et mises à prix liées au Salon La Fine Fleur"
+  ],
+  "Hive-Drowned Core": [
+   "Fornax (système Tau) : ennemis Noyés de la Ruche, missions et mises à prix"
+  ],
+  "Sentient Vitalizer": [
+   "Fornax (système Tau) : urnes de Vitalisant, missions et mises à prix"
+  ],
+  "Chimeric Distillate": [
+   "Fornax (système Tau) : récompense de mission ; butin possible des ennemis, taux non publié"
+  ],
+  "Beating Heartstrings": [
+   "Höllvanie, place du Solstice : Défense de Scène, 4 à 9 par rotation (7 à 12 sur la Route de l’Acier)"
+  ],
+  "Belric Crystal Fragment": [
+   "Mars, Col de Tyane : Défense Miroir, 10 par rotation (15 sur la Route de l’Acier)"
+  ],
+  "Rania Crystal Fragment": [
+   "Mars, Col de Tyane : Défense Miroir, 10 par rotation (15 sur la Route de l’Acier)"
+  ],
+  "Crimson Talent": [
+   "Proxima d’Uranus, mission « Ange de la Scorie » : 12 à 16 par victoire, après la quête « Les Ombres de Jade : Constellations »"
+  ],
+  "Emerald Talent": [
+   "Proxima d’Uranus, mission « La Harpie Kuva » : 12 à 16 par victoire, après la quête « Les Ombres de Jade : Constellations »"
+  ],
+  "Crisma Toroid": [
+   "Orbis Preneur de Profit, Vallée Orbis (Vénus) : phase 4"
+  ],
+  "Lazulite Toroid": [
+   "Orbis Exploiteur, Vallée Orbis (Vénus), Plateforme 12"
+  ],
+  "Entropic Kuva": [
+   "Zariman : Eximus Entropiques, 3 à 5 par élimination"
+  ],
+  "Fieldron Sample": [
+   "Territoire Corpus : Kelashin (Neptune), Wahiba (Mars), Kadesh (Mars)"
+  ],
+  "Grotesque Splinter": [
+   "Pendant l’opération Cri de la Gargouille : Le Fragmenté, Effervo (Deimos)"
+  ],
+  "Fate Pearl": [
+   "Terre, Visions de Saya : Défense du Sanctuaire, 14 à 18 par victoire (20 à 24 sur la Route de l’Acier)"
+  ],
+  "Silphsela": [
+   "Duviri : Silphes solaires, sur le flanc des collines"
+  ],
+  "Tasoma Extract": [
+   "Duviri : dans les grottes seulement"
+  ],
+  "Live Heartcell": [
+   "Technocyte Coda (Höllvanie) : 10 à 15 en vainquant un Coda"
+  ],
+  "Marks Of Valiance": [
+   "Pendant l’opération Sang de Perita : missions de la Rébellion Perita, 8 à 15"
+  ],
+  "Dominus Aureus": [
+   "Pendant l’opération Huitième Griffe : La Toile Insulaire (Duviri), 18 à 22 par mission"
+  ],
+  "Cephalite Resonance": [
+   "Ancienne saison 3 d’Ondes Nocturnes : plus obtenable aujourd’hui"
+  ],
+  "Zealot Derelict Code": [
+   "Ancienne saison 2 d’Ondes Nocturnes : plus obtenable aujourd’hui"
+  ],
+  "Emissary Cred": [
+   "Ancienne saison 2 d’Ondes Nocturnes : plus obtenable aujourd’hui"
+  ],
+  "Wolf Cred": [
+   "Ancienne saison 1 d’Ondes Nocturnes : plus obtenable aujourd’hui"
+  ],
+  "Vestigial Motes": [
+   "Uranus, Brutus : Ascension, 11 à 14 par mission (16 à 18 sur la Route de l’Acier)"
+  ],
+  "Volatile Motes": [
+   "Pendant l’opération Ventre de la Bête : Brutus (Uranus), 4 à 6 par mission"
+  ],
+  "Voidplume Quill": [
+   "Zariman : mises à prix de Quinn",
+   "Zariman : Insigne en Zarium remis à une cache de Céphalon Melica"
+  ],
+  "Vessel Capillaries": [
+   "Deimos, Armatus : Perturbation, 2 à 4 par Nécramech Démolisseur (5 à 7 sur la Route de l’Acier)"
+  ],
+  "Flawless Sentient Core": [
+   "Terre, Plaines d’Eidolon : Eidolon capturé (Teralyste, Gantulyste, Hydrolyste) avec ses Leurres"
+  ],
+  "Carbides": [
+   "Cérès : ennemis Eximus des chantiers Grineer ; missions Railjack Grineer"
+  ],
+  "Gallos Rods": [
+   "Missions Railjack contre les Grineer (Proxima)"
+  ],
+  "Isos": [
+   "Missions Railjack contre les Corpus (Proxima)"
+  ],
+  "Cubic Diodes": [
+   "Europe : ennemis Eximus de la planète de glace Corpus"
+  ],
+  "Bracoid": [
+   "Ressource retirée du jeu : ne tombe plus"
+  ],
+  "Copernics": [
+   "Ressource retirée du jeu : ne tombe plus"
+  ],
+  "Fresnels": [
+   "Ressource retirée du jeu : ne tombe plus"
+  ],
+  "Kesslers": [
+   "Ressource retirée du jeu : ne tombe plus"
+  ],
+  "Pustrels": [
+   "Ressource retirée du jeu : ne tombe plus"
+  ],
+  "Trachons": [
+   "Ressource retirée du jeu : ne tombe plus"
+  ],
+  "Orokin Ducats": [
+   "Relais, kiosques du Hall : vente de pièces et schémas Prime"
+  ],
+  "Orokin Cipher": [
+   "Deimos, Épaves Orokin : ouvrir un Coffre Orokin avec une clé du Dragon"
+  ],
+  "Antiserum Injector Fragment": [
+   "Éris, Oestrus : ennemis de la Récupération Infestée"
+  ],
+  "Fish Oil": [
+   "Cetus (Terre) : poissons des Plaines découpés chez Hai-Luk"
+  ],
+  "Fish Meat": [
+   "Cetus (Terre) : poissons des Plaines découpés chez Hai-Luk"
+  ],
+  "Ocular Stem-Root": [
+   "Necralisk (Deimos) : Flagellocanthe découpé chez la Fille",
+   "Caveaux d’Isolement (Deimos)"
+  ],
+  "Parasitic Tethermaw": [
+   "Necralisk (Deimos) : Lobotriscide découpé chez la Fille",
+   "Caveaux d’Isolement (Deimos)"
+  ],
+  "Fass Residue": [
+   "Puy de Cambion (Deimos) : zones orange laissées par Fass au début du cycle Vome"
+  ],
+  "Omega Isotope": [
+   "Planète où un Fomorien Balor est présent, pendant l’événement"
+  ],
+  "Pix Chip": [
+   "Höllvanie : Archimedea Temporelle d’élite (28 et 37 points)"
+  ],
+  "Riven Splicer": [
+   "Zariman, Pic Yuvan : mission The Icebind, 1 par victoire, 3 par semaine"
+  ],
+  "Nakak Pearls": [
+   "Pendant la Bataille d’Eau (été) : missions de l’événement"
+  ],
+  "Diluted Thermia": [
+   "Vallée Orbis (Vénus) pendant les Fractures de Thermia : 1 pour 4 fractures fermées"
+  ],
+  "Phasic Cells": [
+   "Pendant l’opération Venin Orphix"
+  ],
+  "Lua Lens": [
+   "Lua, Perturbation : schéma en rotation C"
+  ],
+  "Ayatan Hemakara Sculpture": [
+   "Caché au hasard dans les missions (15 % de chance par mission)"
+  ],
+  "Exalted Mark": [
+   "Médaillon caché dans les missions quotidiennes du syndicat Voile Rouge (Relais)"
+  ],
+  "Flawless Seed": [
+   "Médaillon caché dans les missions quotidiennes du syndicat Nouveau Loka (Relais)"
+  ],
+  "General Insignia": [
+   "Médaillon caché dans les missions quotidiennes du syndicat Méridien d’Acier (Relais)"
+  ],
+  "Genius Datum": [
+   "Médaillon caché dans les missions quotidiennes du syndicat Céphalon Suda (Relais)"
+  ],
+  "Maxim Medallion": [
+   "Médaillon caché dans les missions quotidiennes du syndicat Arbitres de Hexis (Relais)"
+  ],
+  "Partner Quittance": [
+   "Médaillon caché dans les missions quotidiennes du syndicat Séquence Perrin (Relais)"
+  ],
+  "Sunrise Apothic": [
+   "Progression de la quête Le Bosquet d'Argent"
+  ],
+  "Twilight Apothic": [
+   "Progression de la quête Le Bosquet d'Argent"
+  ],
+  "Apothique de l'Aube — Schéma": [
+   "Progression de la quête Le Bosquet d'Argent"
+  ],
+  "Apothique du Crépuscule — Schéma": [
+   "Progression de la quête Le Bosquet d'Argent"
+  ],
+  "Rifle Ammo Box": [
+   "Plus vendu : ancienne récompense de connexion"
+  ],
+  "Shotgun Ammo Box": [
+   "Plus vendu : ancienne récompense de connexion"
+  ],
+  "Pistol Ammo Box": [
+   "Plus vendu : ancienne récompense de connexion"
+  ],
+  "Sniper Ammo Box": [
+   "Plus vendu : ancienne récompense de connexion"
+  ],
+  "Eros Arrow Skin": [
+   "Ticker, Fortuna (Vénus), pendant les Jours Stellaires (février)"
+  ],
+  "Clem Clone": [
+   "Quête Un Homme Peu Bavard",
+   "Mission hebdomadaire de Clem, auprès de Darvo (Relais)"
+  ],
+  "Pherliac Pods": [
+   "Juggernaut (missions infestées, Éris) : schéma et composants"
+  ],
+  "Razorback Cipher": [
+   "Message reçu pendant l’événement de l’Armada Razorback"
+  ],
+  "Décodeur Razorback — Schéma": [
+   "Message reçu pendant l’événement de l’Armada Razorback"
+  ],
+  "Archgun Deployer": [
+   "Message reçu après la phase 3 du Preneur de Profit, Vallée Orbis (Vénus)"
+  ],
+  "Necramech Summon": [
+   "Reçu avec le premier Necramech fabriqué (Necralisk, Deimos)"
+  ],
+  "Mausolon": [
+   "Reçu avec le premier Necramech fabriqué (Necralisk, Deimos)"
+  ],
+  "Ki'Teer Fireworks": [
+   "Baro Ki'Teer, Relais : 50 ducats + 100 000 crédits les 10"
+  ],
+  "Kaithe Summon": [
+   "Aptitudes du Vagabond : Équitation rang 9 (Duviri)"
+  ],
+  "On Call Crew": [
+   "Aptitudes Railjack : Commandement rang 9"
+  ],
+  "Vapor Specter Regiment": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Phase Specter Regiment": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Force Specter Regiment": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Cosmic Specter Regiment": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Cosmic Specter": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Force Specter": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Phase Specter": [
+   "Missions de Sauvetage : schéma selon la planète et la réussite"
+  ],
+  "Desert Skate Specter": [
+   "Mission Signal du Néant de Baro (balise vendue par Baro Ki'Teer, Relais)"
+  ],
+  "Surge Eximus Specter": [
+   "Höllvanie : mission « Oops! All Eximus! » en solo"
+  ],
+  "Thermian Rpg": [
+   "Höllvanie : Eximus Scaldra appelés par un terminal (missions d’Extermination)"
+  ],
+  "Athodai": [
+   "Plus obtenable : cadeau Twitch de la TennoCon 2020"
+  ],
+  "Lato Vandal": [
+   "Plus obtenable : réservé à la bêta fermée"
+  ],
+  "Detron": [
+   "Chasseur Zanuka (apparition aléatoire après avoir aidé les Grineer, ou Balise pour le Chasseur Zanuka)"
+  ],
+  "Brakk": [
+   "Trio Grustrag (apparition aléatoire après avoir aidé les Corpus, ou Balise pour le Trio Grustrag)"
+  ],
+  "Carmine Penta": [
+   "Proxima de Pluton ou du Voile : caches des épaves, missions Railjack Corpus"
+  ],
+  "Cronus": [
+   "Mercure, Tolstoj : Capitaine Vor"
+  ],
+  "Seer": [
+   "Mercure, Tolstoj : Capitaine Vor"
+  ],
+  "Pathocyst": [
+   "Deimos, Exequias : Prélat Zéloïde"
+  ],
+  "Dabormu": [
+   "Fornax (système Tau) : Espionnage surtout, aussi Racket, Survie et Cascade du Néant",
+   "Vyathan, Collecteur 90-BF (Fornax) : 35 000 de réputation en tout"
+  ],
+  "Rain & Shine": [
+   "Fornax (système Tau) : Chaos surtout, aussi Racket, Survie et Cascade du Néant",
+   "Vyathan, Collecteur 90-BF (Fornax) : 25 000 de réputation en tout"
+  ],
+  "Vondar": [
+   "Fornax (système Tau) : Assassinat de Jeldrin et Zoff surtout, aussi Racket, Survie et Cascade du Néant",
+   "Vyathan, Collecteur 90-BF (Fornax) : 30 000 de réputation en tout"
+  ],
+  "Despair": [
+   "Stalker et Stalker de l’Ombre (apparition aléatoire, ou Balise pour le Stalker) : schéma"
+  ],
+  "Dread": [
+   "Stalker et Stalker de l’Ombre (apparition aléatoire, ou Balise pour le Stalker) : schéma"
+  ],
+  "Hate": [
+   "Stalker et Stalker de l’Ombre (apparition aléatoire, ou Balise pour le Stalker) : schéma"
+  ],
+  "War": [
+   "Stalker de l’Ombre ou Stalker Protecteur (apparition aléatoire) : schéma"
+  ],
+  "Broken War": [
+   "Récompense de la quête « Le Second Rêve »",
+   "Stalker de l’Ombre (schéma) ; Conculystes, Ortholystes et Aérolystes (lames et garde)"
+  ],
+  "Gorgon": [
+   "Artilleuses Lourdes et Surveillants Grineer : schéma"
+  ],
+  "Gorgon Wraith": [
+   "Armada Razorback, événement Corpus : schéma et pièces"
+  ],
+  "Imperator Vandal": [
+   "Sabotage du Fomorien, événement Grineer : schéma et pièces"
+  ],
+  "Skiajati": [
+   "Récompense de la quête « Le Sacrifice »"
+  ],
+  "Skiajati — Schéma": [
+   "Récompense de la quête « Le Sacrifice »"
+  ],
+  "Tak & Lug": [
+   "Goules (Foreuses et Dévoreuses) : Plaines d’Eidolon pendant la Purge des Goules, ou Olympus (Mars), Perturbation"
+  ],
+  "Tonkkatt": [
+   "Goules (Décomposées et Rictus) : Plaines d’Eidolon pendant la Purge des Goules, ou Olympus (Mars), Perturbation"
+  ],
+  "Wolf Sledge": [
+   "Loup de Saturne Six (apparition aléatoire ou Balise pour le Loup) : schéma et pièces"
+  ],
+  "Crescent Vulpaphyla": [
+   "Capture d’un spécimen affaibli au Puy de Cambion (Deimos, cycle Vome), puis Revivification auprès du Fils, Necralisk"
+  ],
+  "Panzer Vulpaphyla": [
+   "Capture d’un spécimen affaibli au Puy de Cambion (Deimos, cycle Fass), puis Revivification auprès du Fils, Necralisk"
+  ],
+  "Sly Vulpaphyla": [
+   "Capture d’un spécimen affaibli au Puy de Cambion (Deimos), puis Revivification auprès du Fils, Necralisk"
+  ],
+  "Medjay Predasite": [
+   "Capture d’un spécimen affaibli au Puy de Cambion (Deimos, cycle Vome), puis Revivification auprès du Fils, Necralisk"
+  ],
+  "Pharaoh Predasite": [
+   "Capture d’un spécimen affaibli au Puy de Cambion (Deimos), puis Revivification auprès du Fils, Necralisk"
+  ],
+  "Vizier Predasite": [
+   "Capture d’un spécimen affaibli au Puy de Cambion (Deimos), puis Revivification auprès du Fils, Necralisk"
+  ],
+  "Helminth Charger": [
+   "Incubateur de l’Orbiteur : œuf de Kubrow avec le Kyste d’Helminth",
+   "Œufs : tanières des forêts de la Terre (E Prime, Mantle)"
+  ],
+  "Grineer Galleon Cargo Scene": [
+   "Débloquée dès le départ"
+  ],
+  "Infested Ship Hologram Scene": [
+   "Débloquée dès le départ"
+  ],
+  "Artillery Battery Scene": [
+   "Débloquée dès le départ"
+  ],
+  "Deck 12 Scene": [
+   "Orbis Exploiteur, Vallée Orbis (Vénus)"
+  ],
+  "Orbiter Scene": [
+   "Menu Captura : 10 000 000 crédits"
+  ],
+  "Yareli And Merulina Prime Scene": [
+   "Obtenir Yareli Prime"
+  ],
+  "Technocyte Coda Stadium Scene": [
+   "Vaincre un Technocyte Coda (Höllvanie)"
+  ],
+  "Xenorhast": [
+   "Minage, Puy de Cambion (Deimos) : filons turquoise, avec le Tailleur Nosam Avancé ou la Perceuse à Plasma Sunpoint"
+  ],
+  "Anomaly Shard": [
+   "Proxima du Voile : vaisseau Murex (point rouge clignotant), 1 par Murex vidé de ses Sentients"
+  ],
+  "Steeba — Schéma": [
+   "Course de K-Drive « Pride Before a Fall », Puy de Cambion (Deimos)"
+  ],
+  "Ephemera Eidolon — Schéma": [
+   "Ondes Nocturnes : récompense de rang d’anciennes saisons"
+  ],
+  "Orokin Archive": [
+   "Quête « L'Archwing »"
+  ],
+  "Proof Fragment": [
+   "Ramassés pendant la quête « Le Théorème de Limbo »"
+  ],
+  "Brysko": [
+   "Récompense de la quête « Tau » (schéma principal)",
+   "Fornax (système Tau) : mises à prix du Salon La Fine Fleur (Neuroptiques), du Collecteur 90-BF (Systèmes), de l’Ancien Jardin Carmin (Châssis)",
+   "Takkatamma, Salon La Fine Fleur (Fornax) : contre de la réputation"
+  ],
+  "Grendel — Châssis": [
+   "Europe : mission du Localisateur, acheté 25 × Essence Vitus aux honneurs d’Arbitrage (Relais)"
+  ],
+  "Grendel — Neuroptiques": [
+   "Europe : mission du Localisateur, acheté 25 × Essence Vitus aux honneurs d’Arbitrage (Relais)"
+  ],
+  "Grendel — Systèmes": [
+   "Europe : mission du Localisateur, acheté 25 × Essence Vitus aux honneurs d’Arbitrage (Relais)"
+  ],
+  "Cinta": [
+   "Duviri : énigmes, 30 % de chance d’une pièce par énigme résolue"
+  ],
+  "Cinta — Schéma": [
+   "Duviri : énigmes, 30 % de chance d’une pièce par énigme résolue"
+  ],
+  "Cinta — Corde": [
+   "Duviri : énigmes, 30 % de chance d’une pièce par énigme résolue"
+  ],
+  "Cinta — Prise": [
+   "Duviri : énigmes, 30 % de chance d’une pièce par énigme résolue"
+  ],
+  "Cinta — Partie Inférieure": [
+   "Duviri : énigmes, 30 % de chance d’une pièce par énigme résolue"
+  ],
+  "Cinta — Partie Supérieure": [
+   "Duviri : énigmes, 30 % de chance d’une pièce par énigme résolue"
+  ],
+  "Extracteur Titan — Schéma": [
+   "Marché du vaisseau : schéma à 50 000 crédits"
+  ],
+  "Extracteur Distillateur — Schéma": [
+   "Marché du vaisseau : schéma"
+  ],
+  "Forma": [
+   "Schéma dans les reliques Lith, Meso, Neo et Axi : missions de fissure du Néant",
+   "Alertes, invasions et Ondes Nocturnes selon la période"
+  ],
+  "Plague Keewar": [
+   "Nakak, Cetus (Terre), pendant l’opération Fléau Céleste : 2 000 de réputation, rang 3",
+   "La Fille, Necralisk (Deimos), pendant les Nuits de Naberus : 25 × Jeton de la mère"
+  ],
+  "Plague Kripath": [
+   "Nakak, Cetus (Terre), pendant l’opération Fléau Céleste : 2 000 de réputation, rang 3",
+   "La Fille, Necralisk (Deimos), pendant les Nuits de Naberus : 25 × Jeton de la mère"
+  ],
+  "Plague Akwin": [
+   "Nakak, Cetus (Terre), pendant l’opération Fléau Céleste : 2 000 de réputation, rang 3",
+   "La Fille, Necralisk (Deimos), pendant les Nuits de Naberus : 25 × Jeton de la mère"
+  ],
+  "Plague Bokwin": [
+   "Nakak, Cetus (Terre), pendant l’opération Fléau Céleste : 2 000 de réputation, rang 3",
+   "La Fille, Necralisk (Deimos), pendant les Nuits de Naberus : 25 × Jeton de la mère"
+  ],
+  "Gristlebuck — Schéma": [
+   "Course de K-Drive « Muck and Mire », Puy de Cambion (Deimos), pas ouverte tous les jours"
+  ],
+  "Feverspine — Schéma": [
+   "Course de K-Drive « Dead Drop », Puy de Cambion (Deimos), pas ouverte tous les jours"
+  ],
+  "Goblite": [
+   "Minage, Vallée Orbis (Vénus) : filons rouges ou bleus",
+   "Conteneurs de la Vallée Orbis (Vénus)"
+  ],
+  "Omni": [
+   "Récompense de la quête « L’Archwing »"
+  ],
+  "A Fishing Spear": [
+   "Lances de pêche : Hai-Luk à Cetus (Terre), le Bizness à Fortuna (Vénus), la Fille au Necralisk (Deimos)"
+  ],
+  "Extracteur Titan Prime — Schéma": [
+   "Chambre forte des Légendes de Varzia, Bazar de Maroo (Mars) : 1 Aya Royale"
+  ],
+  "Cuirasse Zauba — Schéma": [
+   "Marché du vaisseau : ensemble Zauba, en platines"
+  ],
+  "Masque Zauba — Schéma": [
+   "Marché du vaisseau : ensemble Zauba, en platines"
+  ],
+  "Tablier Zauba — Schéma": [
+   "Marché du vaisseau : ensemble Zauba, en platines"
+  ],
+  "Épaulières Zauba — Schéma": [
+   "Marché du vaisseau : ensemble Zauba, en platines"
+  ],
+  "Clé de Clan — Schéma": [
+   "Créée à la Fonderie après avoir rejoint un clan"
+  ],
+  "Phylaxis Eidolon — Schéma": [
+   "Provisions d’Opération, Nakak, Cetus (Terre), pendant l’opération Fléau Céleste"
+  ],
+  "Vasca Kavat": [
+   "Plaines d’Eidolon (Terre), la nuit : fais attaquer ton Kavat par un Kavat Vasca sauvage, puis croise-le à l’incubateur. Leurre vendu par Maître Teasonai à Cetus (3 000 de réputation)"
+  ],
+  "Extracteur Distillateur Prime — Schéma": [
+   "Chambre forte des Légendes de Varzia, Bazar de Maroo (Mars) : 1 Aya Royale"
+  ],
+  "Offrande Fidèle au Néant — Schéma": [
+   "Plus en vente : objet d’un ancien événement, retiré du Marché"
+  ],
+  "Offrande Généreuse au Néant — Schéma": [
+   "Plus en vente : objet d’un ancien événement, retiré du Marché"
+  ],
+  "Offrande Modeste au Néant — Schéma": [
+   "Plus en vente : objet d’un ancien événement, retiré du Marché"
+  ]
+ },
+ "familles": [
+  {
+   "nom": "^Kuva (?!Entropique)|\\bKuva — Schéma$",
+   "texte": "Liche Kuva : arme portée par la Liche, à vaincre (Larvling Kuva, missions Grineer de la Forteresse Kuva ou niveau 20 et plus)",
+   "type": [
+    "Arme principale",
+    "Arme secondaire",
+    "Arme de mêlée",
+    "Arme de sentinelle",
+    "Arch-Fusil",
+    "Composant"
+   ]
+  },
+  {
+   "nom": "^Tenet |- Principe — Schéma$",
+   "texte": "Sœur de Parvos : arme portée par la Sœur, à vaincre (Néant de Granum, missions Corpus avec une Couronne Granum Zénith)",
+   "type": [
+    "Arme principale",
+    "Arme secondaire",
+    "Arme de mêlée",
+    "Arme de sentinelle",
+    "Arch-Fusil",
+    "Composant"
+   ]
+  },
+  {
+   "nom": "^(Braton) Vandal$",
+   "texte": "Assaut du Sanctuaire d’élite (Céphalon Simaris, Relais) : schéma et pièces"
+  },
+  {
+   "nom": "^(Dera Vandal|Snipetron Vandal|Karak Wraith|Latron Wraith|Strun Wraith|Twin Vipers Wraith|Vipers Jumeaux Wraith)",
+   "texte": "Récompense d’invasion (carte stellaire, missions en rouge et bleu) : schéma et pièces"
+  },
+  {
+   "nom": "^Dex (Sybaris|Furis|Dakra|Nikana)$",
+   "texte": "Cadeau d’anniversaire de Warframe (mars-avril) : alertes de l’événement"
+  },
+  {
+   "nom": "(Adarza|Smeeta) Kavat",
+   "texte": "Incubateur de l’Orbiteur : 10 codes génétiques de Kavat, à scanner sur les Kavats sauvages de Deimos"
+  },
+  {
+   "nom": " Kubrow$",
+   "texte": "Incubateur de l’Orbiteur, race au hasard. Œufs : tanières des forêts de la Terre (E Prime, Mantle)"
+  },
+  {
+   "nom": "Hound$|(Adlet|Garmr|Raiju) Core$|(Frak|Hinta|Wanz) Stabilizer$|(Cela|Urga|Zubb) Bracket$|^(Molosse|Cœur (Adlet|Garmr|Raiju)|Stabilisateur (Frak|Hinta|Wanz)|Support (Cela|Urga|Zubb)) ?.*— Schéma$",
+   "texte": "Sœur de Parvos accompagnée d’un Molosse : le vaincre avec elle (Néant de Granum, missions Corpus)"
+  },
+  {
+   "nom": "^Artax$",
+   "texte": "Livrée avec la Sentinelle Taxon"
+  },
+  {
+   "nom": "^Deconstructor$",
+   "texte": "Livrée avec la Sentinelle Helios"
+  },
+  {
+   "nom": "^Deconstructor Prime$",
+   "texte": "Livrée avec la Sentinelle Helios Prime"
+  },
+  {
+   "nom": "^Laser Rifle$",
+   "texte": "Livrée avec la Sentinelle Wyrm"
+  },
+  {
+   "nom": "^Prime Laser Rifle$",
+   "texte": "Livrée avec la Sentinelle Wyrm Prime"
+  },
+  {
+   "nom": "^Deth Machine Rifle$",
+   "texte": "Livrée avec la Sentinelle Dethcube"
+  },
+  {
+   "nom": "^Deth Machine Rifle Prime$",
+   "texte": "Livrée avec la Sentinelle Dethcube Prime"
+  },
+  {
+   "nom": "^Burst Laser$",
+   "texte": "Livrée avec la Sentinelle Shade"
+  },
+  {
+   "nom": "^Burst Laser Prime$",
+   "texte": "Livrée avec la Sentinelle Shade Prime"
+  },
+  {
+   "nom": "^Prisma Burst Laser$",
+   "texte": "Livrée avec la Sentinelle Shade Prisma"
+  },
+  {
+   "nom": "^Multron$",
+   "texte": "Livrée avec la Sentinelle Oxylus"
+  },
+  {
+   "nom": "^Stinger$",
+   "texte": "Livrée avec la Sentinelle Djinn"
+  },
+  {
+   "nom": "^Sweeper$",
+   "texte": "Livrée avec la Sentinelle Carrier"
+  },
+  {
+   "nom": "^Sweeper Prime$",
+   "texte": "Livrée avec la Sentinelle Carrier Prime"
+  },
+  {
+   "nom": "^Verglas$",
+   "texte": "Livrée avec la Sentinelle Nautilus"
+  },
+  {
+   "nom": "^Verglas Prime$",
+   "texte": "Livrée avec la Sentinelle Nautilus Prime"
+  },
+  {
+   "nom": "^Vulklok$",
+   "texte": "Livrée avec la Sentinelle Diriga"
+  },
+  {
+   "nom": "(Arthur|Aoi|Amir|Eleanor|Lettie|Quincy).*Date$",
+   "texte": "Messagerie KIM (Höllvanie) : relation avec ce membre de l’Hexagone"
+  },
+  {
+   "nom": "(Lyon|Marie|Roathe).*Date$",
+   "texte": "Messagerie KIM (La Cathédrale) : relation avec ce personnage"
+  },
+  {
+   "nom": "Prime Theme",
+   "texte": "Varzia, Bazar de Maroo (Mars) : 5 Aya quand le thème est en vente"
+  },
+  {
+   "nom": "^Casque .* Arcane — Schéma$",
+   "texte": "Ancien casque retiré du Marché : Ondes Nocturnes par roulement, ou échange entre joueurs"
+  },
+  {
+   "nom": "^Lentille .* Lua — Schéma$",
+   "texte": "Lua, Perturbation (Apollo) : rotation C"
+  },
+  {
+   "nom": "^Lentille .* Eidolon — Schéma$",
+   "texte": "Cetus (Terre) : mises à prix de Konzu"
+  },
+  {
+   "nom": "^Lua Lens|^Eidolon Lens$",
+   "texte": "Schéma : Perturbation de Lua ou mises à prix de Cetus"
+  },
+  {
+   "nom": " Prime$",
+   "texte": "Reliques du Néant : chaque pièce vient de ses propres reliques (voir la fiche)"
+  },
+  {
+   "nom": "Fornax Alliance .* Card$",
+   "texte": "Fornax (système Tau) : missions et mises à prix de l’Alliance de Fornax"
+  },
+  {
+   "nom": "^Gas City .* Scene$",
+   "texte": "Jupiter, Cité Gazière : casiers violets des Laboratoires Secrets"
+  },
+  {
+   "nom": "^Deimos .* Scene$",
+   "texte": "Caveaux d’Isolement (Deimos) : conteneur de Captura"
+  }
+ ]
+}

@@ -83,7 +83,7 @@ test('Premiers pas : page reliée au menu, à l’accueil et à la recherche',()
 
 test('fiches de ressources : le lieu de farm du guide associé passe en tête',()=>{
   const app=read('app-v46.js');
-  assert(app.includes('html+=weaponFront.html;html+=farmFirst(r,group);'));
+  assert(app.includes('html+=obtain+weaponFront.html+farming;'));
   const src=app.slice(app.indexOf('function farmBlock'),app.indexOf('function farmFirst'));
   const farmBlock=new Function(src+';return farmBlock')();
   assert.equal(farmBlock('## Titre\n### 🎯 Où farmer ?\n• A\n• B\n### 📚 Sources\nx'),'• A\n• B');
