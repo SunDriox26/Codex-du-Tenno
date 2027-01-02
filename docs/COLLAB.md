@@ -273,3 +273,9 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Étiquettes pour lecteur d'écran : flèches d'Armes à conserver (`armes-a-conserver-v61.js`), résultats de Signalement, boutons L1 à L5 de Maîtrise (`mastery.js?v=16`), barre de résultat des deux simulateurs.
 - Non fait : titres de cartes sans titre de section et images de mods demandées au wiki (2 221 fiches), qui demandent de modifier l'application ; recherches sans réponse.
 - Vérifié : 217 tests ; Chromium à 320, 360, 375 et 1440 px, sans débordement ni erreur ; axe ne relève plus rien sur les cinq pages touchées à 360 px et plus, sauf la zone de résultat de /slam au clavier sur grand écran.
+
+## 2027-01-02 — Claude — Carte de mod agrandie au survol
+- Demande de Nony : comme dans l'Atelier, la carte d'un mod s'agrandit quand on passe la souris dessus.
+- `dist/mod-hover-v62.js` et `.css`, chargés sur les neuf pages qui affichent des cartes (accueil, listes, fiche). Survol à la souris, focus au clavier, appui long au doigt ; un appui court ouvre toujours la fiche. Couvre les vignettes des listes, la carte des fiches de mod et les augmentations des fiches de Warframe. Ni l'application ni le catalogue ne sont modifiés.
+- Les images de mods du wiki fonctionnent chez les joueurs (confirmé par Nony) : le refus relevé dans l'audit venait du contrôle anti-robot du wiki contre le navigateur de test. Rien à corriger de ce côté.
+- Vérifié : Chromium à 1366 px (survol, clavier, Échap) et à 375 px (appui long, appui court), sans erreur ni débordement.

@@ -1,0 +1,9 @@
+/* Carte de mod agrandie (mod-hover-v62.js). Même mouvement que #mod-zoom de l'Atelier. */
+#mod-hover{position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;width:min(320px,calc(100vw - 16px));overflow:visible;pointer-events:none;z-index:60;opacity:0;transform:scale(.94);transition:opacity .14s ease-out,transform .18s cubic-bezier(.16,1,.3,1)}
+#mod-hover:not(.open){visibility:hidden}
+#mod-hover.open{opacity:1;transform:none}
+#mod-hover .game-image{float:none;position:static;width:100%;max-width:none;height:auto;margin:0;padding:0;border:0;background:none;filter:drop-shadow(0 14px 28px #000c)}
+#mod-hover .game-image img:not(.mod-art){display:block;width:100%;height:auto;max-height:none}
+.game-image.mod-image,.game-image.wf-augment-icon{-webkit-touch-callout:none}
+@media(hover:hover) and (pointer:fine){.game-image.mod-image,.game-image.wf-augment-icon{cursor:zoom-in}}
+@media(prefers-reduced-motion:reduce){#mod-hover{transition-property:opacity;transform:none}}
