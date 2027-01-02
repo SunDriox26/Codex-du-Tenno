@@ -62,6 +62,8 @@
  }
  // Guides de farm (« Ferrite — farm ») : la première piste de leur rubrique « Où chercher ? » ou « Farm ».
  function guided(r){
+  // « Rauta Prime — reliques et probabilités » : les reliques citées dans sa rubrique « Composants et reliques ».
+  if(/ — reliques et probabilités$/.test(r.name)){const names=[...new Set((String(r.guideText).split('Composants et reliques')[1]||'').split('\n###')[0].match(/(?:Lith|Meso|Neo|Axi) [A-Z]\d+/g)||[])];return names.length?'Reliques '+names.join(', '):'';}
   if(r.type!=='Ressource'&&r.type!=='Objet')return '';
   const m=String(r.guideText||'').match(/(?:^|\n)#+\s*🎯\s*(?:Où chercher ?\?|Farm)[^\n]*\n+([^\n]+)/u),text=m?m[1].replace(/^\s*[•-]\s*/,'').replace(/\*\*/g,'').trim():'';
   return text.length>130?text.slice(0,131).replace(/\s+\S*$/,'')+'…':text;
@@ -72,6 +74,8 @@
   if(t.length>60)t=t.replace(/\((mise à prix|caveau)[^)]*\)/i,'($1)').replace(/, rotation [A-C]\b/,'');
   if(t.length>60)t=t.replace(/(dans un relais|Relais), salle d[^:,]*?(?= ?[:,]|$)/,'$1').replace(/, rang [^:,]*?(?= ?[:,]|$)/,'');
   if(t.length>85)t=t.replace(/, dernier passage.*/,'').replace(/\. (?=\p{Lu}).*/u,'').replace(/ \([^()]{25,}\)/,'').replace(/ : arme portée par la \S+, à vaincre/,' : arme à lui prendre');
+  // « mise à prix » dit deux fois ; un nombre ne se coupe pas en fin de ligne.
+  t=t.replace(/(mise à prix.*) \(mise à prix\)/i,'$1').replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0');
   return t&&t[0].toUpperCase()+t.slice(1);
  }
  const card=(r,group,byId)=>brief(pick(r,group,byId));

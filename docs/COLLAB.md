@@ -313,7 +313,7 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 
 ## 2027-01-02 — Claude — Où obtenir chaque objet, sous-catégories en double (demande de Nony)
 - **Sous-catégories** : celles qui répètent le type choisi ou mènent à une fiche déjà listée (« Composants », « Farm des armes »…) ne sont plus proposées (`usefulFamilies` dans `app-v46.js`).
-- **« Où l'obtenir »** : sur les cartes, le lieu remplace la description, sans changer leur taille (seul un Arcane garde aussi son effet) ; un bloc en haut de chaque fiche (planète, mission et rotation, marchand et lieu, relique de chaque pièce). Affichage : `acquisition-v62.js`. Données : `acquisition-data.js`, fabriqué par `python3 scripts/generate-acquisition.py DOSSIER --fetch` (module Python `lupa`), jamais à la main.
+- **« Où l'obtenir »** : sur les cartes, le lieu remplace la description, sans changer leur taille (un mod ou un Arcane garde aussi son effet, une arme de sentinelle son critique) ; un bloc en haut de chaque fiche (planète, mission et rotation, marchand et lieu, relique de chaque pièce). Affichage : `acquisition-v62.js`. Données : `acquisition-data.js`, fabriqué par `python3 scripts/generate-acquisition.py DOSSIER --fetch` (module Python `lupa`), jamais à la main.
 - Sources : export du jeu (Marché, Dojo, marchands, syndicats, quêtes), tables de butin officielles via WFCD, wiki. Textes faits main : `scripts/acquisition-fr.json`. `catalog-v41.js` et `fiches-v41.js` ne sont pas modifiés.
 - Sans source confirmée, la fiche l'écrit (« Méthode non confirmée »). Ne pas inventer de lieu.
 - L'action du lundi (`update-mod-sources.yml`) régénère aussi ce fichier et propose la mise à jour en pull request.

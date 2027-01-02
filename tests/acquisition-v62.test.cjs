@@ -29,9 +29,11 @@ test('un marchand est suivi de son lieu, et un objet sans source confirmée le d
  assert.match(html,/Cetus \(Terre\), rang Étranger/);assert.doesNotMatch(html,/100 %/);
  assert.match(ask('return CodexAcquisition.block({id:"x",name:"Essai",en:"Test",type:"Objet",drops:[]},null,byId)'),/Méthode non confirmée/);
 });
-test('une carte n’affiche que le lieu d’obtention ; un Arcane garde aussi son effet',()=>{
+test('une carte n’affiche que le lieu d’obtention, plus l’effet d’un mod ou d’un Arcane et le critique d’une arme de sentinelle',()=>{
  const cards=(page,search='')=>{const q=open(dist,page);q.location.search=search;q.runApp();return q.element('results').innerHTML.split('<a class="entry"').slice(1);};
  const lines=html=>(html.match(/class="entry-summary"/g)||[]).length;
- for(const html of [...cards('arsenal','?type=Warframe'),...cards('modifications','?type=Mod'),...cards('farm','?type=Relique')]){assert.match(html,/class="entry-obtain">Où l’obtenir :<\/span> [^<]{3}/);assert.equal(lines(html),1);}
- const arcanes=cards('modifications','?type=Arcane');assert.equal(arcanes.length,24);for(const html of arcanes){assert.match(html,/class="entry-obtain"/);assert.equal(lines(html),2);}
+ for(const type of ['Warframe','Arme principale','Sentinelle','Archwing','Arch-Fusil','Compagnon'])for(const html of cards('arsenal','?type='+encodeURIComponent(type))){assert.match(html,/class="entry-obtain">Où l’obtenir :<\/span> [^<]{3}/);assert.equal(lines(html),1,type);}
+ for(const type of ['Mod','Arcane']){const list=cards('modifications','?type='+type);assert.equal(list.length,24);for(const html of list){assert.match(html,/class="entry-obtain"/);assert.equal(lines(html),2,type);}}
+ const sentinel=cards('arsenal','?type='+encodeURIComponent('Arme de sentinelle'));assert.ok(sentinel.length>10);assert.ok(sentinel.filter(html=>/entry-summary">[\d,]+ % crit · dégâts critiques ×[\d,]+<\/p><p class="entry-summary"><span class="entry-obtain"/.test(html)).length>=sentinel.length-2);
+ for(const html of cards('arsenal','?q=Vitrica'))assert.doesNotMatch(html,/% crit/);
 });
