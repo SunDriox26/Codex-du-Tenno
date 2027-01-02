@@ -318,3 +318,10 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Sans source confirmée, la fiche l'écrit (« Méthode non confirmée »). Ne pas inventer de lieu.
 - L'action du lundi (`update-mod-sources.yml`) régénère aussi ce fichier et propose la mise à jour en pull request.
 - Une nouvelle page qui liste des fiches doit charger `acquisition-data.js` puis `acquisition-v62.js` avant `app-v46.js`. Test : `tests/acquisition-v62.test.cjs`.
+
+## 2027-01-02 — ChatGPT — Sources des reliques et Résurgence Prime
+- Correctif de la PR #48 : `acquisition-v63.js` conserve les cinq états du moteur existant (farm, Légendes de Perita, Résurgence Prime, à vérifier, vaultée). Les reliques disponibles sont prioritaires avant la limite de trois sources ; les choix Varzia sont identifiés comme des achats contre de l’Aya, jamais comme un drop de mission.
+- Les fiches de reliques utilisent également l’état du relevé : Lith S20, Méso E8 et Néo H5 ne sont plus faussement marquées vaultées. Après expiration du relevé, une disponibilité incertaine est explicitement « À vérifier » et les anciens lieux restent des relevés historiques.
+- Aucun catalogue, taux de butin, profil, stockage, droits, API ou variable d’environnement modifié. Neuf pages rechargent le nouveau script ; `node scripts/admin-marks.mjs` confirme que les marques admin sont à jour.
+- Vérification : 272 tests Node 24, et Chromium 375 px (fiches Sevagoth et Hydroid, quatre pièces Prime avec les bonnes reliques, aucun débordement horizontal). Le navigateur Safari/iOS réel reste à vérifier.
+- Le relevé `relic-status-v38.data.js` expire le 7 janvier : vérifier le stock réellement publié par DE/Varzia avant sa mise à jour. Ne pas prolonger artificiellement les dates ni déduire le retour des anciennes reliques par le seul nom d’une Warframe.
