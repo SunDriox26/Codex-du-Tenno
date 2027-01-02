@@ -46,7 +46,7 @@ Après toute réussite, remplacer la révision locale par celle de la réponse. 
 
 ### Autres pages et sous-blocs (lot 2 bis)
 
-- Pages : toutes celles de `lib/admin-manifest.mjs` (28). Exclues : mentions légales et notice de confidentialité, fiches, `build-public`, 404, admin.
+- Pages : toutes celles de `lib/admin-manifest.mjs` (29). Exclues : mentions légales et notice de confidentialité, fiches, `build-public`, 404, admin.
 - Chaque page accepte `{order, hidden, zones, texts}`. `zones` décrit les sous-blocs : `{"etape-1":["etape-1.liste-…"],"etape-2":[…]}`. Un sous-bloc ne va que dans une zone de même type (`accepte`) et n'apparaît qu'une fois. Une zone ou un sous-bloc non cité garde sa place d'origine. `zones` est remplacé en entier à chaque envoi, comme `order` ; `null` le supprime.
 - `hidden` accepte aussi les clés de sous-blocs. La recherche de l'accueil reste protégée.
 - `shown` : clés à afficher alors que le code les masque d'origine (attribut `data-masque` avec `style="display:none!important"`, liste `masques` du manifeste). Seules ces clés sont acceptées ; `null` les remasque toutes. Sans `shown`, elles restent invisibles. Si une clé est citée des deux côtés, `hidden` l'emporte.

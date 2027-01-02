@@ -5,7 +5,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')n.className=v;else if(k in n&&!k.includes('-'))n[k]=v;else n.setAttribute(k,v);}n.append(...kids);return n;};
 // Mêmes noms que scripts/admin-marks.mjs ; un test compare les deux listes.
 const PAGES=[
- ['Accueil et actualités',[['index','Accueil'],['actualites','Actualités'],['outils','Outils & Guides']]],
+ ['Accueil et actualités',[['index','Accueil'],['actualites','Actualités'],['outils','Outils'],['guides','Guides']]],
  ['Guides',[['premiers-pas','Premiers pas'],['arbitrages','Arbitrages'],['shield-gate','Shield gate'],['progression-incarnon','Du build pas cher à l’Incarnon'],['amplificateurs','Amplificateurs'],['armes-a-conserver','Armes à conserver'],['maitrise','Paliers de maîtrise']]],
  ['Rubriques',[['arsenal','Arsenal'],['mecanique','Mécanique du jeu'],['ressources','Ressources'],['modifications','Modifications'],['farm','Farm'],['collections','Collections'],['univers','Univers']]],
  ['Outils',[['build','Atelier de builds'],['simulateur','Simulateur de mêlée'],['slam','Simulateur de slam'],['critique','Calculateur critique'],['arcane-energie','Arcane et énergie'],['comparateur','Comparateur d’armes'],['rivens','Comparateur de Rivens'],['objectifs','Objectifs de farm'],['favoris','Favoris'],['profil','Profil'],['signalement','Signalement']]],

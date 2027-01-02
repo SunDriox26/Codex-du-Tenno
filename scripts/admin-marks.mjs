@@ -15,7 +15,7 @@ const MANIFEST=path.join(ROOT,'lib/admin-manifest.mjs');
 // Absentes exprès : fiche et build-public (contenu dynamique), 404, admin,
 // mentions-legales (texte juridique, à modifier par pull request).
 export const PAGES={
-  index:'Accueil',actualites:'Actualités',outils:'Outils & Guides',
+  index:'Accueil',actualites:'Actualités',outils:'Outils',guides:'Guides',
   'premiers-pas':'Premiers pas',arbitrages:'Arbitrages','shield-gate':'Shield gate','progression-incarnon':'Du build pas cher à l’Incarnon',amplificateurs:'Amplificateurs','armes-a-conserver':'Armes à conserver',maitrise:'Paliers de maîtrise',
   arsenal:'Arsenal',mecanique:'Mécanique du jeu',ressources:'Ressources',modifications:'Modifications',farm:'Farm',collections:'Collections',univers:'Univers',
   build:'Atelier de builds',simulateur:'Simulateur de mêlée',slam:'Simulateur de slam',critique:'Calculateur critique','arcane-energie':'Arcane et énergie',comparateur:'Comparateur d’armes',rivens:'Comparateur de Rivens',objectifs:'Objectifs de farm',favoris:'Favoris',profil:'Profil',signalement:'Signalement',

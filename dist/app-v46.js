@@ -6,6 +6,10 @@ const catalog=window.CODEX||[],guides=window.FICHES||[],data=[...catalog,...guid
 const audit=window.CODEX_CONSOLIDATIONS||{redirects:{},sections:{},aliases:{},passages:{},hide:[],related:{}};
 const requestedAuditSection=typeof URLSearchParams==='undefined'?null:new URLSearchParams(location.search||'').get('id');
 const auditHidden=new Set(audit.hide||[]),auditRedirects=audit.redirects||{},auditCollections=new Set(audit.collectionEditorial||[]);
+// Retirés des listes (demande de Nony) : ces deux index répètent les filtres Warframe et Armes. Leur fiche reste ouverte aux anciens liens.
+const listHidden=new Set(['codex-1581521480724779050','codex-1581597644755570781']);
+// Sporelacer est une arme : sa fiche est rangée avec les armes secondaires et non plus dans « Guide ».
+if(byId.has('codex-1581597024216682537'))byId.get('codex-1581597024216682537').type='Arme secondaire';
 for(const [id,patch] of Object.entries(audit.patches||{})){const row=byId.get(id);if(row)Object.assign(row,patch);}
 function canonicalId(id){const seen=new Set();while(auditRedirects[id]?.id&&!seen.has(id)){seen.add(id);id=auditRedirects[id].id;}return id;}
 const $=id=>document.getElementById(id);
@@ -59,7 +63,7 @@ function isWarframeGroup(group){return group.parents?.length>0&&group.parents.ev
 function isPrimePair(group){return isWarframeGroup(group)&&group.parents.length===2&&group.parents.some(r=>/ Prime$/i.test(r.en))&&group.parents.some(r=>!/ Prime$/i.test(r.en));}
 function warframeName(group){return isPrimePair(group)?group.parents.find(r=>!/ Prime$/i.test(r.en)).name+' — normal et Prime':group.parents[0].name;}
 function groupedListing(category){
- const ordinary=data.filter(r=>(category===-1||(category===5?(!r.guide&&!r.body)||auditCollections.has(r.id):r.cat===category||(audit.passages?.[r.id]||[]).includes(category)))&&!craftByMember.has(r.id)&&!augmentHidden.has(r.id)&&!atlasHidden.has(r.id)&&!auditHidden.has(r.id)&&!(r.id in auditRedirects));
+ const ordinary=data.filter(r=>(category===-1||(category===5?(!r.guide&&!r.body)||auditCollections.has(r.id):r.cat===category||(audit.passages?.[r.id]||[]).includes(category)))&&!craftByMember.has(r.id)&&!augmentHidden.has(r.id)&&!atlasHidden.has(r.id)&&!auditHidden.has(r.id)&&!listHidden.has(r.id)&&!(r.id in auditRedirects));
  if(category===5){const seen=new Set(ordinary.map(r=>r.id));for(const r of catalog){if((auditHidden.has(r.id)&&!(r.id in auditRedirects))||craftByMember.has(r.id)||augmentHidden.has(r.id)||atlasHidden.has(r.id))continue;const id=canonicalId(r.id);const c=byId.get(id);if(id!==r.id&&c&&!seen.has(id)&&!craftByMember.has(id)){ordinary.push({...r, ...c, id, cat:c.cat, family:c.family||r.family, guide:!!c.guide, hiddenByGuide:false, image:c.image||r.image, modCard:c.modCard||r.modCard, search:norm(c.search+' '+r.search), collectionId:r.id});seen.add(id);}}}
 
  const merged=craftGroups.flatMap(group=>{
@@ -453,7 +457,8 @@ if(html.includes('class="relic-state '))html+=window.CodexRelicStatus?.legendHTM
 /* La fiche peut déjà être affichée par le serveur : garder ouverts les blocs que le joueur a dépliés. */const opened=[...$('detail').querySelectorAll('details')].map(d=>d.open);$('detail').innerHTML=html+'<section class="section-data report-bottom"><div><h2>Une erreur dans cette fiche ?</h2><p>Envoie un signalement à l’équipe du Codex.</p></div><a class="back-button report-fiche" href="'+esc(reportURL)+'">Signaler cette fiche</a></section>';const blocks=[...$('detail').querySelectorAll('details')];if(opened.length===blocks.length)blocks.forEach((d,i)=>{if(opened[i])d.open=true;});bindImages($('detail'));bindSpoilers();window.CodexModSources?.mount($('detail'));if(atlas.groups?.[r.id])revealAtlasAnchor();if(group&&!isPart)revealCraftAnchor();if(frameComparison){if(location.hash.startsWith('#augmentation-')||location.hash==='#mods-augmentation'){requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));}}}
 if(isDetail){renderDetail();}
 else{
-const base=groupedListing(selected),search=window.CodexSearch;const types=search.actualTypeOptions(base);
+const base=groupedListing(selected),search=window.CodexSearch;// Arsenal : les deux guides restants ont déjà leur lien en haut de page, le type « Guide » n'apporte rien.
+const types=search.actualTypeOptions(base).filter(t=>selected!==4||t!=='Guide');
 function searchableSelect(select){
  if(!select)return;
  const wrap=document.createElement('span');wrap.className='search-select';select.before(wrap);wrap.append(select);select.hidden=true;
@@ -616,11 +621,14 @@ function updateCascade(requestedFamily=fam?.value||'',requestedType=typeSelect.v
  // A selected family within a valid type still narrows a specific keyword to zero when it does not match.
  const scoped=!!(intent.label||chosenType);
  const candidates=rowsForType(chosenType,!scoped);
- const shouldShow=!!(scoped||intent.q||selected!==-1||requestedFamily);
+ // Comme sur l'accueil, la sous-catégorie n'apparaît qu'après un type ou une recherche.
+ // Une Warframe a tout sur sa propre page : pas de sous-catégorie.
+ const warframeOnly=(chosenType||intent.label)==='Warframe';
+ const shouldShow=!warframeOnly&&!!(scoped||intent.q||requestedFamily);
  const families=shouldShow?[...new Set(candidates.flatMap(r=>[r.family,...(r.groupFamilies||[]).filter(f=>f!=='Fabrication et composants'||r.family===f||chosenType==='Composant'||selected===0)]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr')):[];
  // A category included in the typed phrase is the starting family selection.
  const defaultFamily=intent.family?'Sous-catégorie détectée : '+intent.family:'Toutes les sous-catégories';
- const choices=intent.family?families.filter(f=>f===intent.family):families;
+ const choices=warframeOnly?[]:intent.family?families.filter(f=>f===intent.family):families;
  setOptions(fam,defaultFamily,choices.map(f=>[f,(f==='Pistolet'&&(intent.types.includes('Arcane')||chosenType==='Arcane')?'Pistolet / armes secondaires':f)]),requestedFamily);
  if(fam?.closest('.family-control'))fam.closest('.family-control').hidden=!choices.length;
 }

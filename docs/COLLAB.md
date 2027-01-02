@@ -302,3 +302,11 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fait (demande de Nony) : 11 tuiles ajoutées au bloc « Explore le Codex » (Modifications, Collections, Univers, Paliers de maîtrise, Amplificateurs, Armes à conserver, Outils, deux simulateurs, Actualités, Signalement). Elles sont invisibles tant qu'un admin ne clique pas sur leur œil dans `/admin`. Les 5 tuiles actuelles ne changent pas.
 - **Fichier de ChatGPT modifié, à relire** : `lib/admin-schema.mjs`, nouveau champ `shown` par page (voir `docs/ADMIN-API.md`). Routes, droits et stockage inchangés.
 - Pour masquer autre chose d'origine : ajouter `data-masque style="display:none!important"` à un `data-bloc` ou `data-sous-bloc`, puis lancer `node scripts/admin-marks.mjs`.
+
+## 2027-01-02 — Claude — Recherche des rubriques, favoris, Outils et Guides séparés (demande de Nony)
+- **Recherche** : les 7 rubriques ont le même bloc que l'accueil (`<section id="recherche">`, titre modifiable dans `/admin`). La sous-catégorie n'apparaît qu'après le choix d'un type ou une recherche. Les fiches restent listées dessous. Avec « Warframe », pas de sous-catégorie : tout est sur la fiche de la Warframe.
+- **Arsenal** : plus de type « Guide ». Les index « 67 Warframes » et « 61 armes » sont retirés des listes et de la recherche (`listHidden` dans `app-v46.js`), leurs adresses répondent toujours. Sporelacer est classée « Arme secondaire ». Le catalogue et `fiches-v41.js` ne sont pas modifiés.
+- **Favoris** : un joueur connecté a un bouton « Favoris » dans l'en-tête de toutes les pages, qui ouvre sa liste sur place (`profile-nav-v22.js`, noms lus dans `report-index-v41.js` à la première ouverture). Sur une fiche, le bouton sait si elle est déjà en favori et permet de la retirer. API et stockage inchangés.
+- **Outils / Guides** : `outils.html` garde les calculateurs, `guides.html` (nouvelle page, 29e dans `/admin`) reprend les guides. Le menu a 4 groupes : Explorer, Outils, Guides, Communauté. Une tuile « Guides » masquée d'origine est ajoutée à l'accueil.
+- À garder si un script régénère les pages : ce menu, le bloc `#recherche` et l'attribut `hidden` de `.family-control`. Test : `tests/navigation-v63.test.cjs`.
+- **Non vérifié** : vraie connexion Discord (favoris essayés avec un faux profil).

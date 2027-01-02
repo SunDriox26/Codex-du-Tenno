@@ -10,8 +10,9 @@ function showLogin(msg){const p=document.getElementById('fav-login');if(!p)retur
 async function bootFiche(){
 const btn=document.getElementById('favorite-fiche'), status=document.getElementById('favorite-status'), report=document.getElementById('report-fiche');
 if(!btn||!report||report.hidden)return;
-try{const session=await request(null,true);if(!session.authenticated)return;const id=new URL(report.href).searchParams.get('id');if(!id)return;btn.hidden=false;
-btn.addEventListener('click',async()=>{btn.disabled=true;status.textContent='Enregistrement…';try{await request({action:'save',favoriteChanges:[{id,favorite:true}]});btn.textContent='✓ Fiche enregistrée';status.textContent='Retrouve cette fiche dans tes favoris.';const link=elt('a','', ' Mes favoris');link.href='favoris.html';status.append(link)}catch(e){status.textContent=e.message;btn.disabled=false}});
+try{const session=await request();if(!session.authenticated)return;const id=new URL(report.href).searchParams.get('id');if(!id)return;
+let saved=(session.favorites||[]).includes(id);const label=()=>{btn.textContent=saved?'Retirer de mes favoris':'Enregistrer cette fiche';};label();btn.hidden=false;
+btn.addEventListener('click',async()=>{btn.disabled=true;status.textContent='Enregistrement…';try{await request({action:'save',favoriteChanges:[{id,favorite:!saved}]});saved=!saved;label();status.textContent=saved?'Fiche ajoutée à tes favoris.':'Fiche retirée de tes favoris.'}catch(e){status.textContent=e.message}btn.disabled=false});
 }catch{/* fiche remains public */}
 }
 function bootFavorites(){

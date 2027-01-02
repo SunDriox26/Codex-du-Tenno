@@ -70,7 +70,7 @@ test('la recherche ne peut pas être masquée, ni par la page ni par le serveur'
   for(const p of pages)for(const b of manifest[p].blocks)assert.equal(Apply.PROTECTED.has(b),!hideable(p).includes(b),p+' '+b);
 });
 test('masqué d’origine : invisible sans l’admin, affiché seulement si l’admin le demande',()=>{
-  const all=pages.flatMap(masked);assert.equal(all.length,11);
+  const all=pages.flatMap(masked);assert.equal(all.length,12);
   for(const k of masked('index')){assert(manifest.index.zones['explorer.tuiles'].items.includes(k),k);assert(index.includes('data-sous-bloc="'+k+'" data-masque style="display:none!important"'),k);}
   const p=save('index',{shown:['explorer.univers'],hidden:['explorer.farm']});
   assert.deepEqual(publicContent(p).pages.index,{shown:['explorer.univers'],hidden:['explorer.farm']});
