@@ -29,6 +29,9 @@ const atlas=window.CODEX_ELEMENT_ATLAS||{groups:{},items:{},redirects:{},pairing
 const atlasHidden=new Set(Object.keys(atlas.redirects||{}));
 const byName=new Map();for(const r of data){if(/^[-–—]/.test(r.name)){r.name=r.name.replace(/^[-–—]\s*/,'')+' (objet non précisé)';r.ambiguous=true;}r.key=norm(r.name);r.enKey=norm(r.en);r.search=norm(r.name+' '+r.en+' '+r.type+' '+(r.family||'')+' '+(r.alias||'')+' '+(r.searchAliases||'')+' '+(r.arcaneEffect?.stats||[]).join(' ')+' '+(r.guideText||'')+' '+(r.body||[]).flat().join(' '));const k=r.key;let a=byName.get(k)||[];a.push(r);byName.set(k,a)}
 for(const [id,names] of Object.entries(audit.aliases||{})){const r=byId.get(canonicalId(id));if(!r)continue;r.searchAliases=[...new Set([...(Array.isArray(r.searchAliases)?r.searchAliases:[r.searchAliases].filter(Boolean)),...names])];r.search=norm(r.search+' '+names.join(' '));}
+// Catégories d'armes (« épée lourde », « katana »…), cherchables comme un nom.
+const weaponClassNames=new Map();
+for(const {names,ids} of window.CODEX_WEAPON_CLASSES||[])for(const id of ids){const r=byId.get(canonicalId(id));if(!r)continue;weaponClassNames.set(id,names);weaponClassNames.set(r.id,names);r.searchAliases=[...new Set([...(Array.isArray(r.searchAliases)?r.searchAliases:[r.searchAliases].filter(Boolean)),...names])];r.search=norm(r.search+' '+names.join(' '));}
 // One canonical result per atlas while keeping historical records available for the integrated detail sections.
 for(const [id,g] of Object.entries(atlas.groups||{})){
  const r=byId.get(id);if(!r)continue;
@@ -74,7 +77,7 @@ function groupedListing(category){
   const family=category===0&&representative.cat!==0?'Fabrication et composants':representative.family||'Fabrication et composants';
   // A single card may be shown in several category views, all opening the same complete dossier.
   const displayName=isPrimePair(group)?warframeName(group):group.variants.length===1?group.parents[0].name:canonical.name;
-  return [{...representative,name:displayName,key:norm(displayName),...(isPrimePair(group)?{enKey:norm(group.parents.find(r=>!/ Prime$/i.test(r.en)).en)}:{}),searchAliases:[...group.parents.flatMap(r=>[r.name,r.en]),...(Array.isArray(representative.searchAliases)?representative.searchAliases:[representative.searchAliases].filter(Boolean)),...group.augmentMods.flatMap(r=>[r.name,r.en])],augmentSearch:group.augmentSearch,augmentCount:group.augmentMods.length,id:group.id,cat,family,hiddenByGuide:false,guide:group.editorial.length>0,search:group.search,grouped:true,groupTypes:group.types,groupFamilies:group.families,partCount:group.parts.length,variantCount:group.variants.length}];
+  return [{...representative,name:displayName,key:norm(displayName),...(isPrimePair(group)?{enKey:norm(group.parents.find(r=>!/ Prime$/i.test(r.en)).en)}:{}),searchAliases:[...group.parents.flatMap(r=>[r.name,r.en,...(weaponClassNames.get(r.id)||[])]),...(Array.isArray(representative.searchAliases)?representative.searchAliases:[representative.searchAliases].filter(Boolean)),...group.augmentMods.flatMap(r=>[r.name,r.en])],augmentSearch:group.augmentSearch,augmentCount:group.augmentMods.length,id:group.id,cat,family,hiddenByGuide:false,guide:group.editorial.length>0,search:group.search,grouped:true,groupTypes:group.types,groupFamilies:group.families,partCount:group.parts.length,variantCount:group.variants.length}];
  });
  const explicitParts=data.filter(r=>craftParts.has(r.id)&&(category===-1||category===5||r.cat===category)).map(r=>({...r,explicitPart:true}));
  return [...new Map([...ordinary,...merged,...explicitParts].map(r=>[r.id,r])).values()];
@@ -154,7 +157,7 @@ function guideInline(input,weaponLinks=false){
  const pattern=/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|(?:fiche|ressources|farm|mecanique|univers|modifications|arsenal)\.html\?[^\s)]+)\)|<?(https?:\/\/[^\s<>\])]+|(?:fiche|ressources|farm|mecanique|univers|modifications|arsenal)\.html\?[^\s<>\])]+)>?/gi;
  const plain=x=>esc(x).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\|\|([^|\n]+)\|\|/g,'<span class="spoiler" tabindex="0" role="button" aria-label="Afficher le spoiler">$1</span>');
  let out='',last=0;
- for(const m of input.matchAll(pattern)){out+=plain(input.slice(last,m.index));const raw=m[2]||m[3],label=m[1]||(weaponLinks&&/^https?:\/\//i.test(raw)?window.CodexWeaponFiches?.shortLink(raw)||raw:raw);let href=null;try{const u=new URL(raw,location.origin);if(u.origin===location.origin&&allowedPaths.has(u.pathname)){const target=byId.get(u.searchParams.get('id'));href=target?url(target):u.pathname+u.search;}else if(['http:','https:'].includes(u.protocol)&&!/(^|\.)discord\.com$/i.test(u.hostname))href=u.href;}catch{}out+=href?'<a href="'+esc(href)+'"'+(/^https?:\/\//i.test(href)?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(label)+'</a>':plain(label);last=m.index+m[0].length;}
+ for(const m of input.matchAll(pattern)){out+=plain(input.slice(last,m.index));const raw=m[2]||m[3],label=m[1]||(/^https?:\/\//i.test(raw)?window.CodexWeaponFiches?.shortLink(raw)||raw:raw);let href=null;try{const u=new URL(raw,location.origin);if(u.origin===location.origin&&allowedPaths.has(u.pathname)){const target=byId.get(u.searchParams.get('id'));href=target?url(target):u.pathname+u.search;}else if(['http:','https:'].includes(u.protocol)&&!/(^|\.)discord\.com$/i.test(u.hostname))href=u.href;}catch{}out+=href?'<a href="'+esc(href)+'"'+(/^https?:\/\//i.test(href)?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(label)+'</a>':plain(label);last=m.index+m[0].length;}
  return out+plain(input.slice(last));
 }
 function guideHTML(raw,weaponLinks=false){let out='',listOpen=false,code=false,buffer=[];const close=()=>{if(listOpen){out+='</ul>';listOpen=false;}};
@@ -447,7 +450,7 @@ if(r.cat===4&&!r.relatedGuideIds?.length&&['Warframe','Arme principale','Arme se
 html+=section('Sources et date','<p class="small">Catalogue communautaire : 12/12/2026. Recettes et localisation officielles : 13/12/2026. Une donnée absente n’est pas une preuve d’indisponibilité.</p>'+sources([['Données communautaires WFCD — version utilisée',communitySrc],['Tables de butin officielles de Warframe','https://www.warframe.com/droptables'],['Localisation du jeu (export officiel FR)','https://content.warframe.com/PublicExport/index_fr.txt.lzma'],...(r.official?[['Export officiel des recettes',officialSrc]]:[])]));}
 if(auditHidden.has(r.id)&&!auditRedirects[r.id])html+='<p class="notice">Entrée technique ou ambiguë conservée seulement pour les anciens liens ; elle n’est plus proposée dans les résultats.</p>';if(!r.guide&&!group&&(audit.technical?.[r.id]||[]).length)html+=auditTechnical(r);html+=auditComplement(r,group);
 if(html.includes('class="relic-state '))html+=window.CodexRelicStatus?.legendHTML()||'';
-$('detail').innerHTML=html+'<section class="section-data report-bottom"><div><h2>Une erreur dans cette fiche ?</h2><p>Envoie un signalement à l’équipe du Codex.</p></div><a class="back-button report-fiche" href="'+esc(reportURL)+'">Signaler cette fiche</a></section>';bindImages($('detail'));bindSpoilers();window.CodexModSources?.mount($('detail'));if(atlas.groups?.[r.id])revealAtlasAnchor();if(group&&!isPart)revealCraftAnchor();if(frameComparison){if(location.hash.startsWith('#augmentation-')||location.hash==='#mods-augmentation'){requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));}}}
+/* La fiche peut déjà être affichée par le serveur : garder ouverts les blocs que le joueur a dépliés. */const opened=[...$('detail').querySelectorAll('details')].map(d=>d.open);$('detail').innerHTML=html+'<section class="section-data report-bottom"><div><h2>Une erreur dans cette fiche ?</h2><p>Envoie un signalement à l’équipe du Codex.</p></div><a class="back-button report-fiche" href="'+esc(reportURL)+'">Signaler cette fiche</a></section>';const blocks=[...$('detail').querySelectorAll('details')];if(opened.length===blocks.length)blocks.forEach((d,i)=>{if(opened[i])d.open=true;});bindImages($('detail'));bindSpoilers();window.CodexModSources?.mount($('detail'));if(atlas.groups?.[r.id])revealAtlasAnchor();if(group&&!isPart)revealCraftAnchor();if(frameComparison){if(location.hash.startsWith('#augmentation-')||location.hash==='#mods-augmentation'){requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start'}));}}}
 if(isDetail){renderDetail();}
 else{
 const base=groupedListing(selected),search=window.CodexSearch;const types=search.actualTypeOptions(base);
@@ -502,9 +505,16 @@ function parseUserSearch(raw){
  if(/^(?:mod|mods) riven(?:s)?$/.test(topic))preferred='riven';
  if(/^(?:amp|amps|amplificateur|amplificateurs)$/.test(topic)){topic='amplificateur';preferred='amp';}
  if(topic==='arcane energie')topic='arcane energetique';
+ // « mr 5 », « armes pm 8 » : rang de maîtrise demandé, retiré du texte cherché.
+ let mr=null;
+ const rank=topic.match(/(?:^| )(?:mr|pm|rang de maitrise) ?(\d{1,2})(?= |$)/);
+ if(rank){mr=Number(rank[1]);topic=topic.replace(rank[0],' ').replace(/ +/g,' ').trim();}
+ // « formas » : un pluriel inconnu qui correspond à un nom au singulier.
+ if(/^[a-z]{4,}s$/.test(topic)&&!byName.has(topic)&&byName.has(topic.slice(0,-1)))topic=topic.slice(0,-1);
  const parsed=search.parse(topic||'');
- return {...parsed,q,topic,preferred,farm:!!farm};
+ return {...parsed,q,topic,preferred,farm:!!farm,mr};
 }
+function masteryMatches(r,mr){return r.mr===mr||!!craftByMember.get(r.id)?.parents?.some(x=>x.mr===mr);}
 function preferredGuide(r,i){
  if(i.preferred==='riven'&&r.guide&&(r.id==='codex-1581404438986358894'||/^mods riven guide complet\b/.test(lexical(r.name))))return true;
  if(i.preferred==='status')return r.id===(['impact','perforation','tranchant'].includes(i.topic)?atlas.ipsPage:atlas.elementPage);
@@ -533,9 +543,11 @@ function belongsToFarm(r){
 function exactRequestedPart(r,i){
  return !!r.explicitPart && /\b(?:neuroptique[s]?|chassis|systeme[s]?|schema|canon|culasse|crosse|poignee|lame|forme diurne|forme nocturne)$/.test(lexical(i.term))&&nameRank(r,i)<=1;
 }
+// Nombre de mots de la recherche présents dans le nom : sert à classer les résultats du repli.
+function nameWords(r){const {titles,aliases}=searchNames(r),names=' '+[...titles,...aliases].join(' ');return search.looseWords(intent.term).filter(w=>names.includes(' '+w)).length;}
 function betterSearchRank(r,i){
  const n=nameRank(r,i);if(n<8)return n;
- return 10+search.rank(r,i);
+ return 10+search.rank(r,i)-nameWords(r)/10;
 }
 function tightenNamedResults(hits,i){
  if(!i.topic)return hits;
@@ -549,13 +561,13 @@ function tightenNamedResults(hits,i){
  return hits.filter(r=>nameRank(r,i)<=4||namedParents.has(r.id));
 }
 let intent=parseUserSearch('');
-function rowsForType(t,withText=false){
+function rowsForType(t,withText=false,loose=false){
  return base.map(r=>{
   const modQuery=intent.term&&(intent.types.includes('Mod')||t==='Mod');
   if(modQuery&&r.augmentCount&&(r.augmentSearch.includes(intent.term)||/^(augment|augmentation|augmentations)$/.test(intent.term)))return {...r,groupTypes:[...new Set([...(r.groupTypes||[]),'Mod'])]};
   return r;
  }).filter(r=>(!r.explicitPart||t==='Composant'||intent.types.includes('Composant')||exactRequestedPart(r,intent))&&visibleRow(r)&&search.typeMatches(r,t)&&search.intentMatches(r,intent)&&search.familyMatches(r,intent.family)
-  &&(!intent.farm||belongsToFarm(r))&&(!withText||nameRank(r,intent)<=5||search.queryMatches(r,intent)));
+  &&(!intent.farm||belongsToFarm(r))&&(intent.mr===null||masteryMatches(r,intent.mr))&&(!withText||(!intent.topic&&intent.mr!==null)||nameRank(r,intent)<=5||(loose?search.looseMatches(r,intent):search.queryMatches(r,intent))));
 }
 // Only names are eligible for typo correction. Full-text search remains independent.
 function typoDistance(a,b,max){
@@ -614,7 +626,7 @@ function updateCascade(requestedFamily=fam?.value||'',requestedType=typeSelect.v
 }
 const ng=$('n-guides');if(ng)ng.textContent=qty(guides.length);
 document.querySelectorAll('[data-count]').forEach(el=>{const i=Number(el.dataset.count);const detailed=guides.filter(r=>r.cat===i).length;el.textContent=i===5?qty(catalog.length)+' entrées':i===1||i===2?qty(detailed)+' fiches':qty(detailed)+' fiches · '+qty(i===0||i===6?catalog.filter(r=>r.cat===i).length:counts[i]||0)+' entrées'});
-let pageSize=24,lastCount=0;const p=new URLSearchParams(location.search);let current=Math.max(1,Math.min(10000,parseInt(p.get('page'),10)||1));input.value=p.get('q')||'';updateCascade(p.get('family')||'',p.get('type')||'');
+let pageSize=24,lastCount=0;const p=new URLSearchParams(location.search);let current=Math.max(1,Math.min(10000,parseInt(p.get('page'),10)||1));input.value=p.get('q')||(document.activeElement===input?input.value:'');updateCascade(p.get('family')||'',p.get('type')||'');
 const weaponCardStats=new Map((window.CODEX_WEAPON_STATS?.weapons||[]).flatMap(w=>[[norm(w.en),w],[norm(w.name),w]]));
 function renderResultCard(r){
  const group=craftByMember.get(r.id),guide=r.guideText?r:group?.editorial?.find(x=>x.cat===4)||byId.get(r.relatedGuideIds?.[0]);
@@ -623,10 +635,12 @@ function renderResultCard(r){
  return '<a class="entry" href="'+esc(url(r))+'">'+imageHTML(r)+'<span class="meta">'+c.icon(r.cat)+esc(categories[r.cat])+' · '+esc(r.family||r.type)+'</span><h3>'+esc(c.title(r.name))+'</h3><p class="entry-summary">'+esc(c.summary(r,guide,weapon))+'</p>'+(r.type==='Relique'?relicItemBadge(r):'')+'</a>';
 }
 // The suggestion list consists of regular links, accessible by finger, tab and arrows.
+// Titre de niveau 2 lu par les lecteurs d'écran : les cartes sont des titres de niveau 3.
+if(document.body.dataset.page!=='home'&&!$('results-title')){const heading=document.createElement('h2');heading.id='results-title';heading.className='sr-only';heading.textContent='Résultats';$('results').before(heading);}
 const suggestionHost=document.createElement('div');suggestionHost.id='search-suggestions';suggestionHost.className='search-suggestions';suggestionHost.hidden=true;
 const searchBox=input.closest('.searchbox');searchBox.after(suggestionHost);input.setAttribute('aria-controls',suggestionHost.id);
 input.setAttribute('aria-describedby','search-language-help');
-const languageHelp=document.createElement('p');languageHelp.id='search-language-help';languageHelp.className='search-language-help';languageHelp.textContent='Recherche en français ou en anglais, même avec une petite faute.';suggestionHost.after(languageHelp);
+const languageHelp=$('search-language-help')||document.createElement('p');languageHelp.id='search-language-help';languageHelp.className='search-language-help';languageHelp.textContent='Recherche en français ou en anglais, même avec une petite faute.';suggestionHost.after(languageHelp);
 let suggestions=[];
 function presentSuggestions(){
  const hasFocus=document.activeElement===input||suggestionHost.contains(document.activeElement);
@@ -643,7 +657,7 @@ function render(){const q=intent.q,type=typeSelect.value,famVal=fam?.value||'';
 // v37-step6: group only the unfiltered Mécanique overview; filters keep their existing paginated results.
 const mechanicsOverview=selected===1&&!q&&!type&&!famVal&&!!$('mechanics-pathways');
 const searchOnly=document.body.dataset.page==='home',showResults=!searchOnly||!!q||!!type||!!famVal;
-let hits=showResults?tightenNamedResults(rowsForType(type,true).filter(r=>matchesFamily(r,famVal)),intent):[];const rank=r=>corrected?suggestions.find(x=>x.row.id===r.id)?.score??99:betterSearchRank(r,intent);
+let hits=showResults?tightenNamedResults(rowsForType(type,true).filter(r=>matchesFamily(r,famVal)),intent):[];if(showResults&&!hits.length&&intent.term)hits=rowsForType(type,true,true).filter(r=>matchesFamily(r,famVal)).filter((r,i,all)=>all.length<=400||nameWords(r)>0);const rank=r=>corrected?suggestions.find(x=>x.row.id===r.id)?.score??99:betterSearchRank(r,intent);
  suggestions=q?suggestionMatches(rowsForType(type,false).filter(r=>matchesFamily(r,famVal)),intent):[];
  const corrected=!hits.length&&suggestions.length&&suggestions[0].score>=5;
  if(corrected)hits=suggestions.map(x=>x.row);

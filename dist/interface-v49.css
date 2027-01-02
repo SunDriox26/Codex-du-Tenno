@@ -152,3 +152,8 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
 .sim-limit-note{display:block;margin-top:4px;color:var(--gold,#dcbb75);font-size:.8125rem}
 .fiche-missing ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:14px 0 0;padding:0}
 .fiche-missing a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:.18em}
+
+/* --- Lisibilité : aucun texte sous 12 px, liens d'au moins 24 px de haut --- */
+@media(max-width:760px){.top .brand{font-size:12px;letter-spacing:.05em}.top .brand b{font-size:12px;letter-spacing:.03em}}
+.results .entry .meta,.mastery-equip-card .meta,.wf-version-tag,.drop-reference small,.riven-badges span{font-size:.75rem}
+.amp-schematic-link{display:flex;align-items:center;min-height:24px}

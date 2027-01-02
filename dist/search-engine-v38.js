@@ -55,6 +55,18 @@ const rowTypes=r=>[r.type,...(r.groupTypes||[])];
 function typeMatches(r,type){return !type||typeMembers(type).some(t=>rowTypes(r).includes(t));}
 function intentMatches(r,intent){return !intent.types.length||intent.types.some(t=>rowTypes(r).includes(t));}
 const familyMatches=(r,f)=>!f||r.family===f||r.groupFamilies?.includes(f);
+// Repli quand l'expression entière n'est écrite nulle part : tous les mots doivent être présents,
+// dans n'importe quel ordre, pluriels et petits mots de liaison ignorés.
+const LINK_WORDS=new Set(['de','du','des','d','la','le','les','l','un','une','et','a','au','aux','en','pour','avec','sur','dans','the','of']);
+const singular=w=>w.length>3?w.replace(/[sx]$/,''):w;
+function looseWords(term){return normalize(term).split(/[^a-z0-9%+]+/).filter(w=>w&&!LINK_WORDS.has(w)).map(singular);}
+function looseMatches(r,intent){
+ if(!intentMatches(r,intent)||!familyMatches(r,intent.family))return false;
+ const words=looseWords(intent.term);
+ if(!words.length)return false;
+ const text=' '+r.search;
+ return words.every(w=>new RegExp('[^a-z0-9]'+w.replace(/[+]/g,'\\$&')).test(text));
+}
 function queryMatches(r,intent){
  if(!intentMatches(r,intent)||!familyMatches(r,intent.family))return false;
  if(!intent.term)return true;
@@ -77,5 +89,5 @@ function actualTypeOptions(rows){
  const listed=new Set(official.map(([n])=>n));
  return [...official.map(([n])=>n),...[...available].filter(t=>t&&!listed.has(t)).sort((a,b)=>a.localeCompare(b,'fr'))];
 }
-return {normalize,parse,typeMatches,intentMatches,queryMatches,rank,typeMembers,actualTypeOptions,familyMatches};
+return {normalize,parse,typeMatches,intentMatches,queryMatches,looseMatches,looseWords,rank,typeMembers,actualTypeOptions,familyMatches};
 });
