@@ -34,3 +34,9 @@ test('Outils et Guides sont deux entrées distinctes sur toutes les pages',()=>{
  for(const p of ['premiers-pas','mecanique','maitrise','arbitrages','shield-gate','progression-incarnon','armes-a-conserver','amplificateurs'])assert(g.includes('class="discovery-tile" href="'+p+'.html"'),p);
  assert(read('sitemap.xml').includes('/guides</loc>'));
 });
+test('sous-catégories : rien qui répète le type choisi ou mène à une fiche déjà listée',()=>{
+ const fam=(cat,type)=>JSON.parse(catalogue('JSON.stringify(usefulFamilies(groupedListing('+cat+').filter(r=>r.type==='+JSON.stringify(type)+'),'+JSON.stringify(type)+'))'));
+ assert.deepEqual(fam(4,'Arme principale'),['Armes Incarnon','Armes Kuva, Principe et Coda']);
+ for(const t of ['Arme principale','Arme secondaire','Arme de mêlée','Compagnon','Sentinelle'])for(const f of fam(4,t))assert.doesNotMatch(f,/^(?:Composants|Fabrication|Farm|Armes (?:principales|secondaires|de mêlée)$)/,t);
+ assert(fam(3,'Mod').includes('Mods de Warframe'));
+});

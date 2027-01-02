@@ -62,6 +62,21 @@ for(const group of craftGroups){
 function isWarframeGroup(group){return group.parents?.length>0&&group.parents.every(r=>r.type==='Warframe'&&window.WARFRAME_COMPARE_STATS?.[r.en]);}
 function isPrimePair(group){return isWarframeGroup(group)&&group.parents.length===2&&group.parents.some(r=>/ Prime$/i.test(r.en))&&group.parents.some(r=>!/ Prime$/i.test(r.en));}
 function warframeName(group){return isPrimePair(group)?group.parents.find(r=>!/ Prime$/i.test(r.en)).name+' — normal et Prime':group.parents[0].name;}
+const DOSSIER_FAMILIES=new Set(['Composants et schémas','Fabrication et composants','Farm des Warframes','Farm des armes et équipements','Mods d’augmentation','Warframes et builds']);
+function usefulFamilies(rows,type){
+ const sets=new Map(),main=new Map(),keep=type==='Guide'||type==='Composant';
+ for(const r of rows){main.set(r.family,(main.get(r.family)||0)+1);
+  for(const f of new Set([r.family,...(r.groupFamilies||[])]))if(f&&(keep||!DOSSIER_FAMILIES.has(f)||(!type&&!r.grouped))){if(!sets.has(f))sets.set(f,[]);sets.get(f).push(r.id);}}
+ // Deux noms pour exactement les mêmes fiches (« Armes de mêlée » et « Mods de mêlée ») : un seul suffit.
+ const seen=new Set();
+ let list=[...sets].sort(([a],[b])=>(main.get(b)||0)-(main.get(a)||0)).filter(([,ids])=>{if(ids.length<2)return true;const k=ids.join();if(seen.has(k))return false;seen.add(k);return true;}).map(([f,ids])=>[f,ids.length]);
+ if(type){
+  // « Armes principales » quand on affiche déjà les armes principales : même liste, donc inutile.
+  const same=list.filter(([,n])=>n>=rows.length*.9).map(([f])=>f);
+  if(same.length)list=list.filter(([f,n])=>!same.includes(f)&&n>1);
+ }
+ return list.map(([f])=>f).sort((a,b)=>a.localeCompare(b,'fr'));
+}
 function groupedListing(category){
  const ordinary=data.filter(r=>(category===-1||(category===5?(!r.guide&&!r.body)||auditCollections.has(r.id):r.cat===category||(audit.passages?.[r.id]||[]).includes(category)))&&!craftByMember.has(r.id)&&!augmentHidden.has(r.id)&&!atlasHidden.has(r.id)&&!auditHidden.has(r.id)&&!listHidden.has(r.id)&&!(r.id in auditRedirects));
  if(category===5){const seen=new Set(ordinary.map(r=>r.id));for(const r of catalog){if((auditHidden.has(r.id)&&!(r.id in auditRedirects))||craftByMember.has(r.id)||augmentHidden.has(r.id)||atlasHidden.has(r.id))continue;const id=canonicalId(r.id);const c=byId.get(id);if(id!==r.id&&c&&!seen.has(id)&&!craftByMember.has(id)){ordinary.push({...r, ...c, id, cat:c.cat, family:c.family||r.family, guide:!!c.guide, hiddenByGuide:false, image:c.image||r.image, modCard:c.modCard||r.modCard, search:norm(c.search+' '+r.search), collectionId:r.id});seen.add(id);}}}
@@ -611,6 +626,8 @@ function setOptions(select,defaultLabel,options,requested){
  select.value=options.some(([value])=>value===requested)?requested:'';
  const trigger=$(select.id+'-trigger');if(trigger)trigger.textContent=select.selectedOptions[0].textContent;
 }
+// Sous-catégories qui rangent autrement des fiches déjà affichées : la fiche d'une arme ou d'une Warframe
+// contient déjà son farm, ses composants, ses builds et ses augmentations. On ne garde que celles qui trient vraiment.
 function updateCascade(requestedFamily=fam?.value||'',requestedType=typeSelect.value){
  intent=parseUserSearch(input.value);
  const options=intent.types.length?types.filter(t=>search.typeMembers(t).some(type=>intent.types.includes(type))):types;
@@ -625,7 +642,7 @@ function updateCascade(requestedFamily=fam?.value||'',requestedType=typeSelect.v
  // Une Warframe a tout sur sa propre page : pas de sous-catégorie.
  const warframeOnly=(chosenType||intent.label)==='Warframe';
  const shouldShow=!warframeOnly&&!!(scoped||intent.q||requestedFamily);
- const families=shouldShow?[...new Set(candidates.flatMap(r=>[r.family,...(r.groupFamilies||[]).filter(f=>f!=='Fabrication et composants'||r.family===f||chosenType==='Composant'||selected===0)]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr')):[];
+ const families=shouldShow?usefulFamilies(candidates,chosenType||intent.label):[];
  // A category included in the typed phrase is the starting family selection.
  const defaultFamily=intent.family?'Sous-catégorie détectée : '+intent.family:'Toutes les sous-catégories';
  const choices=warframeOnly?[]:intent.family?families.filter(f=>f===intent.family):families;
