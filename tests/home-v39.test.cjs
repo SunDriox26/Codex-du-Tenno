@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),test=require('node:test');
 const root=path.join(__dirname,'../dist'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 test('homepage retains only the five requested tiles, and personal menu remains',()=>{
- const s=read('index.html');const tiles=[...s.matchAll(/<a class="discovery-tile" href="([^"]+)">/g)].map(m=>m[1]);
+ const s=read('index.html');const tiles=[...s.matchAll(/<a class="discovery-tile" href="([^"]+)"[^>]*>/g)].map(m=>m[1]);
  assert.deepEqual(tiles,['arsenal.html','mecanique.html','ressources.html','farm.html','premiers-pas.html']);
  const personal=s.match(/<nav class="page-nav personal-nav[^>]*data-personal-nav hidden[^>]*>(.*?)<\/nav>/s)[1];assert.match(personal,/href="build.html"/);assert.match(personal,/href="rivens.html"/);
 });

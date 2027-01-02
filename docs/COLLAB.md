@@ -289,3 +289,11 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Fait, serveur : `@vercel/blob` 3.0.1 (0 alerte `npm audit`). Corrigé au passage : deux enregistrements simultanés n'étaient pas reconnus comme un conflit (`lib/storage-errors.mjs`).
 - Données de jeu : aucune modifiée (`catalog-v41.js`, `fiches-v41.js` intacts).
 - Retour arrière : Instant Rollback dans Vercel, ou remettre `buildCommand: ""`, `outputDirectory: "dist"` et retirer `functions` et `rewrites` dans `vercel.json`.
+
+## 2027-01-02 — Claude — Admin : sous-blocs et autres pages
+- Fait (demande de Nony) : `/admin` propose 28 pages. On y déplace les blocs, les sous-blocs (paragraphes, listes, lignes, tuiles, cartes), y compris d'un bloc à l'autre, on les masque et on change leurs textes avec gras, italique et liens.
+- **Fichier de ChatGPT modifié, à relire** : `lib/admin-schema.mjs`. La liste autorisée vient maintenant de `lib/admin-manifest.mjs`, produit par `scripts/admin-marks.mjs` ; nouveau champ `zones` ; `publicContent` ignore une clé disparue au lieu de tout rejeter. Routes, droits et stockage inchangés. Détail dans `docs/ADMIN-API.md`.
+- **Après toute modification ou régénération d'une page de `dist/`** : garder les attributs `data-bloc`, `data-zone`, `data-accepte`, `data-sous-bloc`, `data-texte`, puis lancer `node scripts/admin-marks.mjs`. Un test le vérifie.
+- `admin-v60.js`, `admin-v60.css` et `admin-apply-v60.js` deviennent v61. Les 28 pages chargent `/api/site-content?format=js` puis `admin-apply-v61.js` juste après `</main>`.
+- Restent fixes : recherche, filtres, calculateurs et zones remplies par un script (seuls leurs titres se changent), mentions légales et notice de confidentialité.
+- Vérifié : tests ; Chromium à 1440 et 390 px sur les 28 pages avec tout inversé et tous les textes remplacés ; parcours complet avec les vraies fonctions de l'API et un stockage en mémoire. **Non vérifié** : vraie connexion Discord et vrai stockage Blob.

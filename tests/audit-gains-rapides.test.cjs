@@ -68,7 +68,7 @@ test('une cadence nulle n’est pas affichée et Réinitialiser vide la recherch
 test('Premiers pas : page reliée au menu, à l’accueil et à la recherche',()=>{
   assert(pages.includes('premiers-pas.html'));
   for(const f of pages)assert(/<a href="\/?premiers-pas\.html"[^>]*>Premiers pas<\/a>/.test(read(f)),f);
-  assert(read('index.html').includes('<a class="discovery-tile" href="premiers-pas.html">'));
+  assert(read('index.html').includes('<a class="discovery-tile" href="premiers-pas.html"'));
   const h=read('premiers-pas.html');
   for(const m of h.matchAll(/href="([a-z-]+\.html)[#"?]/g))assert(pages.includes(m[1]),'page absente : '+m[1]);
   const ctx={window:{FICHES:[]}};new Function('window',read('catalog-v41.js')+';'+read('fiches-v41.js')+';'+read('guide-index-v59.js'))(ctx.window);
