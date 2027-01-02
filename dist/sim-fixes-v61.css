@@ -1,3 +1,6 @@
 /* Audit du 01/01 : barres de combo d'au moins 24 px de large sur petit écran (WCAG 2.5.8). */
 @media(max-width:400px){.sim-combo-plot{margin-left:-14px;margin-right:1.7rem}.sim-combo-plot button{min-width:24px}}
 @media(max-width:374px){.sim-combo-plot{margin-left:-18px;margin-right:1.1rem}.sim-combo-plot>b span{padding-left:.1rem;font-size:.62rem;letter-spacing:-.02em}}
+
+/* Aucun texte sous 12 px dans les graphiques. */
+.sim-bar small,.sim-combo-plot>b span,.sim-combo-plot button small,.sim-combo-plot button span{font-size:.75rem}
