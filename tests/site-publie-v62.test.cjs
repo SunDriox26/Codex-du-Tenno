@@ -63,3 +63,9 @@ test('vercel.json publie le site préparé et protège les pages',()=>{
  for(const f of fs.readdirSync(out).filter(f=>f.endsWith('.js')))for(const m of read(f).matchAll(/\son(?:error|load|click|input|change)="([^"]*)"/g))assert.equal(m[1],'this.hidden=true',f);
  for(const f of fs.readdirSync(out).filter(f=>f.endsWith('.html')))assert(!/<script(?![^>]*\bsrc=)|\son\w+="/.test(read(f)),f+' : script en ligne bloqué par la protection');
 });
+test('les scripts servis par /api/ sont laissés au navigateur',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'codex-page-'));
+ fs.writeFileSync(path.join(dir,'p.html'),'<script src="/api/site-content?format=js"></script><script src="catalog-v41.js"></script>');
+ assert.deepEqual(require('../lib/codex-render.cjs').readPage(dir,'p').scripts,['catalog-v41.js']);
+ fs.rmSync(dir,{recursive:true,force:true});
+});
