@@ -1,9 +1,12 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),test=require('node:test');
 const root=path.join(__dirname,'../dist'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
-test('homepage retains only the five requested tiles, and personal menu remains',()=>{
- const s=read('index.html');const tiles=[...s.matchAll(/<a class="discovery-tile" href="([^"]+)"[^>]*>/g)].map(m=>m[1]);
- assert.deepEqual(tiles,['arsenal.html','mecanique.html','ressources.html','farm.html','premiers-pas.html']);
+test('homepage shows only the five requested tiles, the other public pages are hidden until the admin shows them',()=>{
+ const s=read('index.html');const tiles=[...s.matchAll(/<a class="discovery-tile" href="([^"]+)"([^>]*)>/g)],masked=m=>m[2].includes(' data-masque style="display:none!important"');
+ assert.deepEqual(tiles.filter(m=>!masked(m)).map(m=>m[1]),['arsenal.html','mecanique.html','ressources.html','farm.html','premiers-pas.html']);
+ const menu=s.match(/<nav class="page-nav codex-menu-public"[^>]*>(.*?)<\/nav>/s)[1];
+ const pages=[...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]).filter(h=>!h.startsWith('index.html')).map(h=>h.startsWith('/')?h.slice(1)+'.html':h);
+ assert.deepEqual(tiles.map(m=>m[1]).sort(),pages.sort());
  const personal=s.match(/<nav class="page-nav personal-nav[^>]*data-personal-nav hidden[^>]*>(.*?)<\/nav>/s)[1];assert.match(personal,/href="build.html"/);assert.match(personal,/href="rivens.html"/);
 });
 test('every page has one header profile button, none duplicated in the public menu, Personal Progression kept',()=>{

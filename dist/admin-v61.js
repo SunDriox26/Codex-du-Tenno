@@ -22,13 +22,18 @@ const cur=()=>P.get(page),path=p=>p==='index'?'/':'/'+p;
 
 /* --- Modèle --- */
 const copy=s=>({order:[...s.order],hidden:[...s.hidden],zones:Object.fromEntries(Object.entries(s.zones).map(([k,v])=>[k,[...v]])),texts:{...s.texts}});
-const blank=d=>({order:[...d.order],hidden:[],zones:Apply.arrange(d.zones),texts:{}});
-function pageOf(d,name){const p=draft?.pages?.[name]||{};return {order:Apply.sequence(d.order,p.order),hidden:[...(p.hidden||[])].sort(),zones:Apply.arrange(d.zones,p.zones),texts:{...(p.texts||{})}};}
+const blank=d=>({order:[...d.order],hidden:[...d.masques],zones:Apply.arrange(d.zones),texts:{}});
+// À l'écran, hidden = tout ce qui est masqué. Le serveur sépare ce qu'on masque (hidden)
+// et ce qu'on affiche alors que le code le masque d'origine (shown).
+const offOf=(d,hidden,shown)=>[...new Set([...(hidden||[]),...d.masques.filter(k=>!(shown||[]).includes(k))])].sort();
+const split=(d,off)=>({hidden:off.filter(k=>!d.masques.includes(k)),shown:d.masques.filter(k=>!off.includes(k))});
+function pageOf(d,name){const p=draft?.pages?.[name]||{};return {order:Apply.sequence(d.order,p.order),hidden:offOf(d,p.hidden,p.shown),zones:Apply.arrange(d.zones,p.zones),texts:{...(p.texts||{})}};}
 const moved=(d,zones)=>Object.fromEntries(Object.entries(zones).filter(([k,v])=>!same(v,d.zones[k].items)));
 function changesOf({defaults,base,local}){
  const out={};
  if(!same(local.order,base.order))out.order=same(local.order,defaults.order)?null:local.order;
- if(!same(local.hidden,base.hidden))out.hidden=local.hidden.length?local.hidden:null;
+ const now=split(defaults,local.hidden),was=split(defaults,base.hidden);
+ for(const k of ['hidden','shown'])if(!same(now[k],was[k]))out[k]=now[k].length?now[k]:null;
  if(!same(local.zones,base.zones)){const z=moved(defaults,local.zones);out.zones=Object.keys(z).length?z:null;}
  const texts={};
  for(const key of new Set([...Object.keys(local.texts),...Object.keys(base.texts)])){const v=own(local.texts,key)?local.texts[key]:null,b=own(base.texts,key)?base.texts[key]:null;if(v!==b)texts[key]=v;}
@@ -43,12 +48,12 @@ function changes(){
 function merge(d,next,c){
  const s=copy(next);if(!c)return s;
  if(own(c,'order'))s.order=[...(c.order||d.order)];
- if(own(c,'hidden'))s.hidden=[...(c.hidden||[])];
+ const was=split(d,next.hidden);s.hidden=offOf(d,own(c,'hidden')?c.hidden:was.hidden,own(c,'shown')?c.shown:was.shown);
  if(own(c,'zones'))s.zones=Apply.arrange(d.zones,c.zones);
  for(const [k,v] of Object.entries(c.texts||{}))if(v===null)delete s.texts[k];else s.texts[k]=v;
  return s;
 }
-const asContent=(name,s)=>({pages:{[name]:{order:s.order,hidden:s.hidden,zones:s.zones,texts:s.texts}}});
+const asContent=(name,s)=>({pages:{[name]:{order:s.order,...split(P.get(name).defaults,s.hidden),zones:s.zones,texts:s.texts}}});
 function fault(name,key,v){
  if(/[<>]/.test(v))return 'Les caractères < et > ne sont pas acceptés.';
  if(v.length>limit(name,key))return limit(name,key)+' caractères maximum.';

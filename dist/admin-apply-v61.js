@@ -2,7 +2,8 @@
 /* Pose les modifications de l'admin (window.CODEX_ADMIN) sur une page.
    Repères : data-blocs (conteneur), data-bloc, data-zone + data-accepte
    (liste de sous-blocs), data-sous-bloc, data-texte. Ils sont posés par
-   scripts/admin-marks.mjs. Contrat : docs/ADMIN-API.md.
+   scripts/admin-marks.mjs. data-masque : masqué d'origine, affiché si l'admin
+   le cite dans shown. Contrat : docs/ADMIN-API.md.
    Sert aussi à l'aperçu de admin.html. */
 (function(root){
  const PROTECTED=new Set(['recherche']);
@@ -52,7 +53,7 @@
  function zone(el,name){const kids=[...el.children];return {el,kids,accepte:el.dataset.accepte,items:kids.filter(k=>k.dataset[name]).map(k=>k.dataset[name])};}
  function read(doc){
   const o=original(doc);
-  return {order:o.host?[...o.host.items]:[],zones:Object.fromEntries([...o.zones].map(([k,z])=>[k,{accepte:z.accepte,items:[...z.items]}])),texts:Object.fromEntries([...o.texts].map(([el,t])=>[el.dataset.texte,t.text]))};
+  return {masques:all(doc,'[data-masque]').map(el=>el.dataset.sousBloc||el.dataset.bloc).sort(),order:o.host?[...o.host.items]:[],zones:Object.fromEntries([...o.zones].map(([k,z])=>[k,{accepte:z.accepte,items:[...z.items]}])),texts:Object.fromEntries([...o.texts].map(([el,t])=>[el.dataset.texte,t.text]))};
  }
  // Blocs cités d'abord ; un bloc ajouté plus tard dans le code reste affiché à la fin.
  function sequence(names,order){
@@ -95,7 +96,8 @@
   const next=arrange(base.zones,p.zones);
   for(const [k,z] of o.zones)place(z,'sousBloc',next[k].map(i=>o.items.get(i)));
   // display et non hidden : les scripts des pages gèrent eux-mêmes hidden.
-  const hidden=new Set(Array.isArray(p.hidden)?p.hidden:[]);
+  const hidden=new Set(Array.isArray(p.hidden)?p.hidden:[]),shown=new Set(Array.isArray(p.shown)?p.shown:[]);
+  for(const name of base.masques)if(!shown.has(name))hidden.add(name);
   for(const el of all(doc,'[data-bloc],[data-sous-bloc]')){
    const names=[el.dataset.bloc,el.dataset.sousBloc];
    if(names.some(n=>n&&hidden.has(n)&&!PROTECTED.has(n)))el.style.setProperty('display','none','important');

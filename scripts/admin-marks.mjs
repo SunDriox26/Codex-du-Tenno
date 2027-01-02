@@ -4,6 +4,7 @@
 //   node scripts/admin-marks.mjs --check  échoue si un fichier n'est plus à jour
 // Une clé posée ne change jamais : les textes publiés y sont rattachés.
 // Repères : data-blocs, data-bloc, data-zone + data-accepte, data-sous-bloc, data-texte.
+// data-masque (posé à la main, avec style="display:none!important") : masqué tant que l'admin ne l'affiche pas.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -121,11 +122,12 @@ export function mark(page,html){
   return {html:out,entry:describe(main)};
 }
 function describe(main){
-  const e={blocks:[],zones:{},texts:[]};
+  const e={blocks:[],zones:{},texts:[],masques:[]};
   for(const n of walk(main)){const a=n.attrs;
     if(a['data-bloc'])e.blocks.push(a['data-bloc']);
     if('data-zone' in a)e.zones[a['data-zone']]={accepte:a['data-accepte'],items:els(n).map(k=>k.attrs['data-sous-bloc']).filter(Boolean)};
     if(a['data-texte'])e.texts.push(a['data-texte']);
+    if('data-masque' in a)e.masques.push(a['data-sous-bloc']||a['data-bloc']);
   }
   return e;
 }
@@ -133,7 +135,7 @@ export function build(){
   const files={},entries={};
   for(const page of Object.keys(PAGES)){const f=path.join(DIST,page+'.html'),r=mark(page,fs.readFileSync(f,'utf8'));files[f]=r.html;entries[page]=r.entry;}
   files[MANIFEST]='// Écrit par scripts/admin-marks.mjs à partir des repères de dist/*.html. Ne pas modifier à la main.\n// Seul ce qui figure ici peut être changé depuis /admin.\nexport const manifest={\n'+
-    Object.entries(entries).map(([p,e])=>JSON.stringify(p)+':{label:'+JSON.stringify(PAGES[p])+',blocks:'+JSON.stringify(e.blocks)+',zones:{\n'+Object.entries(e.zones).map(([z,v])=>JSON.stringify(z)+':'+JSON.stringify(v)+',\n').join('')+'},texts:'+JSON.stringify(e.texts)+'},\n').join('')+'};\n';
+    Object.entries(entries).map(([p,e])=>JSON.stringify(p)+':{label:'+JSON.stringify(PAGES[p])+',blocks:'+JSON.stringify(e.blocks)+',zones:{\n'+Object.entries(e.zones).map(([z,v])=>JSON.stringify(z)+':'+JSON.stringify(v)+',\n').join('')+'},texts:'+JSON.stringify(e.texts)+(e.masques.length?',masques:'+JSON.stringify(e.masques):'')+'},\n').join('')+'};\n';
   return files;
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
