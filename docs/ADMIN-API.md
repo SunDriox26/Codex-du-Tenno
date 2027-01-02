@@ -42,7 +42,16 @@ Après toute réussite, remplacer la révision locale par celle de la réponse. 
 - Page `index` ; l'en-tête (hero), la navigation et le pied de page restent fixes. Ordre : `recherche`, `explorer`, `nouveautes`. La liste peut être partielle ; les blocs non cités restent affichés à la fin, sans modifier la logique métier des sections. Masquables : `explorer` et `nouveautes` uniquement. La recherche doit rester disponible, et une section native cachée faute de nouveautés ne doit pas être forcée visible.
 - Textes : `hero.titre`, `hero.intro`, `recherche.titre`, `recherche.description`, `explorer.titre`, `nouveautes.titre`, et `explorer.{arsenal,mecanique,ressources,farm,debuter}.{titre,description}`. Titres max 120 caractères, descriptions/intro max 600. Texte simple, non vide, sans balises ni caractères de contrôle ; l'interface utilise `textContent`, pas `innerHTML`. Les liens, HTML, CSS, statistiques et recettes ne sont pas éditables.
 - `null` supprime une surcharge (`pages.index`, `order`, `hidden`, `texts` ou une valeur de texte), donc retour à la valeur de base. Un champ omis reste inchangé. Pour tout remettre à l'origine dans un brouillon : `restore` avec `target:'initial'` (admin) ou `save` avec `changes.pages.index:null` (rédacteur puis publication admin).
-- `fiches` est vide et `banner` est null dans cette version. L'interface du lot 2 peut ignorer ces champs. Les autres pages/champs seront ajoutés par une modification coordonnée de l'allowlist `lib/admin-schema.mjs` et des attributs HTML, pas par une règle permissive.
+- `fiches` est vide et `banner` est null dans cette version. L'interface du lot 2 peut ignorer ces champs. Les autres pages suivent la section suivante.
+
+### Autres pages et sous-blocs (lot 2 bis)
+
+- Pages : toutes celles de `lib/admin-manifest.mjs` (28). Exclues : mentions légales et notice de confidentialité, fiches, `build-public`, 404, admin.
+- Chaque page accepte `{order, hidden, zones, texts}`. `zones` décrit les sous-blocs : `{"etape-1":["etape-1.liste-…"],"etape-2":[…]}`. Un sous-bloc ne va que dans une zone de même type (`accepte`) et n'apparaît qu'une fois. Une zone ou un sous-bloc non cité garde sa place d'origine. `zones` est remplacé en entier à chaque envoi, comme `order` ; `null` le supprime.
+- `hidden` accepte aussi les clés de sous-blocs. La recherche de l'accueil reste protégée.
+- Textes : titres et surtitres 160 caractères, autres 1 500 ; l'accueil garde 120 et 600. Mise en forme limitée à `**gras**`, `*italique*` et `[texte](adresse)`, adresse en `https://` ou page du Codex. Toujours pas de HTML : la page construit les éléments un par un.
+- La liste autorisée n'est plus écrite à la main. Les repères `data-blocs`, `data-bloc`, `data-zone` + `data-accepte`, `data-sous-bloc` et `data-texte` sont dans le HTML ; `node scripts/admin-marks.mjs` ajoute ceux qui manquent et réécrit `lib/admin-manifest.mjs`. Une clé posée ne change jamais. Un test échoue si la commande n'a pas été relancée.
+- Si un bloc ou un texte disparaît du code, sa modification enregistrée est ignorée, sans toucher aux autres (`publicContent`).
 
 ## Stockage et publication atomique
 

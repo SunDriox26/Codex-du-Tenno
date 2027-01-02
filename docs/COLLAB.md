@@ -273,3 +273,11 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - Étiquettes pour lecteur d'écran : flèches d'Armes à conserver (`armes-a-conserver-v61.js`), résultats de Signalement, boutons L1 à L5 de Maîtrise (`mastery.js?v=16`), barre de résultat des deux simulateurs.
 - Non fait : titres de cartes sans titre de section et images de mods demandées au wiki (2 221 fiches), qui demandent de modifier l'application ; recherches sans réponse.
 - Vérifié : 217 tests ; Chromium à 320, 360, 375 et 1440 px, sans débordement ni erreur ; axe ne relève plus rien sur les cinq pages touchées à 360 px et plus, sauf la zone de résultat de /slam au clavier sur grand écran.
+
+## 2027-01-02 — Claude — Admin : sous-blocs et autres pages
+- Fait (demande de Nony) : `/admin` propose 28 pages. On y déplace les blocs, les sous-blocs (paragraphes, listes, lignes, tuiles, cartes), y compris d'un bloc à l'autre, on les masque et on change leurs textes avec gras, italique et liens.
+- **Fichier de ChatGPT modifié, à relire** : `lib/admin-schema.mjs`. La liste autorisée vient maintenant de `lib/admin-manifest.mjs`, produit par `scripts/admin-marks.mjs` ; nouveau champ `zones` ; `publicContent` ignore une clé disparue au lieu de tout rejeter. Routes, droits et stockage inchangés. Détail dans `docs/ADMIN-API.md`.
+- **Après toute modification ou régénération d'une page de `dist/`** : garder les attributs `data-bloc`, `data-zone`, `data-accepte`, `data-sous-bloc`, `data-texte`, puis lancer `node scripts/admin-marks.mjs`. Un test le vérifie.
+- `admin-v60.js`, `admin-v60.css` et `admin-apply-v60.js` deviennent v61. Les 28 pages chargent `/api/site-content?format=js` puis `admin-apply-v61.js` juste après `</main>`.
+- Restent fixes : recherche, filtres, calculateurs et zones remplies par un script (seuls leurs titres se changent), mentions légales et notice de confidentialité.
+- Vérifié : tests ; Chromium à 1440 et 390 px sur les 28 pages avec tout inversé et tous les textes remplacés ; parcours complet avec les vraies fonctions de l'API et un stockage en mémoire. **Non vérifié** : vraie connexion Discord et vrai stockage Blob.
