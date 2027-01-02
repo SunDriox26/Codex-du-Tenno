@@ -3,6 +3,7 @@
    augmentations des fiches de Warframe. */
 (function(){
   'use strict';
+  if(typeof document==='undefined'||!document.addEventListener)return;
   const d=document;let box=null,timer=0,current=null,held=false,start=null;
   const SEL='.game-image.mod-image,.game-image.wf-augment-icon';
   const fig=t=>t&&t.closest?t.closest(SEL):null;
