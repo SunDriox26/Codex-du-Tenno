@@ -106,7 +106,7 @@
     }else if(stats){
       res+='<p class="small">Aucun détail par mode ou attaque distincte dans le relevé pour cette arme.</p>';
     }
-    res+='<div class="weapon-acquisition"><h'+(nested?4:3)+'>Obtention</h'+(nested?4:3)+'><p>'+(acquisition?renderInline(acquisition):technical?.drops?.length||row.drops?.length?'Voir la rubrique « Obtention et taux de butin » ci-dessous.':technical?.official||technical?.recipe?.length||row.official||row.recipe?.length?'Voir le schéma et les composants dans la rubrique de fabrication.':'Méthode d’obtention non renseignée dans ce relevé.')+'</p></div>';
+    res+='<div class="weapon-acquisition"><h'+(nested?4:3)+'>Obtention</h'+(nested?4:3)+'><p>'+(acquisition?renderInline(acquisition):technical?.drops?.length||row.drops?.length?'Voir la rubrique « Obtention et taux de butin » ci-dessous.':technical?.official||technical?.recipe?.length||row.official||row.recipe?.length?'Voir le schéma et les composants dans la rubrique de fabrication.':'Voir « Où l’obtenir », en haut de la fiche.')+'</p></div>';
     if(info)res+='<details class="weapon-editorial-notes"><summary>Notes de la fiche d’origine</summary><p>'+renderInline(info)+'</p></details>';
     const sources=[];
     if(stats&&!nataruk&&typeof weapons.source==='string'&&weapons.source.startsWith('https://content.warframe.com/PublicExport/'))sources.push(safeSource(weapons.source,'Export officiel des armes'));

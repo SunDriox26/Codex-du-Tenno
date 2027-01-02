@@ -22,8 +22,8 @@ body[data-page=home] .home-discovery{padding-top:12px}
 .searchbox>button:hover{color:var(--gold)}
 
 /* --- Fiches --- */
-/* Le bouton de signalement n'est pas un retour : pas de chevron. */
-.backbar .report-fiche::before{content:none}
+/* Signaler et Enregistrer ne sont pas des retours : pas de chevron. */
+.backbar :is(.report-fiche,#favorite-fiche)::before{content:none}
 @media(max-width:760px){
   .backbar{gap:8px}
   .backbar .back-button,.backbar .home-button{padding:6px 11px;font-size:.875rem}
@@ -157,3 +157,63 @@ body:has(#type option[value=""]:checked):has(#query:placeholder-shown):not(:has(
 @media(max-width:760px){.top .brand{font-size:12px;letter-spacing:.05em}.top .brand b{font-size:12px;letter-spacing:.03em}}
 .results .entry .meta,.mastery-equip-card .meta,.wf-version-tag,.drop-reference small,.riven-badges span{font-size:.75rem}
 .amp-schematic-link{display:flex;align-items:center;min-height:24px}
+
+/* --- Recherche des rubriques : même bloc que sur l'accueil --- */
+.codex-recherche{padding:0 0 6px}
+.codex-recherche>h2{font-size:clamp(1.5rem,3vw,2.1rem)}
+.codex-recherche>.sub{margin:6px 0 14px}
+@media(min-width:761px){
+  .filters-extra{display:inline-flex;align-items:center;gap:12px;margin:0 0 0 18px;vertical-align:middle}
+}
+.discovery-links{display:flex;gap:20px}
+
+/* --- Menu : Outils et Guides séparés, Communauté sous Outils --- */
+@media(min-width:761px){
+  .codex-menu-panel .codex-menu-public{grid-template-rows:auto 1fr}
+  .codex-menu-public .codex-menu-group:is(:nth-child(1),:nth-child(3)){grid-row:1/span 2}
+  .codex-menu-public .codex-menu-group:nth-child(3){grid-column:3}
+  .codex-menu-public .codex-menu-group:nth-child(4){grid-column:2;grid-row:2}
+}
+
+/* --- En-tête : favoris --- */
+.fav-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:44px;padding:.38rem .75rem;border:1px solid var(--kuva-6b5831,#6b5831);background:none;color:var(--kuva-e9cf8b,#e9cf8b);font:inherit;font-size:.875rem;white-space:nowrap;cursor:pointer}
+.fav-toggle::before,.fav-toggle::after{content:none!important}
+.fav-toggle:hover,.fav-toggle[aria-expanded=true]{border-color:var(--kuva-e4c47d,#e4c47d);color:var(--kuva-ffe4ae,#ffe4ae);background:var(--kuva-30291b,#30291b)}
+.fav-toggle[aria-expanded=true] svg{fill:currentColor}
+.fav-toggle:focus-visible{outline:2px solid var(--kuva-eed39b,#eed39b);outline-offset:3px}
+.fav-panel{pointer-events:auto;position:absolute;right:30px;top:0;display:flex;flex-direction:column;width:min(400px,calc(100vw - 60px));max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);box-sizing:border-box;padding:16px;background:var(--kuva-191b18,#191b18);border:1px solid var(--kuva-8a7044,#8a7044);box-shadow:0 12px 30px #000b}
+.fav-panel[hidden]{display:none}
+.fav-panel-title{margin:0 0 10px;font-size:1.35rem;line-height:1.2}
+.fav-panel-body{display:flex;flex-direction:column;min-height:0;flex:1}
+.fav-panel-search{width:100%;min-height:44px;box-sizing:border-box;margin-bottom:8px;padding:8px 12px;background:var(--bg,#0e1010);color:var(--ivory,#f6f1e7);border:1px solid var(--kuva-89754b,#89754b);font:inherit}
+.fav-panel-search:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:-2px}
+.fav-panel-list{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain}
+.fav-panel-list a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:48px;box-sizing:border-box;padding:8px 10px;border-bottom:1px solid var(--line,#37352e);color:var(--ivory,#f6f1e7);text-decoration:none;overflow-wrap:anywhere}
+.fav-panel-list strong{font-weight:600;line-height:1.3}
+.fav-panel-list small{font-size:.8125rem;color:var(--muted,#b7b1a6)}
+.fav-panel-list a:hover,.fav-panel-list a:focus-visible{background:var(--kuva-30291d,#30291d)}
+.fav-panel-list a:focus-visible,.fav-panel-all:focus-visible{outline:2px solid var(--kuva-e8c77d,#e8c77d);outline-offset:-2px}
+.fav-panel-note{margin:6px 0 12px;color:var(--muted,#b7b1a6);font-size:.9375rem;line-height:1.5}
+.fav-panel-all{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--gold,#dcbb75);text-decoration:underline;text-underline-offset:.18em}
+@media(max-width:1180px){.fav-toggle{width:44px;padding:0}.fav-toggle span{display:none}}
+@media(max-width:760px){.fav-panel{right:12px;width:calc(100% - 24px);max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px)}}
+
+/* --- Pages Outils et Guides : titres rattachés à leurs tuiles --- */
+body:is([data-page=tools],[data-page=guides]) .section{padding-top:28px;padding-bottom:20px}
+body:is([data-page=tools],[data-page=guides]) .section .discovery-grid{margin-top:14px}
+
+/* Où l'obtenir : un bloc en haut de chaque fiche */
+.entry-obtain{font-weight:700;color:var(--kuva-e4c783,#e4c783)}
+.results .entry .entry-summary+.entry-summary{margin-top:0}
+.obtain{border-color:var(--kuva-89754b,#89754b)}
+.obtain-many{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 32px}
+.obtain-item{min-width:0}
+.obtain-item h3,.obtain-item h4{margin:0 0 8px}
+.obtain-list{margin:0;padding-left:1.2em}
+.obtain-list li{margin:0 0 6px;line-height:1.5;overflow-wrap:anywhere}
+.obtain-item .obtain-pieces-title{margin-top:16px;font-size:1rem}
+.obtain-pieces{margin:0}
+.obtain-pieces>div{display:grid;grid-template-columns:minmax(96px,9rem) 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--kuva-6b5b3e,#6b5b3e)}
+.obtain-pieces dt{font-weight:400}
+@media(max-width:600px){.obtain-pieces>div{grid-template-columns:minmax(0,6.5rem) 1fr}}
+.obtain-pieces dd{margin:0;line-height:1.5;overflow-wrap:anywhere}
