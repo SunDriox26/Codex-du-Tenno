@@ -11,4 +11,4 @@ body[data-page="home"] main,body[data-page="home"] footer{position:relative;z-in
 [data-page="home"] .discovery-tile,[data-page="home"] .news-tile{background:linear-gradient(120deg,rgba(29,30,25,.90),rgba(23,25,24,.87))}
 [data-page="home"] .discovery-tile:hover,[data-page="home"] .news-tile:hover,[data-page="home"] .discovery-tile:focus-visible,[data-page="home"] .news-tile:focus-visible{background:rgba(37,34,24,.96)}
 @media(min-width:1200px){[data-page="home"] .discovery-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:760px){body[data-page="home"]::before{background-size:auto,min(94vw,440px) auto;background-position:center,center 45%;opacity:.27}[data-page="home"] .discovery-tile:last-child{grid-column:1/-1}}
+@media(max-width:760px){body[data-page="home"]::before{background-size:auto,min(94vw,440px) auto;background-position:center,center 45%;opacity:.27}[data-page="home"] .discovery-tile:nth-child(odd of :not([style*="none"])):nth-last-child(1 of :not([style*="none"])){grid-column:1/-1}}

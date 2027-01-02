@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
-import {applyChanges,emptyContent,publicContent,hideable,limit,LINK,pages} from '../lib/admin-schema.mjs';
+import {applyChanges,emptyContent,publicContent,hideable,masked,limit,LINK,pages} from '../lib/admin-schema.mjs';
 import {manifest} from '../lib/admin-manifest.mjs';
 import {build,PAGES} from '../scripts/admin-marks.mjs';
 const require=createRequire(import.meta.url),read=f=>fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8');
@@ -23,7 +23,7 @@ test('chaque clé est unique sur sa page',()=>{
 });
 test('accueil : les clés déjà publiées ne changent pas',()=>{
   assert.deepEqual(manifest.index.blocks,['recherche','explorer','nouveautes']);
-  assert.deepEqual([...manifest.index.texts].sort(),['hero.titre','hero.intro','recherche.titre','recherche.description','explorer.titre','nouveautes.titre',...['arsenal','mecanique','ressources','farm','debuter'].flatMap(k=>['explorer.'+k+'.titre','explorer.'+k+'.description'])].sort());
+  assert.deepEqual([...manifest.index.texts].sort(),['hero.titre','hero.intro','recherche.titre','recherche.description','explorer.titre','nouveautes.titre',...['arsenal','mecanique','ressources','farm','debuter',...manifest.index.masques.map(k=>k.slice(9))].flatMap(k=>['explorer.'+k+'.titre','explorer.'+k+'.description'])].sort());
 });
 test('l’éditeur propose les pages du serveur, avec les mêmes noms et les mêmes limites',()=>{
   const list=new Function(editor.match(/const PAGES=\[[\s\S]*?\n\];/)[0]+'return PAGES.flatMap(g=>g[1])')();
@@ -68,6 +68,21 @@ test('ordre : un bloc non cité reste à la fin, un nom inconnu est ignoré',()=
 });
 test('la recherche ne peut pas être masquée, ni par la page ni par le serveur',()=>{
   for(const p of pages)for(const b of manifest[p].blocks)assert.equal(Apply.PROTECTED.has(b),!hideable(p).includes(b),p+' '+b);
+});
+test('masqué d’origine : invisible sans l’admin, affiché seulement si l’admin le demande',()=>{
+  const all=pages.flatMap(masked);assert.equal(all.length,11);
+  for(const k of masked('index')){assert(manifest.index.zones['explorer.tuiles'].items.includes(k),k);assert(index.includes('data-sous-bloc="'+k+'" data-masque style="display:none!important"'),k);}
+  const p=save('index',{shown:['explorer.univers'],hidden:['explorer.farm']});
+  assert.deepEqual(publicContent(p).pages.index,{shown:['explorer.univers'],hidden:['explorer.farm']});
+  assert.deepEqual(save('index',{shown:null,hidden:null},p).pages,{});
+  refused('index',{shown:['explorer.farm']});refused('index',{shown:['inconnu']});refused('arsenal',{shown:['explorer.univers']});refused('index',{shown:['explorer.univers','explorer.univers']});
+  const old={...emptyContent(),pages:{index:{shown:['disparu','explorer.slam'],texts:{disparu:'x'}}}};
+  assert.deepEqual(publicContent(old).pages.index.shown,['explorer.slam']);
+});
+test('éditeur : ce qui est masqué à l’écran est séparé en « masquer » et « afficher »',()=>{
+  const {offOf,split}=new Function(editor.match(/const offOf=.*\nconst split=.*/)[0]+'return {offOf,split}')(),d={masques:['b','c']};
+  assert.deepEqual(offOf(d),['b','c']);assert.deepEqual(split(d,['b','c']),{hidden:[],shown:[]});
+  for(const [hidden,shown] of [[['a'],['b']],[[],['b','c']],[['a'],[]]])assert.deepEqual(split(d,offOf(d,hidden,shown)),{hidden,shown});
 });
 test('page admin : hors des moteurs, sans donnée privée ni injection de HTML',()=>{
   const h=read('admin.html');assert(h.includes('<meta name="robots" content="noindex">'));

@@ -297,3 +297,8 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - `admin-v60.js`, `admin-v60.css` et `admin-apply-v60.js` deviennent v61. Les 28 pages chargent `/api/site-content?format=js` puis `admin-apply-v61.js` juste après `</main>`.
 - Restent fixes : recherche, filtres, calculateurs et zones remplies par un script (seuls leurs titres se changent), mentions légales et notice de confidentialité.
 - Vérifié : tests ; Chromium à 1440 et 390 px sur les 28 pages avec tout inversé et tous les textes remplacés ; parcours complet avec les vraies fonctions de l'API et un stockage en mémoire. **Non vérifié** : vraie connexion Discord et vrai stockage Blob.
+
+## 2027-01-02 — Claude — Accueil : toutes les pages du menu dans « Explore le Codex », masquées d'origine
+- Fait (demande de Nony) : 11 tuiles ajoutées au bloc « Explore le Codex » (Modifications, Collections, Univers, Paliers de maîtrise, Amplificateurs, Armes à conserver, Outils, deux simulateurs, Actualités, Signalement). Elles sont invisibles tant qu'un admin ne clique pas sur leur œil dans `/admin`. Les 5 tuiles actuelles ne changent pas.
+- **Fichier de ChatGPT modifié, à relire** : `lib/admin-schema.mjs`, nouveau champ `shown` par page (voir `docs/ADMIN-API.md`). Routes, droits et stockage inchangés.
+- Pour masquer autre chose d'origine : ajouter `data-masque style="display:none!important"` à un `data-bloc` ou `data-sous-bloc`, puis lancer `node scripts/admin-marks.mjs`.
