@@ -279,3 +279,13 @@ Sebastian vérifie les identifiants de fiche, filtre les demandes et transmet le
 - `dist/mod-hover-v62.js` et `.css`, chargés sur les neuf pages qui affichent des cartes (accueil, listes, fiche). Survol à la souris, focus au clavier, appui long au doigt ; un appui court ouvre toujours la fiche. Couvre les vignettes des listes, la carte des fiches de mod et les augmentations des fiches de Warframe. Ni l'application ni le catalogue ne sont modifiés.
 - Les images de mods du wiki fonctionnent chez les joueurs (confirmé par Nony) : le refus relevé dans l'audit venait du contrôle anti-robot du wiki contre le navigateur de test. Rien à corriger de ce côté.
 - Vérifié : Chromium à 1366 px (survol, clavier, Échap) et à 375 px (appui long, appui court), sans erreur ni débordement.
+
+## 2027-01-02 — Claude — Fin de l'audit : vitesse, recherche, partage, sécurité (demande directe de Nony)
+- Fait, publication : `dist/` reste la source et n'est jamais modifié. À chaque publication, Vercel lance `scripts/build-site.cjs`, qui fabrique `site/` (ignoré par Git) : premières cartes des 7 pages de liste déjà écrites, plan du site avec les fiches, anciens scripts et styles inutilisés laissés de côté, empreinte `?v=…` sur chaque script et style.
+- Fait, fiches : `/fiche` est servie par `api/fiche.js`, qui exécute les scripts de `dist/fiche.html` côté serveur (`lib/codex-render.cjs`) et renvoie la fiche déjà remplie, avec titre, résumé et image de partage. En cas de panne, la page d'origine est renvoyée.
+- Conséquence pour les deux IA : renommer un fichier à chaque modification n'est plus nécessaire, l'empreinte s'en charge. Une page de `dist/` ne doit contenir ni script en ligne ni `onclick="…"` : la protection du navigateur (Content-Security-Policy) les bloque.
+- Fait, recherche : si l'expression entière n'existe nulle part, les fiches qui contiennent tous les mots ; rang de maîtrise (« mr 5 », « armes pm 8 ») ; catégories d'armes (« katana », « épée lourde ») depuis `weapon-classes-v62.js`, à régénérer avec `node scripts/generate-weapon-classes.cjs` si `build-data-v27.js` change.
+- Fait, affichage : plus de texte sous 12 px, titre « Résultats » pour les lecteurs d'écran, liens des sources avec un nom lisible.
+- Fait, serveur : `@vercel/blob` 3.0.1 (0 alerte `npm audit`). Corrigé au passage : deux enregistrements simultanés n'étaient pas reconnus comme un conflit (`lib/storage-errors.mjs`).
+- Données de jeu : aucune modifiée (`catalog-v41.js`, `fiches-v41.js` intacts).
+- Retour arrière : Instant Rollback dans Vercel, ou remettre `buildCommand: ""`, `outputDirectory: "dist"` et retirer `functions` et `rewrites` dans `vercel.json`.
